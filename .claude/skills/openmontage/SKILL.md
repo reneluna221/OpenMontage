@@ -10,6 +10,7 @@ For an existing project, call `mcp__openmontage__openmontage_project`. Read the 
 
 - For an already authored cut, use `mcp__openmontage__openmontage_render_project` with a new output filename and the relevant mix. Use a smaller scale for a Remotion atelier preview when requested. For new or custom render operations, use `mcp__openmontage__video_compose` and honor the project's chosen runtime.
 - For a visual re-edit, match each shot to the narration beat and identify the specific action, graphic, reveal, or transition it needs. Review a short section for pacing and legibility before applying the treatment to the full piece.
+- In renemonster01, use `mcp__openmontage__image_cutout` when independent subject motion would serve a beat. Inspect the transparent PNG, then animate it with the composition's existing engine. Use `mcp__openmontage__shot_similarity` on images or selected frames to identify pairs worth reviewing. Keep any removal or replacement as an editorial decision.
 - After a render, use `mcp__openmontage__visual_qa` to check duration, dimensions, audio and sample frames. Inspect the returned thumbnails at the requested moments and distinguish what can be verified from frames and what requires playback.
 - Use `/backlot` to open the production board for the project.
 

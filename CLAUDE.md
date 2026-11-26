@@ -9,3 +9,5 @@ Skipping it WILL cause you to take the wrong action.
 ## Local tools in Claude Code
 
 The project-level MCP server exposes native OpenMontage production tools. Use `/openmontage` to work on an existing project, check the installed engines, or review a render. Follow `AGENT_GUIDE.md` and the stage skills for production. See [local setup](docs/claude-code-local.md).
+
+In the renemonster01 edition, use `image_cutout` to prepare transparent layers and `shot_similarity` to flag stills for human review. See [editing examples and optional tools](docs/renemonster01.md).

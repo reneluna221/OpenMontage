@@ -16,6 +16,8 @@ claude
 
 Si el motor ya funciona en ese checkout, basta con instalar `requirements-claude.txt` y abrir `claude`.
 
+En la edición renemonster01, instala `requirements-renemonster01.txt` en el mismo entorno para activar el recorte de fondos y la detección de imágenes parecidas. [Herramientas y ejemplos](renemonster01.md)
+
 En la primera apertura, acepta el servidor `openmontage` de este proyecto y comprueba que esté conectado con `/mcp`. Claude ejecuta el `python` de la terminal. Puedes definir `OPENMONTAGE_PYTHON` con la ruta del intérprete si tu sistema usa `python3` o si abres Claude sin activar el entorno virtual.
 
 ## Usar OpenMontage desde el chat

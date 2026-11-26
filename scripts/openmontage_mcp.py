@@ -28,14 +28,16 @@ from lib.paths import PROJECTS_DIR
 from lib.pipeline_loader import list_pipelines, load_pipeline
 from tools.analysis.frame_sampler import FrameSampler
 from tools.analysis.scene_detect import SceneDetect
+from tools.analysis.shot_similarity import ShotSimilarity
 from tools.analysis.visual_qa import VisualQA
 from tools.audio.audio_mixer import AudioMixer
 from tools.base_tool import ToolResult
+from tools.graphics.image_cutout import ImageCutout
 from tools.tool_registry import ToolRegistry
 from tools.video.video_compose import VideoCompose
 
 registry = ToolRegistry()
-for tool in (VideoCompose(), AudioMixer(), FrameSampler(), SceneDetect(), VisualQA()):
+for tool in (VideoCompose(), AudioMixer(), FrameSampler(), SceneDetect(), VisualQA(), ImageCutout(), ShotSimilarity()):
     registry.register(tool)
 
 server = Server("openmontage")
@@ -90,6 +92,8 @@ def read_object(path: Path) -> dict[str, Any]:
 
 def doctor() -> dict[str, Any]:
     return {
+        "edition": "OpenMontage renemonster01",
+        "edition_version": "0.1.0",
         "root": str(ROOT),
         "projects_dir": str(PROJECTS_DIR.resolve()),
         "python": sys.executable,
