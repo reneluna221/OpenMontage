@@ -1,0 +1,9 @@
+{
+  "mcpServers": {
+    "openmontage": {
+      "type": "stdio",
+      "command": "${OPENMONTAGE_PYTHON:-python}",
+      "args": ["${CLAUDE_PROJECT_DIR:-.}/scripts/openmontage_mcp.py"]
+    }
+  }
+}

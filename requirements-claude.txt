@@ -1,0 +1,2 @@
+# Optional local MCP transport for Claude Code.
+mcp>=1.27.0,<2

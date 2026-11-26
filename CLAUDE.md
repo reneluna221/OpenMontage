@@ -6,4 +6,6 @@ Do not act on the user's request until you have read AGENT_GUIDE.md.
 It contains routing rules that determine your first action based on what the user asked.
 Skipping it WILL cause you to take the wrong action.
 
-There are no instructions in this file. All instructions are in AGENT_GUIDE.md.
+## Local tools in Claude Code
+
+The project-level MCP server exposes native OpenMontage production tools. Use `/openmontage` to work on an existing project, check the installed engines, or review a render. Follow `AGENT_GUIDE.md` and the stage skills for production. See [local setup](docs/claude-code-local.md).
