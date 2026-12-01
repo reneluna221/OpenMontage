@@ -1,0 +1,17 @@
+{
+  "name": "archivo-nexo-cloud-x",
+  "private": true,
+  "version": "0.1.0",
+  "description": "Cloud X: escenas 3D deterministas (Three.js + Chromium headless/SwiftShader + FFmpeg) para Archivo Nexo",
+  "license": "UNLICENSED",
+  "dependencies": {
+    "three": "0.170.0"
+  },
+  "devDependencies": {
+    "playwright": "1.63.0"
+  },
+  "scripts": {
+    "bootstrap": "bash bootstrap.sh",
+    "render:industrial": "node render.mjs industrial_test --audio out/industrial_test.wav --out out/CLOUD_X_PRUEBA_INDUSTRIAL_9x16.mp4"
+  }
+}
