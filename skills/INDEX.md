@@ -351,3 +351,7 @@ Claude Code accesses them via symlinks in `.claude/skills/`.
 | **Providers (video / image / TTS / music)** | `gemini-omni`, `minimax-h3`, `comfyui`, `dashscope`, `doubao-tts`, `azure-text-to-speech`, `lyria` | Local OpenMontage skill; see each skill's `SKILL.md` |
 | **Screen Capture** | `synthetic-screen-recording` (Remotion TerminalScene demos) | Local OpenMontage skill |
 | **Maintenance** | `provider-model-refresh`, `provider-refresh-oct23` (provider/model refresh procedures) | Local OpenMontage skill |
+
+## Archivo Nexo Studio
+
+Estándar permanente de producción y comandos `/nexo-*`: [`skills/nexo/README.md`](nexo/README.md).

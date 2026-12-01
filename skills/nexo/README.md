@@ -1,0 +1,22 @@
+# Archivo Nexo Studio · estándar de producción (Cloud X)
+
+Punto de entrada único de la metodología permanente. Todos los comandos `/nexo-*` leen estos archivos; no repitas aquí lo que ya vive en `AGENT_GUIDE.md` ni en `docs/archivo-nexo-cloud-x.md` (herramientas).
+
+| Archivo | Contenido |
+|---|---|
+| [standard.md](standard.md) | Estándar creativo central: factor WOW, prohibiciones, identidad, autonomía. **Léelo primero.** |
+| [profiles.md](profiles.md) | Perfiles NEXO SHORT (1080×1920) y NEXO DOCUMENTARY (1920×1080) |
+| [beats.md](beats.md) | De narración a beats audiovisuales (verbos, acciones, causas) |
+| [tools.md](tools.md) | Qué herramienta resuelve cada beat, costes y límites reales |
+| [qc.md](qc.md) | Control de calidad ligero y cómo informar (medido / revisado / no comprobado) |
+| [rigor.md](rigor.md) | Hechos, licencias, recreaciones, contenido sintético, voz |
+| [references.md](references.md) | Biblioteca de referencias aprobadas y rechazadas, con notas concretas |
+| [library.md](library.md) | Biblioteca creativa reutilizable y cómo incorporar recursos |
+| [decisions.md](decisions.md) | Decisiones aprobadas que persisten entre sesiones |
+
+## Comandos (skills de Claude Code en `.claude/skills/`)
+`/nexo-short` · `/nexo-documental` · `/nexo-reference` · `/nexo-review` · `/nexo-refine` · `/nexo-thumbnail` · `/nexo-publish`
+
+Iniciar un Short: `/nexo-short <MP3 de la narración> <tema o guion>`. Iniciar un documental: `/nexo-documental <MP3(s) por capítulo> <tema>`.
+Verificar que todo está en su sitio: `bash cloud-x/nexo_check.sh`. Herramientas de Cloud X: `docs/archivo-nexo-cloud-x.md`.
+Codex y otros agentes sin comandos: leer `standard.md`, `profiles.md` y el `SKILL.md` del comando equivalente como procedimiento.

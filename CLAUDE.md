@@ -13,3 +13,7 @@ The project-level MCP server exposes native OpenMontage production tools. Use `/
 In the renemonster01 edition, use `image_cutout` to prepare transparent layers and `shot_similarity` to flag stills for human review. See [editing examples and optional tools](docs/renemonster01.md).
 
 Cloud X (escenas 3D en la nube con Three.js, sin GPU): see [Archivo Nexo Cloud X](docs/archivo-nexo-cloud-x.md).
+
+## Archivo Nexo Studio
+
+Estándar permanente de producción (factor WOW, perfiles, beats, herramientas, QC, rigor, referencias, decisiones): [`skills/nexo/README.md`](skills/nexo/README.md). Comandos: `/nexo-short`, `/nexo-documental`, `/nexo-reference`, `/nexo-review`, `/nexo-refine`, `/nexo-thumbnail`, `/nexo-publish`. No pidas al usuario preferencias ya registradas ahí. Verificación: `bash cloud-x/nexo_check.sh`.
