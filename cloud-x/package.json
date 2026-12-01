@@ -5,7 +5,8 @@
   "description": "Cloud X: escenas 3D deterministas (Three.js + Chromium headless/SwiftShader + FFmpeg) para Archivo Nexo",
   "license": "UNLICENSED",
   "dependencies": {
-    "three": "0.170.0"
+    "three": "0.170.0",
+    "gsap": "3.13.0"
   },
   "devDependencies": {
     "playwright": "1.63.0"
