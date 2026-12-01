@@ -7,3 +7,5 @@
 3. Mueve piezas con IK o trayectorias por palabras clave de tiempo; sincroniza el efecto de sonido con el instante de contacto.
 4. Prueba fotogramas clave (`--test`) a tamaño de celular antes del render completo.
 5. Registra recursos y licencias en `cloud-x/CREDITS.md`; identifica discretamente las recreaciones.
+
+**No es el estilo por defecto.** Three.js es una capacidad adicional: úsalo solo cuando la acción 3D, el macro o el cambio de escala lo justifiquen. La escena `industrial_test` es la referencia aprobada.

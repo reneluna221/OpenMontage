@@ -2,6 +2,10 @@
 
 Cloud X renderiza escenas 3D originales **sin GPU ni PC local**: Three.js en Chromium headless (WebGL2 por software, SwiftShader) → fotogramas JPEG → FFmpeg. Sirve para acciones, cambios de escala y revelaciones que no se logran con fotos 2.5D ni con isométrico. Remotion y FFmpeg siguen siendo el camino para texto, mapas, fotos y montaje.
 
+## Estado y criterio de uso
+- `industrial_test` está **aprobada** por Archivo Nexo como componente reutilizable y referencia creativa (acción en primer plano → macro con clic sincronizado → apertura a la línea completa). No se vuelve a renderizar ni a probar; se reutiliza como base para escenas nuevas.
+- Three.js es una **capacidad adicional**, no el estilo obligatorio: se elige por función en el plano, junto a Remotion, FFmpeg, HyperFrames, fotos, mapas y metraje real.
+
 ## Arranque y render (Cloud, sesión Linux limpia)
 ```bash
 bash cloud-x/bootstrap.sh                                    # npm ci (three 0.170.0, playwright 1.63.0) + prueba WebGL2
