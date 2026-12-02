@@ -13,6 +13,7 @@ Punto de entrada único de la metodología permanente. Todos los comandos `/nexo
 | [references.md](references.md) | Biblioteca de referencias aprobadas y rechazadas, con notas concretas |
 | [library.md](library.md) | Biblioteca creativa reutilizable y cómo incorporar recursos |
 | [decisions.md](decisions.md) | Decisiones aprobadas que persisten entre sesiones |
+| [learnings.md](learnings.md) | Aprendizajes creativos de producciones reales (qué funcionó / qué no) |
 
 ## Comandos (skills de Claude Code en `.claude/skills/`)
 `/nexo-short` · `/nexo-documental` · `/nexo-reference` · `/nexo-review` · `/nexo-refine` · `/nexo-thumbnail` · `/nexo-publish`
