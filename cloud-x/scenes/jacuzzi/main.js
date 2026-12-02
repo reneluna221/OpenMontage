@@ -29,17 +29,18 @@ const shotsD = (t, r) => localShot([[9.8, 0.4, 1.0, -7.0, 0.0, -0.2, 3, 36], [11
 const shotsE = (t, r) => localShot([[12.9, 0, 2.4, -10.5, 0, -1.8, 6, 36], [14.3, -3, 5.5, -13, 0.5, -3.5, 9, 38], [15.6, -6, 14, -21, 1, -10, 15, 41], [16.7, -9, 30, -31, 2, -11, 23, 44]], r)(t);
 const shotsF1 = shot([[16.7, 6, -137.2, -2, -22, -131.5, 3.4, 40], [19.0, -2, -137.5, 1.0, -23, -131.0, 3.4, 34], [21.4, -9.5, -138.2, 3.2, -22, -134, 3.4, 30]]);
 const shotsF2 = shot([[21.4, -9.5, -138.2, 3.2, -22, -134, 3.4, 30], [22.4, -10.5, -138.4, 6.0, -15.6, -140.1, 3.5, 30], [24.0, -12.0, -138.6, 9.5, -17.0, -140.2, 0.5, 28], [24.9, -12.5, -138.7, 9.5, -17.2, -140.2, -0.5, 28]]);
-const shotsG = shot([[24.7, -27, -131, 11, -22, -129, 3, 36], [26.0, -31, -105, 14, -28, -95, 4, 40], [27.6, -38, -55, 18, -33, -40, 6, 42], [29.0, -44, -9, 24, -38, 4, 5, 42], [29.4, -45, -1.8, 24, -37, 3, 5, 42]]);
+const shotsG = (t) => { const a = rovT(24.7), R0 = V(a[0], a[1], a[2]), A = V(-38.3, 10.6, 6); const u = sm5(24.7, 29.2, t); const P = R0.clone().lerp(A, u); const dist = lerp(7.5, 11, u);
+  return {p: P.clone().add(V(5.5 * (dist / 7.5), -2.0, 8 * (dist / 9))), t: P.clone().add(V(0, lerp(6, 10, u), 0)), fov: lerp(34, 42, u)}; };
 const shotsH = shot([[29.3, -58, 4.5, 40, -33, 7, 6, 40], [31.4, -48, 14, 40, -26, 6, 6, 40]]);
 const shotsI = (t, r) => localShot([[31.4, 5.8, 1.6, 4.2, 0, 0.2, 0.6, 31], [34.6, 6.8, 1.0, 0.4, 0, 0.1, 1.0, 29]], r)(t);
 const shotsJ = shot([[34.9, -20, -112, -26, 0, -140, 0, 38], [38.4, -9, -96, -38, 0, -140, 0, 42]]);
 SEG.world1 = (t) => {
   let s = {rov: rovState(t), tether: true, ship: true}; let c;
   if (t < 3.4) { c = shotsA(t); s.splash = [-41.5, 6.0, 2.2]; s.snow = 0.6; }
-  else if (t < 6.6) { c = shotsB(t, s.rov); s.camLight = 0.25; } else if (t < 9.8) { c = shotsC(t, s.rov); s.snow = 1.4; s.camLight = 0.9; s.amb = 0.5; } else if (t < 12.9) { c = shotsD(t, s.rov); s.snow = 1.5; }
+  else if (t < 6.6) { c = shotsB(t, s.rov); s.camLight = 0.7; } else if (t < 9.8) { c = shotsC(t, s.rov); s.snow = 1.4; s.camLight = 0.9; s.amb = 0.5; } else if (t < 12.9) { c = shotsD(t, s.rov); s.snow = 1.5; }
   else if (t < 16.7) { c = shotsE(t, s.rov); s.streams = 0; s.camLight = 0.25; }
-  else if (t < 21.4) { c = shotsF1(t); } else if (t < 24.7) { c = shotsF2(t); s.dead = true; }
-  else if (t < 29.3) { c = shotsG(t); s.tetherSegs = 200; } else if (t < 31.4) { c = shotsH(t); }
+  else if (t < 21.4) { c = shotsF1(t); s.camLight = 0.35; s.amb = 0.7; } else if (t < 24.7) { c = shotsF2(t); s.dead = true; s.camLight = 0.8; s.amb = 0.7; }
+  else if (t < 29.3) { c = shotsG(t); s.tetherSegs = 200; s.camLight = 1.3 * (1 - sm(27.8, 29.0, t)); s.amb = 0.9; s.fill = 0.6; s.fogColor = new THREE.Color(0x0b3a48).lerp(new THREE.Color(0x1a9bab), sm5(24.9, 28.6, t)).getHex(); s.rays = 1.6; } else if (t < 31.4) { c = shotsH(t); }
   else if (t < 34.9) { c = shotsI(t, s.rov); } else { c = shotsJ(t); }
   if (t >= 16.7) s.dead = true; s.cam = c;
   return s;
@@ -60,11 +61,11 @@ SEG.geo = (t) => ({geo: true, cam: geoShot(t)}); SEG.geo.range = [42.95, 57.1];
 const geo2Shot = shot([[62.0, 4, 16, 44, 2, 14, 0, 36], [63.6, 6, 32, 52, 3, 30, 0, 36], [65.8, 6, 44, 60, 3, 46, 0, 38]]);
 SEG.geo2 = (t) => ({geo: true, cam: geo2Shot(t)}); SEG.geo2.range = [62.0, 65.8];
 /* ========= Micro: sal disuelta (57.1–62.0) ========= */
-const saltShot = shot([[57.1, 9, 5, 15, 1, 0, 0, 38], [59.2, -5, 2, 11, 0, 0, 0, 36], [60.6, -3, -3, 19, 0, -3, 0, 40], [62.05, 0, -5, 34, 0, -8, 0, 42]]);
+const saltShot = shot([[57.1, 9, 5, 15, 1, 0, 0, 38], [59.2, -5, 2, 12, 0, 0, 0, 36], [60.6, -3, -2, 17, 0, -2, 0, 40], [62.05, 0, -3, 24, 0, -4, 0, 42]]);
 SEG.salt = (t) => ({micro: "salt", t0: 57.1, cam: saltShot(t)}); SEG.salt.range = [57.1, 62.0];
 /* ========= Llenado de la cubeta (65.8–69.75) ========= */
 const fillShot = shot([[65.8, -34, -112, 24, -12, -139, 0, 40], [67.4, -26, -128, 20, -10, -140.5, 0, 38], [68.4, -14, -139.3, 14, 4, -141.2, 0, 32], [69.78, -8, -138.2, 20, 4, -141, 0, 36]]);
-SEG.fill = (t) => ({camLight: 0.5, rov: rovState(65, {visible: false, lights: 0}), tether: false, ship: false, dead: false, streams: sm(65.9, 66.6, t) * (1 - sm(68.8, 69.6, t)), fill1: sm5(65.9, 69.0, t), cam: fillShot(t), fill: 0.6, amb: 0.4, snow: 0.9, brineAmp: 1.2,
+SEG.fill = (t) => ({camLight: 0.5, rov: rovState(65, {visible: false, lights: 0}), tether: false, ship: false, dead: false, streams: sm(65.9, 66.6, t) * (1 - sm(68.8, 69.6, t)), fill1: sm5(65.9, 69.0, t), cam: fillShot(t), fill: 1.0, amb: 0.7, snow: 0.9, brineAmp: 1.2,
   ripples: [[-8, 3, 66.5, 1], [4, -6, 67.6, 1]]}); SEG.fill.range = [65.8, 69.78];
 /* ========= Crustáceo y trampa (69.78–87.5) ========= */
 const CRAB_S = 1.0;

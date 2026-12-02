@@ -17,7 +17,7 @@ export function createMicro(renderer) {
   const H = 104.5 * Math.PI / 180; const hOff = (s) => V(Math.sin(H / 2) * 0.62 * s, Math.cos(H / 2) * 0.62, 0);
   const place3 = (im, k, pos, s, c) => { d.position.copy(pos); d.scale.setScalar(s); d.rotation.set(0, 0, 0); d.updateMatrix(); im.setMatrixAt(k, d.matrix); if (c) im.setColorAt(k, c); };
   function updateSalt(t) { let ni = 0, nc = 0; const posOf = [];
-    ions.forEach((q, i) => { const dt = t - q.td; let p = q.c.clone(); let amt = 0; if (dt > 0) { amt = Math.pow(dt, 0.85); p.add(q.v.clone().multiplyScalar(amt * 1.25)); p.x += Math.sin(t * 1.3 + q.w) * 0.12 * Math.min(1, amt); p.y -= amt * amt * 0.1; } else p.add(V(Math.sin(t * 9 + q.w) * 0.02, Math.cos(t * 8 + q.w) * 0.02, 0)); posOf.push(p);
+    ions.forEach((q, i) => { const dt = t - q.td; let p = q.c.clone(); let amt = 0; if (dt > 0) { amt = Math.pow(dt, 0.85); p.add(q.v.clone().multiplyScalar(amt * 0.7)); p.x += Math.sin(t * 1.3 + q.w) * 0.12 * Math.min(1, amt); p.y -= amt * amt * 0.1; } else p.add(V(Math.sin(t * 9 + q.w) * 0.02, Math.cos(t * 8 + q.w) * 0.02, 0)); posOf.push(p);
       if (q.isNa) place3(na, ni++, p, 0.27); else place3(cln, nc++, p, 0.40); });
     na.count = ni; cln.count = nc; na.instanceMatrix.needsUpdate = true; cln.instanceMatrix.needsUpdate = true;
     water.forEach((w, k) => { let p = w.p.clone(); p.x += Math.sin(t * 0.9 + w.ph) * 1.1; p.y += Math.cos(t * 0.7 + w.ph * 1.7) * 1.1; p.z += Math.sin(t * 0.6 + w.ph * 2.3) * 1.1; const ionI = ions[w.ion]; const dt = t - ionI.td; if (dt > 0) { const f = sm(0, 0.9, dt); const o = posOf[w.ion]; const a = w.a + t * 2.2; const target = o.clone().add(V(Math.cos(a) * 1.15, Math.sin(a * 0.8) * 1.0, Math.sin(a) * 1.15)); p.lerp(target, f); }
