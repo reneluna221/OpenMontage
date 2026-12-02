@@ -14,3 +14,4 @@ Registro cronológico; añade una línea al aprobar algo nuevo. No contradigas u
 | 2026-12-01 | Git: rama `feat/archivo-nexo-cloud-x`; sin force push, sin modificar commits publicados, sin fusionar con `main`/rama base. **Pedir autorización antes de cada push.** |
 | 2026-12-01 | Recreaciones realistas: identificarlas con discreción; sin avisos repetidos de «IA» en animaciones conceptuales. Publicación nunca automática. |
 | 2026-12-01 | Fase de infraestructura cerrada: la siguiente producción es contenido real para publicar. |
+| 2026-12-02 | Producción NEXO_JACUZZI_DESESPERACION en rama `claude/nexo-hot-tub-despair-mm1ncy` (derivada de feat/archivo-nexo-cloud-x): sin metraje NOAA/Nautilus (hosts bloqueados), recreaciones propias; push solo con autorización. |
