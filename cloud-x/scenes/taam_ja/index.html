@@ -1,0 +1,27 @@
+<!doctype html><meta charset="utf-8">
+<style>
+@font-face{font-family:Manrope;font-weight:700;src:url(/fonts/manrope-latin-700-normal.woff2)}
+@font-face{font-family:Inter;font-weight:400;src:url(/fonts/Inter-Regular.otf)}
+html,body{margin:0;background:#000;overflow:hidden;width:1080px;height:1920px}
+canvas#gl{position:absolute;left:0;top:0;width:1080px;height:1920px;image-rendering:auto}
+#ov{position:absolute;left:0;top:0;width:1080px;height:1920px;pointer-events:none;color:#F2EBDD;font-family:Manrope,sans-serif;font-weight:700}
+#ov *{box-sizing:border-box}
+.a{position:absolute;opacity:0;white-space:nowrap;text-transform:uppercase;text-shadow:0 2px 26px rgba(0,0,0,.65),0 0 2px rgba(0,0,0,.4)}
+.in{font-family:Inter,sans-serif;font-weight:400;text-transform:none}
+.red{color:#D8343B}
+#vig{position:absolute;inset:0;background:radial-gradient(ellipse at 50% 46%,rgba(0,0,0,0) 48%,rgba(0,0,0,.55) 100%)}
+#flash{position:absolute;inset:0;background:#cfe9ff;opacity:0}
+#tint{position:absolute;inset:0;background:#06222b;opacity:0}
+#blk{position:absolute;inset:0;background:#000;opacity:0}
+#shade{position:absolute;inset:0;background:linear-gradient(180deg,rgba(2,5,8,.78),rgba(2,5,8,.88));opacity:0}
+.card{position:absolute;left:70px;width:880px;border-radius:22px;background:linear-gradient(135deg,rgba(14,22,28,.88),rgba(6,10,14,.82));border:1.5px solid rgba(242,235,221,.28);box-shadow:0 18px 60px rgba(0,0,0,.55);opacity:0;overflow:hidden}
+.card::before{content:'';position:absolute;left:0;top:0;bottom:0;width:8px;background:#C1272D}
+.card .h{font:700 40px/1.1 Manrope;padding:30px 36px 0 44px;letter-spacing:.3px}
+.card .t{font:400 33px/1.35 Inter;padding:16px 36px 28px 44px;color:#e6dfd0;white-space:normal}
+.card .chip{display:inline-block;margin:16px 36px 30px 44px;font:700 22px/1 Manrope;letter-spacing:.2em;padding:11px 18px;border:1.5px solid rgba(216,52,59,.8);color:#f0a9ad;border-radius:99px;text-transform:uppercase}
+.card img{display:block;width:100%;margin-top:18px}
+</style>
+<body><script type="importmap">{"imports":{"three":"/node_modules/three/build/three.module.js"}}</script>
+<canvas id="gl"></canvas>
+<div id="ov"></div>
+<script type="module" src="/scenes/taam_ja/scene.js"></script>

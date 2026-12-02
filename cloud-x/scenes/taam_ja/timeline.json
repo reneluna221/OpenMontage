@@ -1,0 +1,6 @@
+{
+  "fps": 30, "duration": 65.5, "width": 1080, "height": 1920,
+  "render": {"w": 540, "h": 960},
+  "voz": {"200": 14.12, "300": 15.72, "400": 17.64, "423": 20.72, "abismo_continuaba": 22.9, "extrano": 25.06, "temperatura": 31.18, "salinidad": 31.9, "cambiar": 33.18, "conexiones": 37.78, "caribe": 39.3, "taamja": 43.3, "votos": 44.66, "elegido": 47.12, "descubre": 54.54, "canal": 56.32, "final": 61.26, "nexo": 63.82},
+  "shots": {"aerial_a": [0, 2.7], "plunge": [2.7, 7.0], "boat_wide": [7.0, 9.0], "boat_deck": [9.0, 10.8], "boat_low": [10.8, 12.35], "under": [12.35, 25.0], "section": [25.0, 35.5], "karst": [35.5, 42.3], "aerial_b": [42.3, 62.5], "logo": [62.5, 65.5]}
+}
