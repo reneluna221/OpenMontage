@@ -15,3 +15,4 @@ Registro cronológico; añade una línea al aprobar algo nuevo. No contradigas u
 | 2026-12-01 | Recreaciones realistas: identificarlas con discreción; sin avisos repetidos de «IA» en animaciones conceptuales. Publicación nunca automática. |
 | 2026-12-01 | Fase de infraestructura cerrada: la siguiente producción es contenido real para publicar. |
 | 2026-12-02 | Producción NEXO_JACUZZI_DESESPERACION en rama `claude/nexo-hot-tub-despair-mm1ncy` (derivada de feat/archivo-nexo-cloud-x): sin metraje NOAA/Nautilus (hosts bloqueados), recreaciones propias; push solo con autorización. |
+| 2026-12-02 | V2 de NEXO_JACUZZI: metraje auténtico solo vía Wikimedia Commons con licencia verificada (NOAA dominio público; Ifremer CC BY 4.0), siempre rotulado como imagen ilustrativa de otro sitio; copia de composición `scenes/jacuzzi2/`, V1 conservada. Push solo con autorización. |

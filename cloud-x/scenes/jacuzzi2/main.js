@@ -37,10 +37,10 @@ const shotsJ = shot([[34.9, -20, -112, -26, 0, -140, 0, 38], [38.4, -9, -96, -38
 SEG.world1 = (t) => {
   let s = {rov: rovState(t), tether: true, ship: true}; let c;
   if (t < 3.4) { c = shotsA(t); s.splash = [-41.5, 6.0, 2.2]; s.snow = 0.6; }
-  else if (t < 6.6) { c = shotsB(t, s.rov); s.camLight = 0.7; } else if (t < 9.8) { c = shotsC(t, s.rov); s.snow = 1.4; s.camLight = 0.9; s.amb = 0.5; } else if (t < 12.9) { c = shotsD(t, s.rov); s.snow = 1.5; }
+  else if (t < 6.6) { c = shotsB(t, s.rov); s.camLight = 0.8 + 3.2 * sm(4.4, 5.2, t); s.fogColor = new THREE.Color(0x0a3550).lerp(new THREE.Color(0x0d4a66), sm(4.4, 5.6, t)).getHex(); s.amb = 0.8; s.rays = 1.4; } else if (t < 9.8) { c = shotsC(t, s.rov); s.snow = 1.4; s.camLight = 0.9; s.amb = 0.5; } else if (t < 12.9) { c = shotsD(t, s.rov); s.snow = 1.5; }
   else if (t < 16.7) { c = shotsE(t, s.rov); s.streams = 0; s.camLight = 0.25; }
   else if (t < 21.4) { c = shotsF1(t); s.camLight = 0.35; s.amb = 0.7; } else if (t < 24.7) { c = shotsF2(t); s.dead = true; s.camLight = 0.8; s.amb = 0.7; }
-  else if (t < 29.3) { c = shotsG(t); s.tetherSegs = 200; s.camLight = 1.3 * (1 - sm(27.8, 29.0, t)); s.amb = 0.9; s.fill = 0.6; s.fogColor = new THREE.Color(0x0b3a48).lerp(new THREE.Color(0x1a9bab), sm5(24.9, 28.6, t)).getHex(); s.rays = 1.6; } else if (t < 31.4) { c = shotsH(t); }
+  else if (t < 29.3) { c = shotsG(t); s.tetherSegs = 200; s.camLight = 3.0 * (1 - sm(27.8, 29.0, t)) + 0.6; s.amb = 0.9; s.fill = 0.6; s.fogColor = new THREE.Color(0x0f4a5c).lerp(new THREE.Color(0x1a9bab), sm5(24.9, 28.6, t)).getHex(); s.rays = 1.6; } else if (t < 31.4) { c = shotsH(t); }
   else if (t < 34.9) { c = shotsI(t, s.rov); } else { c = shotsJ(t); }
   if (t >= 16.7) s.dead = true; s.cam = c;
   return s;
