@@ -1,0 +1,243 @@
+{
+ "version": "1.0",
+ "project_id": "n6946_bh1",
+ "decisions": [
+  {
+   "decision_id": "d-001",
+   "stage": "production",
+   "category": "render_runtime_selection",
+   "subject": "Motor de composición del Short",
+   "options_considered": [
+    {
+     "option_id": "python_numpy_ffmpeg",
+     "label": "Python (numpy/OpenCV/PIL) → FFmpeg, bloques en paralelo",
+     "score": 0.9,
+     "reason": "Escenas procedurales (estrellas, curva de luz, lente gravitacional) + montaje de fotos reales; $0; sin GPU; control total del rótulo."
+    },
+    {
+     "option_id": "remotion",
+     "label": "Remotion",
+     "score": 0.6,
+     "reason": "Válido para rótulos y montaje, pero no aporta nada para el shader/lente y requiere instalar dependencias."
+    },
+    {
+     "option_id": "hyperframes",
+     "label": "HyperFrames",
+     "score": 0.5,
+     "reason": "Bueno para overlays con alfa; innecesario aquí."
+    },
+    {
+     "option_id": "threejs",
+     "label": "Three.js (render por software)",
+     "score": 0.3,
+     "reason": "≈0,45 fps a 1080×1920 (tools.md); el efecto se logra más barato en numpy."
+    }
+   ],
+   "selected": "python_numpy_ffmpeg",
+   "reason": "Elegido por función (decisions.md autoriza elegir entre motores). Se renderiza en 4 bloques paralelos.",
+   "user_visible": true,
+   "user_approved": false,
+   "confidence": 0.85
+  },
+  {
+   "decision_id": "d-002",
+   "stage": "production",
+   "category": "voice_selection",
+   "subject": "Narración",
+   "options_considered": [
+    {
+     "option_id": "user_mp3",
+     "label": "MP3 entregado por el usuario (ElevenLabs)",
+     "score": 1.0,
+     "reason": "Decisión permanente: no regenerar voz."
+    }
+   ],
+   "selected": "user_mp3",
+   "reason": "Duración, frases y pausas del MP3 mandan sobre el montaje (63,3 s).",
+   "user_visible": true,
+   "user_approved": true,
+   "confidence": 1.0
+  },
+  {
+   "decision_id": "d-003",
+   "stage": "production",
+   "category": "music_source",
+   "subject": "Música y efectos",
+   "options_considered": [
+    {
+     "option_id": "synth_own",
+     "label": "Síntesis propia por código",
+     "score": 0.8,
+     "reason": "$0, sin licencias de terceros, foley ligado a la imagen (latidos, ticks del contador, silencios)."
+    },
+    {
+     "option_id": "mp_sfx",
+     "label": "Biblioteca CC0 mp_sfx",
+     "score": 0.3,
+     "reason": "El repositorio no está descargado en este entorno (bootstrap pendiente); no se instaló para no reinstalar herramientas."
+    }
+   ],
+   "selected": "synth_own",
+   "reason": "Sin whooshes ni risers; acento fuerte solo en el gancho y la revelación final.",
+   "user_visible": true,
+   "user_approved": false,
+   "confidence": 0.8
+  },
+  {
+   "decision_id": "d-004",
+   "stage": "production",
+   "category": "fallback_decision",
+   "subject": "CTA final",
+   "options_considered": [
+    {
+     "option_id": "on_screen_cta",
+     "label": "CTA como tarjeta de texto sobre el cierre",
+     "score": 0.8,
+     "reason": "El MP3 no lo incluye y no se regenera voz."
+    },
+    {
+     "option_id": "spoken_cta",
+     "label": "CTA hablado",
+     "score": 0.2,
+     "reason": "Requeriría un nuevo MP3 del usuario."
+    }
+   ],
+   "selected": "on_screen_cta",
+   "reason": "Narración termina en 62,8 s; se añadió una cola de ≈2 s (65,4 s en total).",
+   "user_visible": true,
+   "user_approved": false,
+   "confidence": 0.8
+  },
+  {
+   "decision_id": "d-005",
+   "stage": "production",
+   "category": "provider_selection",
+   "subject": "Fuente de imágenes reales",
+   "options_considered": [
+    {
+     "option_id": "wikimedia_commons",
+     "label": "Wikimedia Commons (miniaturas 1920 px)",
+     "score": 0.8,
+     "reason": "Licencias verificables (CC BY/PD); límite 429 obligó a descargar de una en una."
+    },
+    {
+     "option_id": "nasa_esa_direct",
+     "label": "images-api.nasa.gov / esahubble.org",
+     "score": 0.0,
+     "reason": "Bloqueados por el proxy del entorno."
+    },
+    {
+     "option_id": "archive_org",
+     "label": "archive.org (colecciones NASA)",
+     "score": 0.4,
+     "reason": "Disponible, pero sin la imagen de NGC 6946 buscada; no fue necesario."
+    }
+   ],
+   "selected": "wikimedia_commons",
+   "reason": "Única fuente accesible con licencia y autor verificables para todas las imágenes.",
+   "user_visible": true,
+   "user_approved": false,
+   "confidence": 0.8
+  },
+  {
+   "decision_id": "d-006",
+   "stage": "qa",
+   "category": "visual_accuracy_check",
+   "subject": "Posición de N6946-BH1 en NGC 6946",
+   "options_considered": [
+    {
+     "option_id": "approx_marker",
+     "label": "Marcador en una posición «aproximada» sobre la foto real",
+     "score": 0.1,
+     "reason": "No hay respaldo documental de la posición en estas imágenes; podría confundirse con evidencia."
+    },
+    {
+     "option_id": "no_marker",
+     "label": "Sin marcador; rótulo «La estrella no se distingue en esta imagen»; antes/después como ilustración generada",
+     "score": 0.95,
+     "reason": "Evita señalar una ubicación inventada."
+    }
+   ],
+   "selected": "no_marker",
+   "reason": "Cambio solicitado por el usuario y aplicado en el segundo render (escenas 11–15 s y 31–37 s). Supersede el marcador de la primera versión.",
+   "user_visible": true,
+   "user_approved": true,
+   "confidence": 0.95
+  },
+  {
+   "decision_id": "d-007",
+   "stage": "qa",
+   "category": "visual_accuracy_check",
+   "subject": "Rotulado de ilustraciones y recreaciones",
+   "options_considered": [
+    {
+     "option_id": "label_all",
+     "label": "Rotular cada tramo no auténtico (ilustración / recreación / simbólico / referencia)",
+     "score": 0.95,
+     "reason": "Evita confundir con evidencia."
+    },
+    {
+     "option_id": "label_once",
+     "label": "Una sola etiqueta «Recreación»",
+     "score": 0.4,
+     "reason": "Insuficiente: hay 5 tipos distintos de material no auténtico."
+    }
+   ],
+   "selected": "label_all",
+   "reason": "Ver declaracion_sintetica.md (tabla tramo a tramo).",
+   "user_visible": true,
+   "user_approved": false,
+   "confidence": 0.9
+  },
+  {
+   "decision_id": "d-008",
+   "stage": "qa",
+   "category": "approval_policy",
+   "subject": "Calidad del MP4 y mezcla",
+   "options_considered": [
+    {
+     "option_id": "max_quality",
+     "label": "Bloques CRF 10 → final CRF 16 preset slow, AAC 256 kb/s",
+     "score": 0.9,
+     "reason": "El usuario pidió conservar la máxima calidad sin comprimir por peso."
+    },
+    {
+     "option_id": "small_file",
+     "label": "CRF 22 (≈43 MB)",
+     "score": 0.3,
+     "reason": "Descartado."
+    }
+   ],
+   "selected": "max_quality",
+   "reason": "Audio −14 LUFS, pico ≤ −1,4 dBFS.",
+   "user_visible": true,
+   "user_approved": true,
+   "confidence": 0.9
+  },
+  {
+   "decision_id": "d-009",
+   "stage": "qa",
+   "category": "visual_accuracy_check",
+   "subject": "Defectos de legibilidad detectados en el QC final",
+   "options_considered": [
+    {
+     "option_id": "rerender_two_ranges",
+     "label": "Re-renderizar solo 0–3,9 s y 19–28,9 s y reempaquetar",
+     "score": 0.9,
+     "reason": "Subtítulo «La luminosidad del Sol» se encimaba con el contador 1 000 000× y la leyenda del gancho rozaba el título."
+    },
+    {
+     "option_id": "leave",
+     "label": "Dejarlo",
+     "score": 0.1,
+     "reason": "Texto empalmado: incumple el estándar Nexo."
+    }
+   ],
+   "selected": "rerender_two_ranges",
+   "reason": "Defecto real que justifica re-render parcial; el resto del video se reutilizó sin recomprimir desde los bloques CRF 10.",
+   "user_visible": true,
+   "user_approved": false,
+   "confidence": 0.9
+  }
+ ]
+}
