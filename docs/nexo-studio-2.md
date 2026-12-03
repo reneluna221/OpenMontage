@@ -71,13 +71,21 @@ Entorno: la instalación de Manim necesitó `apt-get install libcairo2-dev libpa
 | scenedetect | 0.7.3 | BSD-3-Clause | `pip` |
 | opencv-python-headless | 5.1.0.95 | Apache-2.0 | `pip` |
 | hyperframes (CLI) | 0.10.4 | Apache-2.0 | `npx` (pin) |
-| gsap | 3.13.0 | «Standard no-charge» (gsap.com/standard-license) — **revisar que el uso comercial de Nexo encaje** | `cloud-x/package.json` |
+| gsap | 3.13.0 | «Standard no-charge» de GreenSock/Webflow (efectiva 30-abr-2025): **uso comercial permitido**, incluidos los plugins antes de pago; solo prohíbe usarlo en herramientas de animación visual sin código que compitan con Webflow. **Nexo produce videos, no ese tipo de herramienta → compatible.** Verificación parcial: ver «Verificación de licencias» | `cloud-x/package.json` |
 | three | 0.170.0 | MIT | `cloud-x/package.json` |
 | playwright | 1.63.0 | Apache-2.0 | `cloud-x/package.json` |
-| remotion | 4.0.484 | Licencia propia de Remotion (LICENSE.md): gratuita según el tamaño de la organización — **ya existía en el repositorio; confirmar que Nexo califica** | `remotion-composer/` |
+| remotion | 4.0.484 | Licencia de Remotion (texto oficial leído en su repositorio, © 2026): gratuita, incluso comercial, para **individuos, empresas con fines de lucro de hasta 3 empleados y organizaciones sin fines de lucro**; Company License de pago para organizaciones mayores | `remotion-composer/` |
 | FFmpeg | 6.1.1 (build GPL) | GPL/LGPL | sistema |
 | Manrope, Inter | — | OFL | `cloud-x/fonts/` |
 | Medios de la prueba | — | ver [`cloud-x/studio2/PROCEDENCIA.md`](../cloud-x/studio2/PROCEDENCIA.md) | no versionados salvo el MP4 final |
+
+### Verificación de licencias (2026-12-03)
+- **Remotion — verificado en el texto oficial** (`LICENSE.md` del repositorio de Remotion; las páginas remotion.dev/remotion.pro no resuelven desde el entorno). Nexo puede usarlo gratis mientras sea **un individuo o una empresa con fines de lucro de hasta 3 empleados**; si el equipo supera 3 empleados, o se constituye una organización mayor, hace falta Company License. El texto avisa de que **la licencia cambiará en Remotion 5.0**: revisar antes de actualizar de versión. Prohíbe copiar/modificar Remotion para vender o sublicenciar una derivada propia (Nexo no lo hace).
+- **GSAP — verificación parcial**: `gsap.com` no resuelve desde el entorno y ni el paquete npm ni el repositorio incluyen el texto (solo remiten a `gsap.com/standard-license`). Lo que consta, por el resumen de una búsqueda web sobre esa página (no leí la página): uso comercial gratuito, incluidos SplitText/MorphSVG y demás plugins; única prohibición: herramientas de animación visual sin código que compitan con las funciones de Webflow. **Pendiente de una lectura humana de `https://gsap.com/standard-license`** (2 minutos). No es asesoría legal.
+- Ambas licencias cubren **usar** las bibliotecas para producir videos; no alteran los derechos de los medios (ver `PROCEDENCIA.md` y `rigor.md`).
+
+## Recuperación automática en sesiones nuevas
+Lo que **persiste** (en Git, al fusionar): comandos `.claude/skills/nexo-*`, `skills/nexo/*`, herramientas `cloud-x/tools/*`, `cloud-x/qa/*`, plantillas `cloud-x/studio2/*`, decisiones y este documento. Lo que **no persiste** entre contenedores: paquetes apt, el venv de Manim, la fuente «Manrope Nexo», PySceneDetect, `node_modules`, integraciones descargadas. Se recuperan con **`bash cloud-x/nexo_bootstrap.sh`** (idempotente, gratuito, sin credenciales, nunca falla; `--check` solo informa) y se verifican con `bash cloud-x/nexo_doctor.sh`. Para que corra solo al crear el contenedor, el entorno `archivo-nexo` puede llamarlo como script de preparación (ver estado en el PR). Limitación: la rama de instalación del script se escribió con los comandos que sí se ejecutaron en esta sesión, pero **no se ejercitó de punta a punta** (solo `--check` y el fragmento de la fuente); el primer uso en un contenedor nuevo es su prueba real. Mientras no esté en `main`, la sesión debe tener el repositorio en la rama del PR.
 
 ## Cómo reproducir la demo
 ```bash

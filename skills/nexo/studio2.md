@@ -3,6 +3,7 @@
 Las skills no repiten estas reglas: las citan. Complementa `standard.md` (qué es calidad), `tools.md` (herramientas) y `rigor.md` (hechos/licencias). Nada aquí sustituye a OpenMontage: los pipelines, artefactos canónicos, `decision_log`, checkpoints y la elección de runtime del usuario (`AGENT_GUIDE.md`) siguen mandando.
 
 ## Flujo automático (los comandos principales lo ejecutan sin pedir al usuario cada herramienta)
+0. **Sesión nueva** → `bash cloud-x/nexo_bootstrap.sh` (recupera lo que no persiste; gratuito, tolerante).
 1. **Doctor** → `bash cloud-x/nexo_doctor.sh --json > projects/<id>/doctor.json` (≈7 s). Solo lo `OK` es elegible; lo demás se declara como límite. Repite solo si el entorno cambió.
 1b. **Narración** → `/nexo-sync`: `python3 cloud-x/tools/nexo_narration.py <mp3> [--script|--srt] --beats beats.json --out projects/<id>/narration.json`. El MP3 del usuario es la fuente oficial (no se regenera ni se procesa).
 2. **Beats** → `projects/<id>/beats.md` y `beats.json` (`beats.md` explica verbos/acciones; el JSON alimenta al selector y a la sincronización: cada beat hereda `start/end` de lo narrado).
