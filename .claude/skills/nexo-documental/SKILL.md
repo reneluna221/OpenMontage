@@ -6,7 +6,7 @@ argument-hint: '<MP3(s) por capítulo> <tema o guion>'
 
 Procedimiento NEXO DOCUMENTARY. Lee `AGENT_GUIDE.md`, `skills/nexo/standard.md`, `skills/nexo/profiles.md` (columna DOCUMENTARY), `skills/nexo/decisions.md`, `skills/nexo/rigor.md` y el director de `pipeline_defs/documentary-montage.yaml` (o `cinematic`/`hybrid` según el caso).
 
-1. **Intake y estructura.** Narración = MP3 del usuario (nunca regenerar). Transcribe por capítulo con marcas por palabra. Define gancho inicial, capítulos y cierre; no hay subtítulos permanentes: genera un **SRT independiente** desde la transcripción.
+1. **Intake y estructura.** Narración = MP3(s) del usuario por capítulo: la narración oficial (no generes voz, no pidas claves, no toques su configuración). **Analiza cada uno y sincroniza con `/nexo-sync`** (`cloud-x/tools/nexo_narration.py`: duración, SHA-256, pausas, frases con tiempos; usa el guion o el SRT del usuario si existen; faster-whisper solo si hace falta y bajo demanda). Su duración, frases y pausas mandan; cada beat hereda el inicio/fin de lo narrado.  Define gancho inicial, capítulos y cierre; no hay subtítulos permanentes: genera un **SRT independiente** desde la transcripción.
 2. **Verificación de hechos** antes de producir: fuentes primarias y registro (`rigor.md`). Marca lo no verificado.
 3. **Beats por capítulo** (`skills/nexo/beats.md`) y un **plan de variedad**: técnica, escala y escenario distintos al capítulo anterior; secuencias explicativas elaboradas para procesos y causas; ningún entorno > ~20 s sin cambio de perspectiva. Prohibido el collage de fotos y el 2.5D/isométrico como solución por defecto (`standard.md`).
 4. **Herramientas por beat** (`skills/nexo/tools.md`). Reutiliza componentes aprobados; técnica nueva → una sola prueba corta. Registra motores en `decision_log`.
@@ -15,6 +15,6 @@ Procedimiento NEXO DOCUMENTARY. Lee `AGENT_GUIDE.md`, `skills/nexo/standard.md`,
 7. **QC por capítulo y del conjunto:** `python3 cloud-x/qa/nexo_qc.py <mp4> documentary --lint` + validación de texto + hojas de contactos. Informe `Medido / Revisado / No comprobado`.
 8. **Entrega:** MP4 final + SRT + `REGISTRO_RECURSOS.md` + miniatura (`/nexo-thumbnail`). Sin publicar; autorización antes de cualquier push.
 
-**Studio 2.0 (automático, sin pedir cada herramienta):** al elegir herramientas por beat sigue `skills/nexo/studio2.md`: `bash cloud-x/nexo_doctor.sh --json` → `beats.json` → `cloud-x/tools/nexo_select.py` (propone; el motor aprobado no cambia) → intermedios con `/nexo-real`, `/nexo-science`, `/nexo-motion`, `/nexo-cinema` según el beat → `/nexo-qa` y `/nexo-render`. Voz: solo el MP3 del usuario; si hay que generar, verifica clave y cuota antes y reutiliza cachés.
+**Studio 2.0 (automático, sin pedir cada herramienta):** al elegir herramientas por beat sigue `skills/nexo/studio2.md`: `bash cloud-x/nexo_doctor.sh --json` → `beats.json` (con tiempos de `nexo_narration.py`) → `cloud-x/tools/nexo_select.py` (propone; el motor aprobado no cambia) → intermedios con `/nexo-real`, `/nexo-science`, `/nexo-motion`, `/nexo-cinema` según el beat → para recreaciones sin material auténtico, `/nexo-flow` (Google Flow: lo genera el usuario) → montaje con `cloud-x/tools/nexo_assemble.py` (voz intacta, ducking) → `/nexo-qa` y `/nexo-render`. Voz: solo el MP3(s) del usuario, sin procesar.
 
 Encargo: $ARGUMENTS

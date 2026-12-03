@@ -16,7 +16,8 @@ Elige por **función narrativa**, sin porcentajes obligatorios y sin imponer un 
 | Animación 2D/ilustración vectorial, mocap de puppet | `ink-theater`, `animation`, `character-animation` (ya en el repo) | según su skill |
 | Metraje y fotos auténticos | Wikimedia/NASA/archive.org (Pexels/Pixabay devuelven 403 a clientes automáticos) | Wikimedia limita descargas (429): rondas pacientes, un archivo cada vez |
 | Sonido | `cloud-x/audio/mp_sfx.py` (CC0) + síntesis propia (`cloud-x/audio/*.py`) | −14 LUFS ±1 |
-| IA generativa de imagen/video | Solo con proveedor compatible y **$0**; si no, no se usa | no hay uno verificado: no asumirlo |
+| Recreación generativa puntual | **Google Flow (Veo)**, operado por el usuario con sus créditos (`/nexo-flow`, `cloud-x/tools/nexo_flow.py`) | 0 consumo automático; clips cortos (≈4–8 s), recreación rotulada, SynthID, derechos que confirma el usuario. Otros generativos: solo con proveedor $0 verificado |
+| Sincronía narración ↔ escenas y montaje automático | `cloud-x/tools/nexo_narration.py` + `nexo_assemble.py` | CPU: análisis en segundos; 7,5 s de montaje 1080p ≈ 14 s |
 
 Reglas de decisión:
 - Three.js y cada motor son **capacidades adicionales**. HyperFrames no es solo para títulos; Remotion/FFmpeg siguen siendo la base de montaje.

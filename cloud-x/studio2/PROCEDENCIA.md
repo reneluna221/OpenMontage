@@ -12,4 +12,4 @@ Fuente de los medios: paquete `HAWAII_004_PROYECTO_OPENMONTAGE.zip` del reposito
 | Rótulos HyperFrames | Archivo Nexo (`hf/index.html`) | Propia | Fecha/lugar, aviso de imagen ilustrativa, fuente, lema. |
 | Fuentes | Manrope (OFL, `cloud-x/fonts/`), Inter (OFL) | OFL | Tipografía de todo el montaje. |
 
-Narración: **ninguna**. No existe locución aprobada y `ELEVENLABS_API_KEY` no está vinculada en esta instancia; no se generó voz ni se gastó cuota. La prueba es una cama sonora sin voz.
+Narración: **ninguna** en la prueba original (cama sonora sin voz). La narración oficial de cada producción es el MP3 que entrega el usuario; no se genera voz.

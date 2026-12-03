@@ -3,7 +3,7 @@
 Propone, NO ejecuta ni cambia el motor aprobado: los recursos especializados salen como intermedios que se incorporan al motor principal.
 uso: python3 tools/nexo_select.py beats.json --main-engine remotion|hyperframes|ffmpeg [--doctor doctor.json] [--md]
 beats.json: [{"id","text","kind","emotion","authentic":"yes|no|unknown","action":"verbo/fenómeno visible"}]
-kind: evidence|place|person_action|science|data|map|text_reveal|object_action|phenomenon|abstract   (si falta se infiere por palabras clave: confirmar)"""
+kind: evidence|recreation|place|person_action|science|data|map|text_reveal|object_action|phenomenon|abstract   (si falta se infiere por palabras clave: confirmar)"""
 import json, sys, argparse, re
 
 # herramienta → (coste real en cloud, viabilidad, nota). Costes medidos en esta sesión o en cloud-x/docs.
@@ -14,7 +14,7 @@ TOOLS = {
  "remotion":    ("still ≈ 6 s; video por bloques en paralelo", "alta", "montaje multicapa, subtítulos, fotos/mapas, componentes existentes"),
  "threejs":     ("≈0,45 fps a 1080×1920, 4 núcleos (software)", "media-lenta", "solo acción 3D que lo justifique (maquinaria, macro, escala); nunca personajes humanos deformes"),
  "whatif":      ("≈2 s/fotograma a 540×960", "media", "fenómenos naturales/fuerzas con What If Video Kit (cloud-x/whatif)"),
- "generativo":  ("n/d", "bloqueada", "solo con acceso gratuito verificado y derechos comerciales; hoy no hay proveedor $0 verificado"),
+ "flow":        ("créditos de Flow del usuario (manual; 0 consumo automático)", "manual", "recreación generativa con Google Flow/Veo: el usuario genera, Claude prepara el paquete (nexo_flow.py pack) y valida (import); rotular, SynthID, derechos a confirmar"),
 }
 RULES = {  # kind → (primario, alternativas, requiere_etiqueta_recreacion, notas)
  "evidence":      ("real", ["remotion"], False, "Prioridad absoluta a material auténtico; si no existe, declarar el hueco (no rellenar con stock por palabra clave)."),
@@ -24,9 +24,10 @@ RULES = {  # kind → (primario, alternativas, requiere_etiqueta_recreacion, not
  "data":          ("hyperframes", ["manim", "remotion"], False, "Cifra con jerarquía editorial; Manim si la magnitud necesita movimiento continuo."),
  "map":           ("hyperframes", ["remotion"], False, "Mapa que evoluciona narrativamente (no el mismo mapa repetido)."),
  "text_reveal":   ("hyperframes", ["remotion"], False, "Rótulo/cita/lema; uso breve y con propósito."),
- "object_action": ("threejs", ["real", "hyperframes"], True, "Solo si la acción lo justifica; coste alto en CPU: preferir foto/metraje del objeto real si existe."),
- "phenomenon":    ("whatif", ["manim", "real"], True, "Recreación: etiquetar para no confundirla con evidencia."),
- "abstract":      ("hyperframes", ["manim"], False, "Concepto sin imagen literal: composición propia, no stock."),
+ "object_action": ("threejs", ["real", "flow", "hyperframes"], True, "Solo si la acción lo justifica; coste alto en CPU: preferir foto/metraje del objeto real si existe."),
+ "phenomenon":    ("whatif", ["manim", "flow", "real"], True, "Recreación: etiquetar para no confundirla con evidencia."),
+ "abstract":      ("hyperframes", ["manim", "flow"], False, "Concepto sin imagen literal: composición propia, no stock."),
+ "recreation":    ("flow", ["hyperframes", "manim"], True, "Escena histórica/atmosférica sin material auténtico: recreación generativa (Flow) como acento breve; nunca como evidencia."),
 }
 KW = [("phenomenon", r"terremoto|tsunami|incendio|tornado|explosi[oó]n|volc[aá]n|inundaci[oó]n"),
       ("science", r"onda|frecuencia|escala|distancia|velocidad|temperatura|presi[oó]n|masa|luz|orbita|órbita|planeta|minutos?|segundos?|horas?|magnitud|mecanismo|fuerza"),
@@ -47,11 +48,12 @@ def select(beats, main, ok):
         prim, alts, label, note = RULES[kind]
         auth = b.get("authentic", "unknown")
         if auth == "yes" and kind not in ("evidence", "place", "person_action"): prim, alts = "real", [prim] + alts[:1]
-        chain = [prim] + alts; avail = [t for t in chain if ok.get(t, True) and t != "generativo"]
+        chain = [prim] + alts; avail = [t for t in chain if ok.get(t, True) and ok.get("_any", True)]
         pick = avail[0] if avail else None
         flags = []
         if inferred: flags.append("kind inferido por palabras clave: confirmar")
-        if label or pick in ("threejs", "whatif"): flags.append("RECREACIÓN: rotular de forma discreta")
+        if label or pick in ("threejs", "whatif", "flow"): flags.append("RECREACIÓN: rotular de forma discreta")
+        if pick == "flow": flags.append("FLOW (manual): preparar paquete con nexo_flow.py pack; el usuario genera; sin derechos confirmados el clip no entra")
         if pick == "real" and auth != "yes": flags.append("material real SIN confirmar: buscar y verificar licencia; si no hay, degradar a " + (avail[1] if len(avail) > 1 else "composición propia"))
         if pick and pick != main and pick not in ("real",): flags.append(f"intermedio: renderizar aparte e incorporar en {main}; el motor principal NO cambia")
         if pick is None: flags.append("BLOQUEADO: ninguna herramienta disponible → escalar al usuario")

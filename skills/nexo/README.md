@@ -17,7 +17,7 @@ Punto de entrada único de la metodología permanente. Todos los comandos `/nexo
 
 ## Comandos (skills de Claude Code en `.claude/skills/`)
 `/nexo-short` · `/nexo-documental` · `/nexo-reference` · `/nexo-review` · `/nexo-refine` · `/nexo-thumbnail` · `/nexo-publish`
-Studio 2.0: `/nexo-cinema` · `/nexo-science` · `/nexo-real` · `/nexo-motion` · `/nexo-remaster` · `/nexo-qa` · `/nexo-doctor` · `/nexo-render` (ver `docs/nexo-studio-2.md`)
+Studio 2.0: `/nexo-cinema` · `/nexo-science` · `/nexo-real` · `/nexo-motion` · `/nexo-remaster` · `/nexo-qa` · `/nexo-doctor` · `/nexo-render` · `/nexo-sync` (narración → tiempos) · `/nexo-flow` (Google Flow, manual) (ver `docs/nexo-studio-2.md`)
 
 Iniciar un Short: `/nexo-short <MP3 de la narración> <tema o guion>`. Iniciar un documental: `/nexo-documental <MP3(s) por capítulo> <tema>`.
 Verificar que todo está en su sitio: `bash cloud-x/nexo_check.sh`. Herramientas de Cloud X: `docs/archivo-nexo-cloud-x.md`.

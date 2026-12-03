@@ -27,9 +27,8 @@ python3 -c 'import faster_whisper' 2>/dev/null && add OK "faster-whisper" "insta
 python3 -c 'import PIL;print(PIL.__version__)' >/dev/null 2>&1 && add OK "Pillow" "operativo"
 nope NO_DISPONIBLE "FLUX / Depth Anything" "requieren GPU o API de pago; sin proveedor gratuito verificado → no se usan (2.5D prohibido por estándar)"
 nope NO_INSTALADO "Motion Canvas" "no justificado: HyperFrames+Manim+Remotion cubren su caso (skills/nexo/decisions.md)"
-[ -n "${ELEVENLABS_API_KEY:-}" ] && add OK "ElevenLabs" "clave presente en el proceso (cuota NO consultada aquí: verificar antes de generar)" || nope SIN_CLAVE "ElevenLabs" "ELEVENLABS_API_KEY no vinculada en esta instancia; usar MP3 del usuario; voz oficial: ver skills/nexo/decisions.md"
 if [ "$1" = "--json" ]; then python3 - "${R[@]}" <<'P'
 import sys,json;print(json.dumps([dict(zip(("status","tool","detail"),r.split("|",2))) for r in sys.argv[1:]],ensure_ascii=False,indent=1))
 P
 else echo "== Capacidades"; for r in "${R[@]}"; do IFS='|' read -r s n d <<<"$r"; printf "%-13s %-38s %s\n" "$s" "$n" "$d"; done; fi
-bad=0; for r in "${R[@]}"; do [[ "$r" == BLOQUEADO* ]] && bad=$((bad+1)); done; say "== bloqueados: $bad (NO_INSTALADO/NO_DISPONIBLE/SIN_CLAVE son limitaciones declaradas, no fallos)"; [ $bad -eq 0 ]
+bad=0; for r in "${R[@]}"; do [[ "$r" == BLOQUEADO* ]] && bad=$((bad+1)); done; say "== bloqueados: $bad (NO_INSTALADO/NO_DISPONIBLE son limitaciones declaradas, no fallos)"; [ $bad -eq 0 ]
