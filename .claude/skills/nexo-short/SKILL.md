@@ -14,4 +14,6 @@ Procedimiento NEXO SHORT. Lee primero `AGENT_GUIDE.md`, luego `skills/nexo/stand
 6. **QC** (`skills/nexo/qc.md`): `python3 cloud-x/qa/nexo_qc.py <mp4> short --lint`, validador de texto del proyecto y revisión perceptual de hojas de contactos. Corrige y vuelve a medir solo lo afectado.
 7. **Entrega:** `<NOMBRE>_1080x1920.mp4` (H.264/AAC faststart), `REGISTRO_RECURSOS.md`, portada (`/nexo-thumbnail`) y, si se pide, SRT. Informe breve: qué se hizo, `Medido / Revisado / No comprobado`, problemas reales, ruta del proyecto editable. **No publiques ni subas nada.** Pide autorización antes de cualquier push.
 
+**Studio 2.0 (automático, sin pedir cada herramienta):** al elegir herramientas por beat sigue `skills/nexo/studio2.md`: `bash cloud-x/nexo_doctor.sh --json` → `beats.json` → `cloud-x/tools/nexo_select.py` (propone; el motor aprobado no cambia) → intermedios con `/nexo-real`, `/nexo-science`, `/nexo-motion`, `/nexo-cinema` según el beat → `/nexo-qa` y `/nexo-render`. Voz: solo el MP3 del usuario; si hay que generar, verifica clave y cuota antes y reutiliza cachés.
+
 Encargo: $ARGUMENTS

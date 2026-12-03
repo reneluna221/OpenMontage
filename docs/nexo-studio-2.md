@@ -1,0 +1,76 @@
+# Archivo Nexo Studio 2.0 · mejora de producción en la nube
+
+Estado: **verificado el 2026-12-03 en el contenedor cloud (4 núcleos, 15 GB RAM, 58 GB de disco, sin GPU).** Coste incremental: $0 MXN (solo pip/npm/apt gratuitos; sin APIs, créditos ni suscripciones; 0 llamadas a ElevenLabs). Demostración: [`nexo-studio-2/NEXO_STUDIO2_DEMO_1920x1080.mp4`](nexo-studio-2/NEXO_STUDIO2_DEMO_1920x1080.mp4).
+
+## Uso mínimo
+```bash
+bash cloud-x/nexo_doctor.sh                  # qué funciona de verdad (7 s)
+/nexo-short <MP3> <tema>   ·   /nexo-documental <MP3(s)> <tema>      # invocan solos doctor → selector → herramientas → QA
+```
+Especializadas (también las llaman los principales): `/nexo-cinema` (composición HyperFrames/GSAP) · `/nexo-science` (Manim) · `/nexo-real` (material auténtico + PySceneDetect) · `/nexo-motion` (rótulos, mapas, cifras) · `/nexo-remaster` (mejorar sin regenerar; extiende `/nexo-refine`) · `/nexo-qa` (extiende `/nexo-review`) · `/nexo-doctor` · `/nexo-render`. Siguen vigentes `/nexo-reference`, `/nexo-refine`, `/nexo-review`, `/nexo-thumbnail`, `/nexo-publish`. Reglas compartidas en un único archivo: [`skills/nexo/studio2.md`](../skills/nexo/studio2.md). La lista de comandos de Claude Code se carga al iniciar sesión.
+
+## Qué se añadió
+| Pieza | Archivo | Función |
+|---|---|---|
+| Diagnóstico real | `cloud-x/nexo_doctor.sh [--json]` | Ejecuta cada herramienta (no basta con que exista la skill); salida legible o JSON |
+| Selector por beat | `cloud-x/tools/nexo_select.py` + `skills/nexo/studio2.md` | Por beat: tipo, herramienta, alternativas, coste real, viabilidad cloud, banderas (recreación, material sin confirmar, intermedio vs motor principal). **Propone; no cambia el motor aprobado** |
+| Análisis de escenas | `cloud-x/qa/nexo_scenes.py` | PySceneDetect (cae a ffmpeg si falta); `scenes.json` con SHA-256, método y procedencia/licencia |
+| Plantilla Manim Nexo | `cloud-x/studio2/manim/treinta_y_ocho.py` | Visualización de magnitud en identidad Nexo (CPU/Cairo) |
+| Mecánica HyperFrames 16:9 con alfa | `cloud-x/studio2/hf/index.html` | Ejemplo de rótulos atelier (la apariencia es de *esa* pieza; no se reutiliza) |
+| Ensamblado + sonido de referencia | `cloud-x/studio2/build_demo.sh`, `audio_demo.py` | Cadena completa; foley sincronizado con la animación |
+| 10 comandos | `.claude/skills/nexo-*/SKILL.md` | Frontmatter válido, `$ARGUMENTS`; `nexo_check.sh` los valida |
+
+## Diagnóstico de herramientas (medido, `nexo_doctor.sh`)
+| Estado | Herramientas |
+|---|---|
+| **Operativo (probado ejecutándolo)** | FFmpeg/FFprobe 6.1.1 · Node 22.23 · Chromium headless · **HyperFrames 0.10.4** (lint + render WebM con alfa) · **GSAP 3.13** · **Three.js 0.170** · **WebGL2 por software (ANGLE/SwiftShader)** · **Remotion 4.0.484** (render real de un still en 6 s con el Chromium preinstalado) · **Manim CE 0.22.1** (Cairo/CPU) · **PySceneDetect 0.7.3 + OpenCV** · Playwright 1.63 (Node) · Pillow · registro OpenMontage (`ffmpeg/remotion/hyperframes = true`) |
+| **No instalado (declarado)** | faster-whisper (modelo 150–500 MB; innecesario si el MP3 llega con SRT/alineación; se instala a demanda) · Sharp (Pillow/`image_cutout` cubren el caso) · Motion Canvas (sin capacidad diferenciada) |
+| **No disponible en este entorno** | FLUX y Depth Anything (GPU o API de pago; sin proveedor gratuito verificado; además el 2.5D está prohibido por el estándar) · ElevenLabs (`ELEVENLABS_API_KEY` no vinculada en esta instancia) |
+| **Playwright MCP** | Servidor MCP presente en la sesión, pero **no se usó ni se probó**; el Playwright de Node (usado por Cloud X y HyperFrames) sí funciona. |
+
+Entorno: la instalación de Manim necesitó `apt-get install libcairo2-dev libpango1.0-dev pkg-config` y un venv de `uv` (`/root/.venvs/nexo-manim`): el `pip` del sistema falla con Python 3.13 por el setuptools parcheado de Debian. Los paquetes apt y el venv **no persisten** entre contenedores: `/nexo-doctor` contiene la receta. Manrope (variable) se instancia a peso 700 con fontTools y se instala en `~/.fonts` como «Manrope Nexo».
+
+## Pruebas realizadas (resultados reales)
+| Prueba | Resultado |
+|---|---|
+| HyperFrames cinematográfico | 14 s, 1920×1080, WebM VP9 con alfa, **47 s** en CPU (3 trabajadores). `hyperframes lint`: 0 errores, 1 aviso informativo (densidad de pista). |
+| Manim científico | «38 minutos» (08:07→08:45): 6,5 s, 1920×1080 30 fps, **≈6 s** de render. Se corrigieron en revisión visual: texto fuera de cuadro, etiqueta «08:45» cortada, texto apelmazado. |
+| PySceneDetect | Sobre la demo (corte conocido): **3 planos exactos 0–4,33 / 4,33–7,50 / 7,50–14,00**. Sobre el piloto Costco (59 s): 2 planos (animación continua; los cortes no aplican). |
+| Integrada (14,0 s) | Metraje real DVIDS + imagen ilustrativa Pexels + Manim + rótulos HyperFrames + cama sonora. Ensamblado ≈19 s. |
+| QC medido | 1920×1080 · 30 fps · H.264/AAC · faststart · **−13,8 LUFS** (objetivo −14 ±1) · pico −1,2 dBFS · 0 planos congelados. |
+| Sincronía (medida en audio) | Inicio de vibración **7,498 s** vs corte de imagen 7,500 s; golpe grave **12,301 s** vs llegada a 08:45 en 12,300 s; silencio narrativo de −52,7 dB entre 7,30 y 7,50 s. |
+
+**Limitaciones declaradas de la prueba.** (1) *Sin narración*: no existe locución aprobada y no se generó voz; la prueba es una cama sonora, por eso es un demostrador técnico y no un corte documental. (2) El ensamblado de la demo se hizo con FFmpeg como arnés de prueba; **no corrió un pipeline de OpenMontage ni eligió runtime** (en producción el runtime lo aprueba el usuario y estas piezas entran como intermedios). (3) El audio no fue escuchado por una persona; se midió y se verificó su sincronía por análisis de señal. (4) El aviso «NEGRO 7,5–8,6 s» de `nexo_qc.py` es un falso positivo: es el fondo carbón mientras el dial se dibuja (verificado en fotogramas). (5) El texto «Oʻahu» muestra la ʻokina con el glifo de Manrope; revisar tipográficamente en producción. (6) Textos empalmados/márgenes: revisados a ojo en fotogramas, no con `validate_text`.
+
+## Evaluación de repositorios externos
+| Repositorio | Decisión | Fundamento (panel del repositorio; los archivos LICENSE no se leyeron) |
+|---|---|---|
+| **HyperFrames** (heygen-com) | **Integrado** (ya nativo en OpenMontage; CLI fijada 0.10.4, Apache-2.0) | Probado con render real |
+| **Manim Community** | **Integrado** (MIT) | Probado con render real |
+| **PySceneDetect** | **Integrado** (BSD-3) | Probado; envoltura `nexo_scenes.py` |
+| **Motion Canvas** (MIT) | **No integrado** | Sin capacidad que HyperFrames/Manim/Remotion no cubran |
+| **FireRed OpenStoryline** (Apache-2.0) | **Solo principios**; no instalado | Agente LangChain/MCP con claves de LLM y transiciones AIGC de pago. Aplicado: cortes sobre pulso/silencio, estilos reutilizables como skills |
+| **Video-Use** (MIT) | **Solo principios**; no instalado | Transcripción vía ElevenLabs Scribe (de pago). Aplicado: transcripción primero, candidatos de corte en silencios, QA «renderizar y mirar el empalme» |
+
+## Registro de dependencias y licencias
+| Componente | Versión | Licencia | Instalación / ámbito |
+|---|---|---|---|
+| Manim CE | 0.22.1 | MIT | venv `uv` (no versionado) |
+| ManimPango / pycairo | 0.7.1 / 1.29.2 | MIT / LGPL-2.1 o MPL-1.1 | dependencias de Manim; libcairo2/libpango del sistema |
+| scenedetect | 0.7.3 | BSD-3-Clause | `pip` |
+| opencv-python-headless | 5.1.0.95 | Apache-2.0 | `pip` |
+| hyperframes (CLI) | 0.10.4 | Apache-2.0 | `npx` (pin) |
+| gsap | 3.13.0 | «Standard no-charge» (gsap.com/standard-license) — **revisar que el uso comercial de Nexo encaje** | `cloud-x/package.json` |
+| three | 0.170.0 | MIT | `cloud-x/package.json` |
+| playwright | 1.63.0 | Apache-2.0 | `cloud-x/package.json` |
+| remotion | 4.0.484 | Licencia propia de Remotion (LICENSE.md): gratuita según el tamaño de la organización — **ya existía en el repositorio; confirmar que Nexo califica** | `remotion-composer/` |
+| FFmpeg | 6.1.1 (build GPL) | GPL/LGPL | sistema |
+| Manrope, Inter | — | OFL | `cloud-x/fonts/` |
+| Medios de la prueba | — | ver [`cloud-x/studio2/PROCEDENCIA.md`](../cloud-x/studio2/PROCEDENCIA.md) | no versionados salvo el MP4 final |
+
+## Cómo reproducir la demo
+```bash
+bash cloud-x/studio2/fetch_media.sh ../archivo-nexo/HAWAII_004_PROYECTO_OPENMONTAGE.zip
+MANIM=/root/.venvs/nexo-manim/bin/manim bash cloud-x/studio2/build_demo.sh      # → cloud-x/studio2/out/NEXO_STUDIO2_DEMO_1920x1080.mp4
+bash cloud-x/nexo_check.sh --doctor
+```

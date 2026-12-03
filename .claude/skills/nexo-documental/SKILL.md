@@ -15,4 +15,6 @@ Procedimiento NEXO DOCUMENTARY. Lee `AGENT_GUIDE.md`, `skills/nexo/standard.md`,
 7. **QC por capítulo y del conjunto:** `python3 cloud-x/qa/nexo_qc.py <mp4> documentary --lint` + validación de texto + hojas de contactos. Informe `Medido / Revisado / No comprobado`.
 8. **Entrega:** MP4 final + SRT + `REGISTRO_RECURSOS.md` + miniatura (`/nexo-thumbnail`). Sin publicar; autorización antes de cualquier push.
 
+**Studio 2.0 (automático, sin pedir cada herramienta):** al elegir herramientas por beat sigue `skills/nexo/studio2.md`: `bash cloud-x/nexo_doctor.sh --json` → `beats.json` → `cloud-x/tools/nexo_select.py` (propone; el motor aprobado no cambia) → intermedios con `/nexo-real`, `/nexo-science`, `/nexo-motion`, `/nexo-cinema` según el beat → `/nexo-qa` y `/nexo-render`. Voz: solo el MP3 del usuario; si hay que generar, verifica clave y cuota antes y reutiliza cachés.
+
 Encargo: $ARGUMENTS

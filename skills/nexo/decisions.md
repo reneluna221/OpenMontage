@@ -14,3 +14,5 @@ Registro cronológico; añade una línea al aprobar algo nuevo. No contradigas u
 | 2026-12-01 | Git: rama `feat/archivo-nexo-cloud-x`; sin force push, sin modificar commits publicados, sin fusionar con `main`/rama base. **Pedir autorización antes de cada push.** |
 | 2026-12-01 | Recreaciones realistas: identificarlas con discreción; sin avisos repetidos de «IA» en animaciones conceptuales. Publicación nunca automática. |
 | 2026-12-01 | Fase de infraestructura cerrada: la siguiente producción es contenido real para publicar. |
+| 2026-12-03 | **Studio 2.0**: integrados Manim CE (Cairo/CPU) y PySceneDetect; HyperFrames fijado en 0.10.4; `nexo_doctor.sh` (prueba real), `nexo_select.py` (selector por beat: propone, no cambia el motor aprobado) y 10 comandos nuevos. FireRed OpenStoryline y Video-Use: solo principios (requieren claves/servicios de pago). Motion Canvas sigue sin integrarse. |
+| 2026-12-03 | Voz oficial ElevenLabs registrada como «ANEX o 3.12» (`VeU27gLESUvcdOjws8uM`, según Hawái 004). Antes de generar: verificar clave y cuota, cachear por huella y reutilizar MP3. Sin clave en el entorno → pedir el MP3 al usuario. |

@@ -8,5 +8,5 @@ Usa primero los validadores existentes; las alertas **orientan** la revisión cr
 
 Informe de QC (formato fijo): `Medido:` … · `Revisado:` … · `No comprobado:` … · `Problemas por gravedad:` (con tiempos) · `Decisión:` entregar / corregir X. Sin notas numéricas de gusto.
 
-PySceneDetect/OpenCV: solo si aportan una mejora concreta sobre `nexo_qc.py` (ffmpeg `select scene` ya detecta cortes). No los instales por defecto.
+PySceneDetect: integrado en Studio 2.0 (`cloud-x/qa/nexo_scenes.py`, probado: detecta cortes exactos y guarda procedencia). Úsalo para referencias, segmentar metraje y revisar empalmes; `nexo_qc.py` sigue siendo el QC ligero.
 Nuevas técnicas: una prueba corta; técnicas aprobadas: producir y revisar sin cadenas de pilotos.

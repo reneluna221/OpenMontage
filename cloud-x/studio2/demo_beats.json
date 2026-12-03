@@ -1,0 +1,4 @@
+[{"id":"b1","text":"Sábado, 13 de enero de 2018. Hawái.","kind":"place","emotion":"calma cotidiana","authentic":"yes","action":"vista aérea de Waikīkī"},
+ {"id":"b2","text":"Es una mañana cualquiera: alguien revisa su teléfono junto al café.","kind":"person_action","emotion":"normalidad inminente","authentic":"yes","action":"mano usa teléfono"},
+ {"id":"b3","text":"Pasarán 38 minutos entre la alerta y el aviso correctivo.","kind":"science","emotion":"tensión, magnitud del tiempo","authentic":"no","action":"el tiempo se consume en un reloj"},
+ {"id":"b4","text":"Toda historia tiene algo oculto.","kind":"text_reveal","emotion":"misterio","authentic":"no","action":"lema"}]

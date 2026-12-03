@@ -4,6 +4,8 @@ Elige por **función narrativa**, sin porcentajes obligatorios y sin imponer un 
 
 | Necesidad del beat | Herramienta | Coste / límite medido |
 |---|---|---|
+| Visualización científica/de magnitud (tiempos, escalas, ondas, mecanismos) | Manim CE (`cloud-x/studio2/manim/`), Cairo/CPU | 6,5 s de animación ≈ 6 s de render |
+| Análisis de escenas/planos de referencias y metraje | PySceneDetect (`cloud-x/qa/nexo_scenes.py`) | segundos por minuto de video, CPU |
 | Rótulos, datos, títulos, tarjeta final con transparencia | HyperFrames (`cloud-x/hf/`), o Remotion | 4 s en ≈20 s (CPU, sin WebGL) |
 | Texto, mapas, fotos, composición multicapa, montaje, subtítulos | Remotion + FFmpeg | estándar del proyecto; render por bloques en paralelo |
 | Acción 3D a medida (maquinaria, macro, objetos desensamblados) | Three.js (`cloud-x/render.mjs`, referencia `scenes/industrial_test`) | ≈0,45 fotogramas/s a 1080×1920 con 4 núcleos: úsalo donde la acción lo justifique |
