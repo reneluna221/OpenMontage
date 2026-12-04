@@ -1,0 +1,3 @@
+# Declaración de contenido sintético
+**Reales (evidencia):** fotografías de archivo (dominio público/CC), foto NASA, metraje de 1951 de la US Navy, geografía de Natural Earth.
+**Sintético / recreación:** los seis clips FLOW_01–06 (generados con IA en Google Flow) están rotulados con la etiqueta discreta «RECREACIÓN CINEMATOGRÁFICA»; no son documentos históricos. Las narración fue generada con voz sintética (ElevenLabs) a partir del guion del canal. Mapas, gráficos, contadores, fichas, constitución con tachaduras y esquemas son ilustraciones editoriales (rotulados «esquema/ilustración» cuando pueden confundirse con evidencia). Música, ambientes y efectos son síntesis original.
