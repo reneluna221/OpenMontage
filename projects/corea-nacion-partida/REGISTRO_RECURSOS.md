@@ -37,3 +37,4 @@ Archivo Nexo Studio · producción 2026-12-04. Sin publicar.
 - **KOGL Tipo 1** (foto Seúl 1987, Gobierno Metropolitano de Seúl): exige atribución y permite uso comercial; no está en la lista CC0/PD/CC BY/CC BY-SA de la regla del estudio. **Decisión del usuario pendiente** (se puede sustituir).
 - **CC BY-SA 4.0** (Jan Engelhardt, plaza Kim Il-sung): mantener crédito visible en descripción.
 - Motor de composición: FFmpeg + Python (PIL/numpy). Remotion no estaba instalado y no se reinstaló (decisión registrada).
+- **Miniatura** `entrega/MINIATURA_1920x1080.png`: fotograma del propio documental sobre la foto NASA ISS038-E-038300 (dominio público); tipografía Manrope 700.
