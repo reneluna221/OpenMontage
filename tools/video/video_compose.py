@@ -1182,28 +1182,21 @@ class VideoCompose(BaseTool):
         JSON) stay only in the real project dir and are referenced via
         --public-dir or absolute paths in props.
 
-        Resolves the slug as the first path segment under a `projects/` ancestor;
-        falls back to the entry's parent directory name. Returns the staged entry
-        path.
+        Stages the whole source tree of a project, so an entry in a subdirectory
+        can still import shared components from the project root.
         """
         import shutil
 
-        real_project_dir = entry_path.parent.resolve()
-
-        # Derive a stable slug. Prefer the first segment under a `projects/` ancestor.
-        slug = real_project_dir.name
-        try:
-            parts = real_project_dir.parts
-            if "projects" in parts:
-                i = parts.index("projects")
-                if i + 1 < len(parts):
-                    slug = parts[i + 1]
-        except Exception:
-            pass
+        entry_path = entry_path.resolve()
+        real_project_dir = entry_path.parent
+        for parent in entry_path.parents:
+            if parent.parent.name == "projects":
+                real_project_dir = parent
+                break
 
         staging_root = composer_dir / "projects"
         staging_root.mkdir(parents=True, exist_ok=True)
-        staging_dir = staging_root / slug
+        staging_dir = staging_root / real_project_dir.name
 
         # If a stale junction/symlink is in the way from an earlier (failed) attempt,
         # remove it before creating a real staging directory.
@@ -1235,7 +1228,7 @@ class VideoCompose(BaseTool):
             dst.parent.mkdir(parents=True, exist_ok=True)
             shutil.copy2(src, dst)
 
-        return staging_dir / entry_path.name
+        return staging_dir / entry_path.relative_to(real_project_dir)
 
     # Stock-registry import patterns that violate the atelier doctrine.
     # Any of these inside a bespoke project tree means a creative component

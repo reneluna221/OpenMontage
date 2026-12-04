@@ -1,0 +1,7 @@
+@font-face{font-family:Manrope;font-weight:700;src:url(../fonts/manrope-latin-700-normal.woff2)}
+@font-face{font-family:Inter;font-weight:400;src:url(../fonts/Inter-Regular.otf)}
+:root{--ink:#07090c;--cream:#F2EBDD;--cream2:#cfc6b2;--gold:#EDBF73;--red:#E5513F}
+*{margin:0;padding:0;box-sizing:border-box}
+html,body{width:1080px;height:1920px;overflow:hidden;background:transparent}
+.txt{position:absolute;color:var(--cream);font-family:Manrope,sans-serif;font-weight:700;text-shadow:0 2px 28px rgba(0,0,0,.45)}
+.sub{font-family:Inter,sans-serif;font-weight:400;color:var(--cream2)}

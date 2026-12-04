@@ -1,0 +1,23 @@
+<!doctype html><html lang="es"><head><meta charset="UTF-8"/><meta name="viewport" content="width=1080, height=1920"/>
+<link rel="stylesheet" href="../an.css"/><script src="../vendor/gsap.min.js"></script>
+<style>
+#card{position:absolute;left:70px;top:1010px;width:760px;padding:34px 40px 36px 46px;border-radius:30px;background:linear-gradient(135deg,rgba(7,9,12,.74),rgba(7,9,12,.5));backdrop-filter:blur(2px)}
+#bar{position:absolute;left:0;top:26px;width:8px;height:calc(100% - 52px);border-radius:4px;background:var(--gold)}
+#lab{position:relative;font:400 32px/1.2 Inter,sans-serif;color:var(--cream2);letter-spacing:.3px}
+#val{position:relative;font:700 124px/1.02 Manrope,sans-serif;color:var(--cream);letter-spacing:-3px;margin-top:6px}
+#src{position:relative;font:400 24px/1.25 Inter,sans-serif;color:var(--cream2);opacity:.85;margin-top:12px}
+</style></head><body>
+<div id="root" data-composition-id="lower-third" data-start="0" data-duration="4" data-width="1080" data-height="1920">
+ <div id="card" class="clip" data-start="0" data-duration="4" data-track-index="0"><div id="bar"></div>
+  <div id="lab">Participación en la manufactura mundial</div><div id="val">32 %</div><div id="src">Fuente: ONUDI, 2024</div></div>
+</div>
+<script>
+const tl=gsap.timeline({paused:true});
+tl.fromTo("#card",{opacity:0,y:60,scale:.96},{opacity:1,y:0,scale:1,duration:.55,ease:"power3.out"},0)
+  .fromTo("#bar",{scaleY:0,transformOrigin:"top"},{scaleY:1,duration:.5,ease:"power2.out"},.1)
+  .fromTo("#lab",{opacity:0,x:-24},{opacity:1,x:0,duration:.45,ease:"power2.out"},.2)
+  .fromTo("#val",{opacity:0,y:30},{opacity:1,y:0,duration:.6,ease:"expo.out"},.3)
+  .fromTo("#src",{opacity:0},{opacity:.85,duration:.4},.7)
+  .to("#card",{opacity:0,y:-30,duration:.4,ease:"power2.in"},3.5);
+window.__timelines["lower-third"]=tl;tl.seek(0);
+</script></body></html>

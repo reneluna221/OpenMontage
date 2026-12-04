@@ -1,0 +1,6 @@
+# Cloud X · integraciones externas fijadas (nombre<TAB>repositorio<TAB>commit<TAB>licencias)
+# Se descargan con ext/fetch.sh en cloud-x/ext/vendor/ (no versionado). Cambiar un commit exige revisar licencias y scripts de nuevo.
+anveai-motion-pack	https://github.com/ANVEAI/motion-pack	33f36b3f1a3c69a12352cf2a55e29b446cfeb991	código MIT; medios generados CC0 (LICENSE-MEDIA); fuentes OFL; terceros en THIRD_PARTY.md
+idea-to-3d	https://github.com/jackywest/idea-to-3d	9bb6749610223cd0ffc009abee38fc3bc62f3716	código MIT; activos CC0 (Kenney, RobotExpressive/Quaternius); three r181 vendorizado MIT
+cinematic-3d-video	https://github.com/cumalibilgic/cinematic-3d-video	b23ca1eb5f13c066b5183d9a1a11075efc168683	código MIT; three r170 vendorizado MIT; 0 dependencias npm
+what-if-video-kit	https://github.com/SnoochiMink/what-if-video-kit	13c1337c9a7b60d0dd5559a58af47792e083dd16	MIT (skills + plantilla); requiere three r149 (se obtiene de npm, no de CDN)

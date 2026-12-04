@@ -1,0 +1,19 @@
+<!doctype html><html lang="es"><head><meta charset="UTF-8"/><meta name="viewport" content="width=1080, height=1920"/>
+<link rel="stylesheet" href="../an.css"/><script src="../vendor/gsap.min.js"></script>
+<style>#t{position:absolute;left:70px;top:420px;width:880px;font:700 112px/1.02 Manrope,sans-serif;color:var(--cream);letter-spacing:-2px;text-shadow:0 4px 40px rgba(0,0,0,.5)}
+.w{display:inline-block;margin-right:22px;overflow:hidden;vertical-align:top}.w>span{display:inline-block}
+#rule{position:absolute;left:70px;top:395px;width:150px;height:6px;border-radius:3px;background:var(--red)}
+#k{position:absolute;left:70px;top:860px;font:400 38px/1.2 Inter,sans-serif;color:var(--cream2)}</style></head><body>
+<div id="root" data-composition-id="kinetic-title" data-start="0" data-duration="4" data-width="1080" data-height="1920">
+ <div id="rule" class="clip" data-start="0" data-duration="4" data-track-index="0"></div>
+ <div id="t" class="clip" data-start="0" data-duration="4" data-track-index="1"><span class="w"><span>Cuando</span></span><span class="w"><span>una</span></span><span class="w"><span>región</span></span><span class="w"><span>lo</span></span><span class="w"><span>fabrica</span></span><span class="w"><span style="color:var(--gold)">todo</span></span></div>
+ <div id="k" class="clip" data-start="0" data-duration="4" data-track-index="2">Archivo Nexo · El ascenso de China</div>
+</div>
+<script>
+const tl=gsap.timeline({paused:true});
+tl.fromTo("#rule",{scaleX:0,transformOrigin:"left"},{scaleX:1,duration:.5,ease:"power3.out"},0)
+  .fromTo(".w>span",{yPercent:110,rotate:4},{yPercent:0,rotate:0,duration:.6,ease:"expo.out",stagger:.09},.12)
+  .fromTo("#k",{opacity:0,y:18},{opacity:1,y:0,duration:.5,ease:"power2.out"},.9)
+  .to(["#t","#rule","#k"],{opacity:0,y:-24,duration:.35,ease:"power2.in",stagger:.04},3.55);
+window.__timelines["kinetic-title"]=tl;tl.seek(0);
+</script></body></html>

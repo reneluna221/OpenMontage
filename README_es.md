@@ -175,6 +175,10 @@ Y cuando una ejecución termina, pulsa **▶ REPLAY RUN**: toda la producción s
 
 ## Inicio Rápido
 
+[Conectar el motor local a Claude Code mediante MCP](docs/claude-code-local.md)
+
+[OpenMontage renemonster01 y sus herramientas de edición](docs/renemonster01.md)
+
 ### Requisitos Previos
 
 - **Python 3.10+** — [python.org](https://www.python.org/downloads/)

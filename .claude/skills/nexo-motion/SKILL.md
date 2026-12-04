@@ -1,0 +1,14 @@
+---
+name: nexo-motion
+description: Animaciones editoriales y explicativas de Archivo Nexo (tipografía, mapas SVG, diagramas, cifras, lemas) con HyperFrames/GSAP y, si el motor aprobado es Remotion, con sus componentes; salida como intermedio con alfa o composición. Úsalo para rótulos y gráficos con propósito narrativo.
+argument-hint: '<beat o texto/dato a animar> [short|documentary]'
+---
+
+Lee `skills/nexo/standard.md`, `skills/nexo/studio2.md` y `skills/meta/animation-runtime-selector.md`.
+
+1. Elige runtime de animación con `animation-runtime-selector.md` (GSAP/HyperFrames vs Remotion vs Manim para magnitud científica). No cambies el motor de render aprobado del proyecto.
+2. Mapas: que evolucionen (zoom con sentido, trazo de ruta, capas que se suman); nunca el mismo mapa repetido. Cifras: una sola por plano, jerarquía clara, fuente visible.
+3. Cada animación responde a un verbo o transformación del guion. Sin transiciones sin motivo ni whooshes repetidos.
+4. Renderiza con alfa (WebM) y valida: `hyperframes lint`, fotogramas de entrada/salida, márgenes de zona segura.
+
+Encargo: $ARGUMENTS

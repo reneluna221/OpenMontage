@@ -1,0 +1,24 @@
+<!doctype html><html lang="es"><head><meta charset="UTF-8"/><meta name="viewport" content="width=1080, height=1920"/>
+<link rel="stylesheet" href="./an.css"/><script src="./vendor/gsap.min.js"></script>
+<style>#g{position:absolute;left:0;top:0;width:1080px;height:1920px;background:linear-gradient(180deg,rgba(7,9,12,.55) 0%,rgba(7,9,12,0) 38%,rgba(7,9,12,0) 62%,rgba(7,9,12,.7) 100%)}
+#a{position:absolute;left:70px;top:300px;width:900px;font:700 96px/1.04 Manrope,sans-serif;color:var(--cream);letter-spacing:-2px;text-shadow:0 4px 40px rgba(0,0,0,.5)}
+#b{position:absolute;left:70px;top:540px;font:400 44px/1.2 Inter,sans-serif;color:var(--cream);letter-spacing:6px;text-transform:uppercase}
+#r{position:absolute;left:70px;top:500px;width:170px;height:6px;border-radius:3px;background:var(--red)}
+#c{position:absolute;left:70px;top:610px;font:700 52px/1 Manrope,sans-serif;color:var(--gold);letter-spacing:5px}</style></head><body>
+<div id="root" data-composition-id="main" data-start="0" data-duration="4" data-width="1080" data-height="1920">
+ <div id="g" class="clip" data-start="0" data-duration="4" data-track-index="0"></div>
+ <div id="a" class="clip" data-start="0" data-duration="4" data-track-index="1">El ascenso de China</div>
+ <div id="r" class="clip" data-start="0" data-duration="4" data-track-index="2"></div>
+ <div id="b" class="clip" data-start="0" data-duration="4" data-track-index="3">Documental completo</div>
+ <div id="c" class="clip" data-start="0" data-duration="4" data-track-index="4">ARCHIVO NEXO</div>
+</div>
+<script>
+const tl=gsap.timeline({paused:true});
+tl.fromTo("#g",{opacity:0},{opacity:1,duration:.6},0)
+  .fromTo("#a",{opacity:0,y:50},{opacity:1,y:0,duration:.8,ease:"expo.out"},.1)
+  .fromTo("#r",{scaleX:0,transformOrigin:"left"},{scaleX:1,duration:.6,ease:"power3.out"},.5)
+  .fromTo("#b",{opacity:0,x:-30},{opacity:1,x:0,duration:.6,ease:"power2.out"},.7)
+  .fromTo("#c",{opacity:0,letterSpacing:"18px"},{opacity:1,letterSpacing:"5px",duration:.9,ease:"power3.out"},1.0)
+  .to("#c",{y:-6,repeat:3,yoyo:true,duration:.9,ease:"sine.inOut"},1.9);
+window.__timelines["main"]=tl;tl.seek(0);
+</script></body></html>

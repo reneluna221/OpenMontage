@@ -1,0 +1,5 @@
+out/
+node_modules/
+frames/
+work/
+ext/vendor/
