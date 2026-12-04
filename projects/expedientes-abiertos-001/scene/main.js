@@ -86,6 +86,11 @@ function noteScan(img, cx, cy, w, p, col, rot = 0) { // banda de escaneo + marca
   ctx.restore();
 }
 
+const FBI = location.hash !== '#nofbi';
+function photo(k, cx, cy, h, a = 1, gray = 0) {
+  const im = IMG[k], w = h * im.width / im.height; ctx.save(); ctx.globalAlpha *= a; ctx.filter = `grayscale(${gray}) contrast(1.05)`;
+  ctx.shadowColor = 'rgba(0,0,0,.7)'; ctx.shadowBlur = 36; ctx.shadowOffsetY = 14; ctx.fillStyle = '#f2efe8'; ctx.fillRect(cx - w / 2 - 8, cy - h / 2 - 8, w + 16, h + 16); ctx.shadowColor = 'transparent'; ctx.drawImage(im, cx - w / 2, cy - h / 2, w, h); ctx.restore(); return w;
+}
 // ---------- objetos vectoriales (recreación) ----------
 function rr(x, y, w, h, r) { ctx.beginPath(); ctx.roundRect(x, y, w, h, r); }
 function car(x, y, s, col, lights = 0) {
@@ -311,7 +316,11 @@ scene(77.86, 83.9, (t) => {
     ctx.save(); ctx.globalCompositeOperation = 'lighter'; glow(x + Math.sin(u + ph) * 20, y, rad, `rgba(${c},A)`.replace('${c}', c.join(',')), a * 3); ctx.restore(); }
   const cold = eio(prog(u, 4.2, 5.8)); ctx.fillStyle = `rgba(4,9,13,${cold * .92})`; ctx.fillRect(0, 0, W, H);
   T('6 · JUN · 1992', CX, 640, { size: 66, a: prog(u, .3, .9), sp: 6 }); T('NOCHE DE GRADUACIÓN', CX, 710, { size: 32, sp: 10, color: '#ffd37a', a: prog(u, .6, 1.2) * (1 - cold) });
-  T('SUZANNE STREETER', CX, 1010, { size: 46, a: prog(u, 1.6, 2.2) }); T('STACY McCALL', CX, 1076, { size: 46, a: prog(u, 2.2, 2.8) });
+  if (FBI) { const ka = eo(prog(u, 1.4, 2.2)), kb = eo(prog(u, 2.2, 3.0)), fade = 1 - cold * .8, gr = cold;
+    photo('streeter_orig', 290, 1010 + (1 - ka) * 40, 430, ka * fade, gr); photo('mccall_orig', 730, 1010 + (1 - kb) * 40, 430, kb * fade, gr);
+    T('SUZANNE E. STREETER · 19', 290, 1290, { size: 24, font: FI, sp: 2, a: ka * fade, maxW: 400 }); T('STACY K. McCALL · 18', 730, 1290, { size: 24, font: FI, sp: 2, a: kb * fade, maxW: 400 });
+    T('Fotografías: ficha FBI ViCAP', CX, 1350, { size: 19, font: FI, color: 'rgba(255,255,255,.5)', a: kb * fade, shadow: false }); }
+  else { T('SUZANNE STREETER', CX, 1010, { size: 46, a: prog(u, 1.6, 2.2) }); T('STACY McCALL', CX, 1076, { size: 46, a: prog(u, 2.2, 2.8) }); }
   T('Recreación ambiental', CX, 1520, { size: 21, font: FI, color: 'rgba(255,255,255,.55)', a: prog(u, 2.4, 3), shadow: false }); vignette(.6);
 });
 function street(t, u, headlights) {
@@ -333,14 +342,16 @@ scene(83.9, 89.92, (t) => {
 scene(89.92, 96.74, (t) => {
   const u = t - 89.92, d = 6.82; vgrad('#071018', '#02050a'); const win = ctx.createLinearGradient(0, 0, 0, H);
   ctx.save(); ctx.globalCompositeOperation = 'lighter'; const sx = ctx.createLinearGradient(0, 0, 700, 1200); sx.addColorStop(0, 'rgba(160,200,230,.22)'); sx.addColorStop(1, 'rgba(160,200,230,0)'); ctx.fillStyle = sx; ctx.beginPath(); ctx.moveTo(100, 150); ctx.lineTo(420, 150); ctx.lineTo(1000, 1500); ctx.lineTo(300, 1500); ctx.fill(); ctx.restore();
-  const names = ['SUZANNE', 'STACY', 'MADRE DE SUZANNE'];
-  names.forEach((n, i) => { const k = eo(prog(u, 1.4 + i * 1.3, 2.4 + i * 1.3)), x = 190 + i * 320, y = 980; const vanish = prog(u, 1.4 + i * 1.3, 2.2 + i * 1.3);
-    ctx.save(); ctx.translate(x, y); ctx.strokeStyle = PAL.e2.acc; ctx.setLineDash([8, 10]); ctx.lineWidth = 3; ctx.globalAlpha = k * (.9 - .45 * vanish);
+  const names = [['SUZANNE E. STREETER', '19 años', 'streeter_orig'], ['STACY K. McCALL', '18 años', 'mccall_orig'], ['SHERILL E. LEVITT', '47 años', 'levitt_orig']];
+  names.forEach(([n, ag, key], i) => { const st = 1.2 + i * 1.5, k = eo(prog(u, st, st + .8)), x = 190 + i * 320, y = 980, vanish = eio(prog(u, st + 1.0, st + 1.9));
+    ctx.save(); ctx.translate(x, y); ctx.strokeStyle = PAL.e2.acc; ctx.setLineDash([8, 10]); ctx.lineWidth = 3; ctx.globalAlpha = k * (.35 + .55 * vanish);
     ctx.beginPath(); ctx.arc(0, -150, 55, 0, 7); ctx.moveTo(-80, 0); ctx.quadraticCurveTo(-95, -90, -50, -100); ctx.lineTo(50, -100); ctx.quadraticCurveTo(95, -90, 80, 0); ctx.stroke(); ctx.setLineDash([]); ctx.restore();
-    T(n, x, y + 70, { size: 21, font: FI, sp: 3, color: PAL.e2.ink, a: k * .9, maxW: 280, lh: 1.2 }); });
+    if (FBI) photo(key, x, y - 130, 380, k * (1 - vanish * .97), vanish * .8);
+    T(n, x, y + 130, { size: 21, font: FI, sp: 1, color: PAL.e2.ink, a: k * .95, maxW: 290, lh: 1.2 }); T(ag + ' · al momento', x, y + 192, { size: 19, font: FI, color: PAL.e2.acc, a: k * .8, maxW: 290, shadow: false }); });
+  T('Entre las 02:15 y las 07:30 · 7 jun 1992 (ficha FBI ViCAP)', CX, 1400, { size: 21, font: FI, color: 'rgba(255,255,255,.7)', a: fadeW(u, 3.5, d), maxW: 800, shadow: false });
   vignette(.8); dust(t, 12, 60, .4);
   T('A LA MAÑANA SIGUIENTE', CX, 330, { size: 40, sp: 8, a: fadeW(u, .2, d) }); T('LAS TRES HABÍAN DESAPARECIDO', CX, 396, { size: 34, color: PAL.e2.acc, a: fadeW(u, .8, d), maxW: 820 });
-  T('ausencias simbolizadas · sin reconstrucción de los hechos', CX, 1430, { size: 21, font: FI, color: 'rgba(255,255,255,.45)', a: fadeW(u, 4, d), shadow: false });
+  T('fotografías de la ficha del FBI · sin reconstrucción de los hechos', CX, 1450, { size: 21, font: FI, color: 'rgba(255,255,255,.45)', a: fadeW(u, 4, d), shadow: false });
 });
 // E2-D · objetos que se quedaron (cenital, un objeto por cada palabra)
 scene(96.74, 102.6, (t) => {
@@ -385,6 +396,8 @@ scene(111.58, 122.14, (t) => {
   vignette(.8);
   T('UNA CELEBRACIÓN QUE DEBÍA MARCAR', CX, 330, { size: 34, a: fadeW(u, .3, 5.2), maxW: 820 }); T('EL COMIENZO DE UNA NUEVA ETAPA', CX, 420, { size: 34, color: PAL.e2.acc, a: fadeW(u, 1, 5.2), maxW: 820 });
   T('SIN RESOLVERSE', CX, 740, { size: 76, a: prog(u, 5.4, 6.2) * (1 - prog(u, 8.3, 9)) });
+  if (FBI) { const kk = eo(prog(u, 5.4, 6.4)) * (1 - prog(u, 8.2, 8.7)); [['streeter_ap', 190], ['mccall_ap', 510], ['levitt_ap', 830]].forEach(([k, x], i) => photo(k, x, 1130, 330, kk * eo(prog(u, 5.4 + i * .3, 6.2 + i * .3)), .15));
+    T('PROGRESIÓN DE EDAD 2022 · FBI', CX, 1390, { size: 24, font: FI, sp: 6, color: PAL.e2.acc, a: kk, shadow: false }); }
   T('¿QUÉ OCURRIÓ', CX, 330, { size: 70, a: prog(u, 8.2, 8.9) }); T('DENTRO DE AQUELLA CASA?', CX, 408, { size: 56, color: PAL.e2.acc, a: prog(u, 8.7, 9.4), maxW: 860 });
 });
 
@@ -413,7 +426,7 @@ function canal(t, fire, smoke) {
 // E3-A · canal nocturno, tranquilo → incendio
 scene(126.04, 132.62, (t) => {
   const u = t - 126.04, d = 6.58; ctx.save(); const z = 1 + u * .014; ctx.translate(W / 2, 1000); ctx.scale(z, z); ctx.translate(-W / 2, -1000); canal(t, eio(prog(u, 3.3, 4.8)), eio(prog(u, 4, 6))); ctx.restore(); vignette(.7);
-  T('ÁMSTERDAM', CX, 330, { size: 56, sp: 12, a: fadeW(u, .3, 3.3) }); T('16 · ENE · 1998', CX, 396, { size: 34, sp: 10, color: PAL.e3.acc, a: fadeW(u, .7, 3.3) });
+  T('ÁMSTERDAM', CX, 330, { size: 56, sp: 12, a: fadeW(u, .3, 3.3) }); T('CANAL JACOB VAN LENNEPKADE', CX, 462, { size: 24, font: FI, sp: 6, color: 'rgba(255,255,255,.8)', a: fadeW(u, 1, 3.3), shadow: false }); T('16 · ENE · 1998', CX, 396, { size: 34, sp: 10, color: PAL.e3.acc, a: fadeW(u, .7, 3.3) });
   T('UNA CASA FLOTANTE', CX, 330, { size: 52, a: prog(u, 3.6, 4.2) }); T('EN LLAMAS', CX, 396, { size: 52, color: '#ff9b4a', a: prog(u, 4, 4.6) });
   T('Recreación ambiental', CX, 1520, { size: 21, font: FI, color: 'rgba(255,255,255,.5)', a: prog(u, 1.2, 1.8), shadow: false });
 });
@@ -445,7 +458,7 @@ scene(144.38, 149.36, (t) => {
   const hk = eo(prog(u, 2.3, 3.2)); ctx.save(); ctx.globalAlpha = hk; heart(CX, 1040 - (1 - hk) * 60, 2.5, '#e2b648', prog(u, 3.0, 4.4)); ctx.restore();
   if (hk > 0) { ctx.save(); ctx.strokeStyle = '#d9ac3e'; ctx.globalAlpha = hk * .6; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(CX, 990 - 100); ctx.lineTo(CX, 970 - 100); ctx.stroke(); ctx.restore(); }
   vignette(.7); T('DOS COLLARES DORADOS', CX, 250, { size: 44, sp: 6, a: fadeW(u, .3, d), maxW: 840 }); T('UN PEQUEÑO DIJE EN FORMA DE CORAZÓN', CX, 1480, { size: 30, sp: 4, color: '#e2b648', a: prog(u, 2.6, 3.2), maxW: 800 });
-  T('Recreación de los objetos descritos', CX, 1535, { size: 19, font: FI, color: 'rgba(255,255,255,.45)', a: prog(u, 2.8, 3.4), shadow: false });
+  T('Recreación · Interpol describe dos cadenas finas doradas', CX, 1535, { size: 19, font: FI, color: 'rgba(255,255,255,.45)', a: prog(u, 2.8, 3.4), shadow: false });
 });
 // E3-E · retrato: el marco queda vacío (Interpol no se reproduce)
 scene(149.36, 158.58, (t) => {
@@ -456,12 +469,12 @@ scene(149.36, 158.58, (t) => {
   ctx.fillStyle = PAL.e3.acc; ctx.font = '700 22px Inter'; ctx.textAlign = 'left'; ctx.fillText('NL06 · LA MUJER DEL BARCO', fx, fy - 28); ctx.restore();
   T('LA POLICÍA ELABORÓ UN RETRATO', CX, 1250, { size: 36, a: fadeW(u, 1, 5.2), maxW: 820 }); T('DE CÓMO PUDO HABER SIDO SU ROSTRO EN VIDA', CX, 1330, { size: 26, font: FI, color: 'rgba(255,255,255,.75)', a: fadeW(u, 1.6, 5.2), maxW: 780, shadow: false });
   T('Retrato oficial: Interpol · interpol.int / Identify Me', CX, 1420, { size: 22, font: FI, sp: 2, color: PAL.e3.acc, a: prog(u, 2.2, 2.9), shadow: false });
-  T('No se reproduce aquí por restricciones de derechos', CX, 1458, { size: 19, font: FI, color: 'rgba(255,255,255,.4)', a: prog(u, 2.6, 3.2), shadow: false });
+  T('No se reproduce aquí: derechos de reutilización no verificados', CX, 1458, { size: 19, font: FI, color: 'rgba(255,255,255,.4)', a: prog(u, 2.6, 3.2), shadow: false });
   // red internacional (campaña de identificación)
   const kk = prog(u, 5.2, 6.4); if (kk > 0) { ctx.save(); ctx.fillStyle = '#06040b'; ctx.fillRect(0, 140, W, 1400); const r = RNG(40), nodes = []; for (let i = 0; i < 46; i++) nodes.push([120 + r() * 800, 220 + r() * 1100]); ctx.globalAlpha = kk;
     for (let i = 0; i < nodes.length; i++) for (let j = i + 1; j < nodes.length; j++) { const dx = nodes[i][0] - nodes[j][0], dy = nodes[i][1] - nodes[j][1]; if (dx * dx + dy * dy < 62000) { ctx.strokeStyle = 'rgba(183,155,255,.28)'; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.moveTo(...nodes[i]); ctx.lineTo(...nodes[j]); ctx.stroke(); } }
     nodes.forEach(([x, y], i) => { const q = Math.sin(u * 2 + i) * .5 + .5; ctx.fillStyle = i == 0 ? '#fff' : PAL.e3.acc; ctx.globalAlpha = kk * (.4 + q * .6); ctx.beginPath(); ctx.arc(x, y, i == 0 ? 11 : 5, 0, 7); ctx.fill(); }); ctx.restore();
-    T('INTERPOL', CX, 1400, { size: 60, sp: 14, a: fadeW(u, 5.5, d, .3) }); T('CAMPAÑA INTERNACIONAL PARA IDENTIFICAR MUJERES FALLECIDAS', CX, 1458, { size: 24, font: FI, sp: 3, color: PAL.e3.acc, a: fadeW(u, 5.9, d, .3), maxW: 820, shadow: false }); }
+    T('INTERPOL', CX, 1400, { size: 60, sp: 14, a: fadeW(u, 5.5, d, .3) }); T('NOTIFICACIÓN NEGRA · NL06', CX, 1510, { size: 22, font: FI, sp: 6, color: 'rgba(255,255,255,.6)', a: fadeW(u, 6.4, d, .3), shadow: false }); T('CAMPAÑA INTERNACIONAL PARA IDENTIFICAR MUJERES FALLECIDAS', CX, 1458, { size: 24, font: FI, sp: 3, color: PAL.e3.acc, a: fadeW(u, 5.9, d, .3), maxW: 820, shadow: false }); }
   vignette(.7);
 });
 // E3-F · el nombre sigue siendo desconocido / ¿accidente o asesinato?
@@ -509,7 +522,7 @@ async function init() {
   makeGrain();
   await Promise.all([new FontFace('Manrope', 'url(manrope-latin-700-normal.woff2)', { weight: '700' }).load().then(f => document.fonts.add(f)), new FontFace('Inter', 'url(Inter-Regular.otf)').load().then(f => document.fonts.add(f))]);
   const load = (k, src) => new Promise((res, rej) => { const i = new Image(); i.onload = () => { IMG[k] = i; res(); }; i.onerror = rej; i.src = src; });
-  await Promise.all([load('n1', IMGDATA.n1), load('n2', IMGDATA.n2)]);
+  await Promise.all(Object.keys(IMGDATA).map(k => load(k, IMGDATA[k])));
   window.READY = true;
 }
 init();

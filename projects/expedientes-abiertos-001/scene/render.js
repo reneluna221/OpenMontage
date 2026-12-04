@@ -5,7 +5,7 @@ fs.mkdirSync(out,{recursive:true});
 const f0=Math.round(t0*fps),f1=Math.round(t1*fps);const frames=[];for(let f=f0;f<f1;f+=step)frames.push(f);
 (async()=>{const b=await chromium.launch({args:['--disable-gpu']});
  await Promise.all(Array.from({length:nw},async(_,w)=>{const p=await b.newPage({viewport:{width:1080,height:1920}});p.on('pageerror',e=>console.log('ERR',e.message));
-  await p.goto('file://'+path.resolve('index.html'));await p.waitForFunction('window.READY===true',null,{timeout:60000});
+  await p.goto('file://'+path.resolve('index.html')+(process.env.NOFBI?'#nofbi':''));await p.waitForFunction('window.READY===true',null,{timeout:60000});
   for(let i=w;i<frames.length;i+=nw){const f=frames[i];const d=await p.evaluate(t=>{render(t);return cv.toDataURL('image/jpeg',0.92)},f/fps);
    fs.writeFileSync(path.join(out,'f'+String(f).padStart(6,'0')+'.jpg'),Buffer.from(d.split(',')[1],'base64'));}
   await p.close();}));await b.close();})();
