@@ -1,0 +1,1 @@
+Contenido sintético: escenas de Springfield y Ámsterdam, objetos, siluetas y animaciones son recreaciones ambientales generadas por código (no son fotografías ni metraje real). Las dos notas de Ricky McCormick son los documentos originales publicados por el FBI. El sonido es sintetizado; la narración es voz proporcionada por el creador.
