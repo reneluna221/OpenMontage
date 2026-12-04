@@ -121,10 +121,18 @@ def save(project: Path, st: dict) -> None:
     sync(project, st)
 
 
+def norm_beat(b: str | None) -> str | None:
+    """Mismo formato que beats.json/Studio 2.0 (`b3`, `r1`): minúsculas y sin ceros a la izquierda."""
+    if not b: return None
+    b = b.strip().lower()
+    m = re.fullmatch(r"([a-z]+)0*(\d+)", b)
+    return f"{m.group(1)}{m.group(2)}" if m else b
+
+
 def infer_beat(stem: str) -> tuple[str | None, str | None]:
     b = re.search(r"(?i)(?:^|[_\-\s])(?:b|beat|esc|escena|sc)[_\-]?(\d{1,3})(?=$|[_\-\s])", stem)
     c = re.search(r"(?i)(?:^|[_\-\s])(?:cap|ch|c)[_\-]?(\d{1,2})(?=[_\-\s])", stem)
-    return (f"B{int(b.group(1)):02d}" if b else None, f"C{int(c.group(1)):02d}" if c else None)
+    return (f"b{int(b.group(1))}" if b else None, f"C{int(c.group(1)):02d}" if c else None)
 
 
 def infer_model(stem: str, kind: str) -> str | None:
@@ -157,6 +165,7 @@ def ingest(a) -> int:
     if st["profile"] and st["profile"] != a.profile:
         print(f"AVISO  el proyecto ya usa el perfil {st['profile']}; se mantiene.")
     st["profile"] = st["profile"] or a.profile
+    if getattr(a, "rights_confirmed", None): st["rights_confirmed"] = a.rights_confirmed
     prof = st["profile"]
     cw, ch = CANVAS[prof]
     prompts = read_prompts(Path(a.prompts) if a.prompts else None)
@@ -171,7 +180,7 @@ def ingest(a) -> int:
             k = known[h]
             if f.name != k["original_name"] and f.name not in [q["name"] for q in k.setdefault("aliases", [])]:
                 ab, _ = infer_beat(f.stem)
-                k["aliases"].append({"name": f.name, "beat": (prompts.get(f.stem.lower(), {}).get("beat") or ab)})
+                k["aliases"].append({"name": f.name, "beat": norm_beat(prompts.get(f.stem.lower(), {}).get("beat")) or ab})
                 print(f"CACHÉ   {f.name}: contenido idéntico a {k['id']}; registrado como uso alterno (beat {k['aliases'][-1]['beat'] or '—'})")
             else:
                 print(f"CACHÉ   {f.name}: ya recibido como {k['id']} (sin reprocesar)")
@@ -205,7 +214,7 @@ def ingest(a) -> int:
         stem = f.stem
         row = prompts.get(stem.lower(), {})
         beat, cap = infer_beat(stem)
-        beat = row.get("beat") or beat
+        beat = norm_beat(row.get("beat")) or beat
         model = row.get("modelo") or row.get("model") or infer_model(stem, kind)
         ident = (row.get("identificacion") or "").lower() or None
         if ident and ident not in IDENT: ident = None
@@ -243,15 +252,18 @@ def label(a) -> int:
     if not x:
         print(f"No existe el recurso {a.id}"); return 2
     if a.identificacion: x["identificacion"] = a.identificacion
-    if a.beat: x["beat"] = a.beat.upper()
+    if a.beat: x["beat"] = norm_beat(a.beat)
     if a.model: x["model"] = a.model
     if a.prompt: x["prompt"] = a.prompt
     if a.notes is not None: x["notes"] = a.notes
+    if getattr(a, "rights_confirmed", None): x["rights_confirmed"] = a.rights_confirmed
     if a.status:
         if a.status == "approved" and not x.get("identificacion"):
             print("No se puede aprobar sin --identificacion (recreacion|conceptual|ilustrativo): lo generado nunca se presenta como evidencia."); return 2
         if a.status == "approved" and not x.get("beat"):
             print("No se puede aprobar sin beat asignado (--beat B##)."); return 2
+        if a.status == "approved" and not (x.get("rights_confirmed") or st.get("rights_confirmed")):
+            print("No se puede aprobar sin derechos confirmados POR EL USUARIO (--rights-confirmed \"<plan de Flow, fecha>\"): Nexo no los verifica."); return 2
         x["status"] = a.status
     x["alerts"] = [al for al in x["alerts"] if not (al.startswith("BEAT:") and x.get("beat")) and not (al.startswith("PROCEDENCIA: modelo") and x.get("model")) and not (al.startswith("PROCEDENCIA: prompt") and x.get("prompt"))]
     save(project, st)
@@ -285,6 +297,20 @@ def sync(project: Path, st: dict) -> None:
     m["assets"] = [q for q in m["assets"] if q.get("source_tool") != "manual_import_google_flow"] + entries
     P["manifest"].parent.mkdir(parents=True, exist_ok=True)
     P["manifest"].write_text(json.dumps(m, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
+    # flow_registry.json (mismo formato que nexo_flow.py; nexo_assemble.py rechaza lo que no esté LISTO)
+    rp = project / "flow_registry.json"
+    reg = json.loads(rp.read_text(encoding="utf-8")) if rp.exists() else {"clips": []}
+    mine = {x["sha256"] for x in st["assets"]}
+    clips = [c for c in reg.get("clips", []) if c.get("sha256") not in mine]
+    for x in live:
+        t, rights = x["tech"], x.get("rights_confirmed") or st.get("rights_confirmed")
+        ok = x["status"] == "approved" and bool(rights)
+        clips.append({"file": x["file"], "sha256": x["sha256"], "shot": x.get("beat") or "sin_beat", "prompt": x.get("prompt") or "", "source": "Google Flow",
+                      "generated_by": "usuario", "imported": x["imported_at"], "width": t["width"], "height": t["height"], "fps": t["fps"], "duration": t["duration"],
+                      "audio": t["audio"], "synthetic": True, "synthid": "invisible (Google)", "label_required": x.get("identificacion") == "recreacion", "internal_cuts": 0,
+                      "rights_confirmed": rights or None, "via": "nexo_assets",
+                      "status": "LISTO" if ok else "PENDIENTE: requiere aprobación visual y derechos confirmados por el usuario", "warnings": x["alerts"]})
+    rp.write_text(json.dumps({"clips": clips}, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
     # REGISTRO_RECURSOS.md
     rows = ["### Recursos generativos (Google Flow)", "", "| Recurso | Uso (beat) | Autor | Fuente | Fecha | Licencia | Identificación | Estado |", "|---|---|---|---|---|---|---|---|"]
     for x in live:
@@ -345,17 +371,20 @@ def doctor(a) -> int:
         import io, contextlib
         buf = io.StringIO()
         with contextlib.redirect_stdout(buf):
-            rc = ingest(argparse.Namespace(project=str(proj), inbox=str(inbox), profile="short", prompts=None))
-            ingest(argparse.Namespace(project=str(proj), inbox=str(inbox), profile="short", prompts=None))
+            rc = ingest(argparse.Namespace(project=str(proj), inbox=str(inbox), profile="short", prompts=None, rights_confirmed=None))
+            ingest(argparse.Namespace(project=str(proj), inbox=str(inbox), profile="short", prompts=None, rights_confirmed=None))
         st = load(proj); by = {x["original_name"]: x for x in st["assets"]}
         chk("ingest recibe 3 recursos únicos (la copia idéntica se reutiliza por hash)", rc == 0 and len(st["assets"]) == 3, buf.getvalue()[-200:])
         chk("detecta formato horizontal en perfil SHORT", any(al.startswith("FORMATO") for al in by.get("prueba_B02_veo.mp4", {}).get("alerts", [])))
-        chk("infiere beat y modelo desde el nombre", by["prueba_B01_veo.mp4"]["beat"] == "B01" and by["prueba_B01_veo.mp4"]["model"] == "Veo")
+        chk("infiere beat y modelo desde el nombre", by["prueba_B01_veo.mp4"]["beat"] == "b1" and by["prueba_B01_veo.mp4"]["model"] == "Veo")
         chk("genera hoja de contactos", (proj / by["prueba_B01_veo.mp4"]["review_sheet"]).exists() if by["prueba_B01_veo.mp4"].get("review_sheet") else False)
         with contextlib.redirect_stdout(buf):
-            r1 = label(argparse.Namespace(project=str(proj), id="prueba_B01_veo", status="approved", identificacion=None, beat=None, model=None, prompt=None, notes=None))
-            r2 = label(argparse.Namespace(project=str(proj), id="prueba_B01_veo", status="approved", identificacion="recreacion", beat=None, model=None, prompt="p", notes=""))
-        chk("no permite aprobar sin identificación; con ella sí", r1 == 2 and r2 == 0)
+            r1 = label(argparse.Namespace(project=str(proj), id="prueba_B01_veo", status="approved", identificacion=None, beat=None, model=None, prompt=None, notes=None, rights_confirmed=None))
+            r1b = label(argparse.Namespace(project=str(proj), id="prueba_B01_veo", status="approved", identificacion="recreacion", beat=None, model=None, prompt="p", notes="", rights_confirmed=None))
+            r2 = label(argparse.Namespace(project=str(proj), id="prueba_B01_veo", status="approved", identificacion="recreacion", beat=None, model=None, prompt="p", notes="", rights_confirmed="prueba, hoy"))
+        chk("no permite aprobar sin identificación ni sin derechos del usuario; con ambos sí", r1 == 2 and r1b == 2 and r2 == 0)
+        rg = json.loads((proj / "flow_registry.json").read_text())["clips"]
+        chk("flow_registry.json compatible con nexo_assemble (solo el aprobado con derechos = LISTO)", sorted(c["status"][:6] for c in rg) == ["LISTO", "PENDIE", "PENDIE"] and len(rg) == 3, str([c["status"][:6] for c in rg]))
         m = json.loads((proj / "artifacts/asset_manifest.json").read_text())
         chk("asset_manifest.json solo con aprobados", [e["id"] for e in m["assets"]] == ["prueba_B01_veo"])
         try:
@@ -378,9 +407,9 @@ def doctor(a) -> int:
 def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     sp = ap.add_subparsers(dest="cmd", required=True)
-    i = sp.add_parser("ingest"); i.add_argument("inbox"); i.add_argument("--project", required=True); i.add_argument("--profile", choices=CANVAS, required=True); i.add_argument("--prompts")
+    i = sp.add_parser("ingest"); i.add_argument("inbox"); i.add_argument("--project", required=True); i.add_argument("--profile", choices=CANVAS, required=True); i.add_argument("--prompts"); i.add_argument("--rights-confirmed")
     l = sp.add_parser("label"); l.add_argument("id"); l.add_argument("--project", required=True); l.add_argument("--status", choices=STATUS); l.add_argument("--identificacion", choices=IDENT)
-    l.add_argument("--beat"); l.add_argument("--model"); l.add_argument("--prompt"); l.add_argument("--notes")
+    l.add_argument("--beat"); l.add_argument("--model"); l.add_argument("--prompt"); l.add_argument("--notes"); l.add_argument("--rights-confirmed")
     r = sp.add_parser("report"); r.add_argument("--project", required=True)
     d = sp.add_parser("doctor"); d.add_argument("--project")
     a = ap.parse_args()

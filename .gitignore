@@ -116,3 +116,9 @@ pytest-of-*/
 
 # GFPGAN/facexlib download face-detection weights to ./gfpgan/weights at runtime
 gfpgan/
+
+# Archivo Nexo Studio 2.0: medios fuente y salidas regenerables de la prueba integrada
+cloud-x/studio2/media/
+cloud-x/studio2/media_manim/
+cloud-x/studio2/out/
+cloud-x/studio2/hf/node_modules/

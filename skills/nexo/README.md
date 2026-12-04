@@ -14,9 +14,11 @@ Punto de entrada único de la metodología permanente. Todos los comandos `/nexo
 | [library.md](library.md) | Biblioteca creativa reutilizable y cómo incorporar recursos |
 | [flow.md](flow.md) | Recursos generativos de Google Flow que genera el usuario: pedido, nombres, recepción, revisión, uso |
 | [decisions.md](decisions.md) | Decisiones aprobadas que persisten entre sesiones |
+| [studio2.md](studio2.md) | **Flujo compartido Studio 2.0**: doctor → beats → selector → intermedios → QA → render; material auténtico, sonido, etiquetado |
 
 ## Comandos (skills de Claude Code en `.claude/skills/`)
-`/nexo-short` · `/nexo-documental` · `/nexo-assets` · `/nexo-doctor` · `/nexo-reference` · `/nexo-review` · `/nexo-refine` · `/nexo-thumbnail` · `/nexo-publish`
+`/nexo-short` · `/nexo-documental` · `/nexo-reference` · `/nexo-review` · `/nexo-refine` · `/nexo-thumbnail` · `/nexo-publish`
+Studio 2.0: `/nexo-cinema` · `/nexo-science` · `/nexo-real` · `/nexo-motion` · `/nexo-remaster` · `/nexo-qa` · `/nexo-doctor` · `/nexo-render` · `/nexo-sync` (narración → tiempos) · `/nexo-flow` (pack de prompts, opcional) · `/nexo-assets` (recepción/revisión de lo generado en Flow) (ver `docs/nexo-studio-2.md`)
 
 Iniciar un Short: `/nexo-short <MP3 de la narración> <tema o guion>`. Iniciar un documental: `/nexo-documental <MP3(s) por capítulo> <tema>`.
 Verificar que todo está en su sitio: `bash cloud-x/nexo_check.sh`. Herramientas de Cloud X: `docs/archivo-nexo-cloud-x.md`.

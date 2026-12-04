@@ -1,0 +1,68 @@
+{
+  "version": 1,
+  "historyId": "475bbff3-2fd9-4461-b672-03db51dbc707",
+  "currentRevision": "d30cc5ff-e42f-4bca-a2e7-6215e95e4f10",
+  "pendingChanges": false,
+  "files": {
+    "fonts/Inter-Regular.otf": {
+      "hash": "be6d709dcb730ddaf050cbdae6fe89bd56d5d14dc66885639bbf6f06bd03521b",
+      "content": "/root/.cache/hyperframes/history/475bbff3-2fd9-4461-b672-03db51dbc707/blobs/be/be6d709dcb730ddaf050cbdae6fe89bd56d5d14dc66885639bbf6f06bd03521b"
+    },
+    "fonts/manrope-latin-700-normal.woff2": {
+      "hash": "d2a12c85a831e4b5db341767d0347fa3d1361d22a1fcb3e361a16b6c90080f71",
+      "content": "/root/.cache/hyperframes/history/475bbff3-2fd9-4461-b672-03db51dbc707/blobs/d2/d2a12c85a831e4b5db341767d0347fa3d1361d22a1fcb3e361a16b6c90080f71"
+    },
+    "index.html": {
+      "hash": "4342ad409729481c36971753d0b0c1d9953747d7c6c3823115dfc6f0997d3c27",
+      "content": "/root/.cache/hyperframes/history/475bbff3-2fd9-4461-b672-03db51dbc707/blobs/43/4342ad409729481c36971753d0b0c1d9953747d7c6c3823115dfc6f0997d3c27"
+    },
+    "package.json": {
+      "hash": "136ab3214d2e4cde7a3231939f4f3622147474730a748be2fcae1b4239c74cde",
+      "content": "/root/.cache/hyperframes/history/475bbff3-2fd9-4461-b672-03db51dbc707/blobs/13/136ab3214d2e4cde7a3231939f4f3622147474730a748be2fcae1b4239c74cde"
+    },
+    "vendor/gsap.min.js": {
+      "hash": "96c01b81f44a3290e2b4532f55e2c9534b2adc43273a19f3756b2cb41f0fd0b6",
+      "content": "/root/.cache/hyperframes/history/475bbff3-2fd9-4461-b672-03db51dbc707/blobs/96/96c01b81f44a3290e2b4532f55e2c9534b2adc43273a19f3756b2cb41f0fd0b6"
+    }
+  },
+  "revisions": {
+    "d30cc5ff-e42f-4bca-a2e7-6215e95e4f10": {
+      "actor": {
+        "kind": "outside",
+        "name": "Outside"
+      },
+      "label": "Changed outside the app",
+      "startedAt": 1796297150327,
+      "endedAt": 1796297150328,
+      "files": {
+        "index.html": {
+          "before": "/root/.cache/hyperframes/history/475bbff3-2fd9-4461-b672-03db51dbc707/blobs/88/88de7573a8257bdcde0ff351344b9ba17e11e6042c4fb0423de37b4a518e5c14",
+          "after": "/root/.cache/hyperframes/history/475bbff3-2fd9-4461-b672-03db51dbc707/blobs/43/4342ad409729481c36971753d0b0c1d9953747d7c6c3823115dfc6f0997d3c27"
+        }
+      }
+    }
+  },
+  "checks": {
+    "latest": null,
+    "revisions": {},
+    "unversioned": []
+  },
+  "snapshots": {
+    "latest": null,
+    "revisions": {},
+    "unversioned": []
+  },
+  "renders": {
+    "latest": {
+      "id": "a58c37ac-d88e-4cf0-8304-52efff1ad25a",
+      "completedAt": 1796297188030,
+      "output": "/home/user/OpenMontage/cloud-x/studio2/out/nexo_demo_overlay.webm",
+      "status": "completed",
+      "revision": "d30cc5ff-e42f-4bca-a2e7-6215e95e4f10"
+    },
+    "retainedRevisions": [
+      "d30cc5ff-e42f-4bca-a2e7-6215e95e4f10"
+    ]
+  },
+  "pendingArtifactCleanup": []
+}
