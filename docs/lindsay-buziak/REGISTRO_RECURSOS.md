@@ -31,3 +31,11 @@ Saanich Police 2018 y 2021; Capital Daily 2020 y 2023; Global News/Times Colonis
 | https://www.capitaldaily.ca/news/the-case-the-internet-got-wrong | CD_2023_ilustraciones_Fran_Pulido | Cap. VI | Ilustraciones protegidas; usar solo con permiso |
 | Archivo de Times Colonist 1-feb-2009 | — | Cap. IV (retrato 2009) | Pendiente de localizar el original de Saanich Police |
 | Historia de Victoria/Saanich (Wikimedia Commons, host habilitado) | por buscar | Epílogo/Cap. VI (ciudad, tiempo transcurrido) | Pendiente; solo CC0/CC BY/CC BY-SA con crédito |
+
+---
+## ACTUALIZACIÓN (producción completa)
+Procedencia **confirmada** (coincidencia perceptual 1,00 con las imágenes de Capital Daily y pie de foto) de las 7 imágenes y de 3 más (retratos, infancia, vestíbulo). Detalle numerado y enlaces: `delivery/LISTA_CONSOLIDADA_IMAGENES.md` (+ miniaturas `LISTA_CONSOLIDADA_MINIATURAS.png`). Derechos: **siguen sin verificar** (Capital Daily / Saanich Police / familia / emisora).
+- IMG_5115 = «Buziak and Zailo at a Remax staff party» (Cap. I, sin nombres en pantalla). IMG_5117 = «Buziak (centre) with friends outside Sauce… from her Facebook» → amigas **difuminadas** (archivo `IMG_5117_amigas_difuminadas.jpg`). IMG_5120 = planta baja tras el crimen (Saanich Police). IMG_5121 = emisión de A Channel/CTV → parte central difuminada. CD_16 = puerta principal (Saanich Police).
+- Wikimedia Commons: la API devolvió 429 de forma sostenida; no se incorporó ninguna imagen de Commons al montaje (sin créditos CC).
+- Relojes de pantalla del teléfono neutros («··:··»); no se inventan horas.
+- Sonido: sintetizado (sin muestras). Clips Flow: 4 (reutilizados con recortes, velocidades y espejado distintos).
