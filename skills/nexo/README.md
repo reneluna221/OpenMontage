@@ -12,10 +12,11 @@ Punto de entrada único de la metodología permanente. Todos los comandos `/nexo
 | [rigor.md](rigor.md) | Hechos, licencias, recreaciones, contenido sintético, voz |
 | [references.md](references.md) | Biblioteca de referencias aprobadas y rechazadas, con notas concretas |
 | [library.md](library.md) | Biblioteca creativa reutilizable y cómo incorporar recursos |
+| [flow.md](flow.md) | Recursos generativos de Google Flow que genera el usuario: pedido, nombres, recepción, revisión, uso |
 | [decisions.md](decisions.md) | Decisiones aprobadas que persisten entre sesiones |
 
 ## Comandos (skills de Claude Code en `.claude/skills/`)
-`/nexo-short` · `/nexo-documental` · `/nexo-reference` · `/nexo-review` · `/nexo-refine` · `/nexo-thumbnail` · `/nexo-publish`
+`/nexo-short` · `/nexo-documental` · `/nexo-assets` · `/nexo-doctor` · `/nexo-reference` · `/nexo-review` · `/nexo-refine` · `/nexo-thumbnail` · `/nexo-publish`
 
 Iniciar un Short: `/nexo-short <MP3 de la narración> <tema o guion>`. Iniciar un documental: `/nexo-documental <MP3(s) por capítulo> <tema>`.
 Verificar que todo está en su sitio: `bash cloud-x/nexo_check.sh`. Herramientas de Cloud X: `docs/archivo-nexo-cloud-x.md`.

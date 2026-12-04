@@ -8,3 +8,4 @@
 - **Voz:** solo los MP3 que entrega el usuario. No configurar APIs de voz ni regenerar sin autorización.
 - **Publicación:** nunca automática. Siempre queda a decisión del usuario (`/nexo-publish` prepara el paquete, no sube nada).
 - **Referencias de otros creadores:** se estudian principios (acción, ritmo, cámara, montaje); no se copian recursos, historias ni identidad.
+- **Recursos generativos de Flow:** procedencia obligatoria (modelo, prompt, beat, fecha) en `REGISTRO_RECURSOS.md` y `publish/declaracion_sintetica.md` (los genera `nexo_assets.py`). Nunca evidencia; identificación `recreacion`/`conceptual`/`ilustrativo`. Derechos comerciales: titularidad y uso según los Términos de Google, que revisa el usuario (no verificado por Nexo). Detalle en `flow.md`.

@@ -2,9 +2,9 @@
 # Verificación ligera de la metodología Archivo Nexo (≈20 s, sin renders de producción): skills detectables, enlaces, y capacidades compartidas por ambos perfiles.
 # uso: bash cloud-x/nexo_check.sh [--smoke]   (--smoke añade cloud-x/smoke.sh, ≈40 s)
 cd "$(dirname "$0")/.."; ok=0; bad=0
-t() { local n="$1"; shift; if "$@" >/tmp/nexo_check.log 2>&1; then echo "PASS  $n"; ok=$((ok+1)); else echo "FAIL  $n"; tail -n 3 /tmp/nexo_check.log | cut -c1-170; bad=$((bad+1)); fi; }
-CMDS="nexo-short nexo-documental nexo-reference nexo-review nexo-refine nexo-thumbnail nexo-publish"
-t "7 skills: frontmatter name=carpeta, description y argument-hint" python3 - <<P
+t() { local n="$1"; shift; if "$@" >/tmp/nexo_check.log 2>&1; then echo "PASS  $n"; ok=$((ok+1)); else echo "FAIL  $n"; tail -n 4 /tmp/nexo_check.log | cut -c1-170; bad=$((bad+1)); fi; }
+CMDS="nexo-short nexo-documental nexo-assets nexo-doctor nexo-reference nexo-review nexo-refine nexo-thumbnail nexo-publish"
+t "9 skills: frontmatter name=carpeta, description y argument-hint" python3 - <<P
 import re,sys
 for c in "$CMDS".split():
     t=open(f".claude/skills/{c}/SKILL.md",encoding="utf-8").read(); m=re.match(r"---\n(.*?)\n---\n",t,re.S); assert m,c+": sin frontmatter"; fm=m.group(1)
@@ -15,11 +15,12 @@ import re,os,glob
 miss=set()
 for f in glob.glob(".claude/skills/nexo-*/SKILL.md")+glob.glob("skills/nexo/*.md"):
     for p in re.findall(r"(?:skills/|cloud-x/|pipeline_defs/|docs/)[A-Za-z0-9_./\-]+\.(?:md|py|mjs|sh|yaml|json)",open(f,encoding="utf-8").read()):
-        if "<" in p or "*" in p: continue
+        if "<" in p or "*" in p or p.startswith("cloud-x/out/"): continue  # salidas de ejecución (gitignored)
         if not os.path.exists(p): miss.add((f,p))
 assert not miss, sorted(miss)[:6]
 P
 t "CLAUDE.md, CODEX.md y AGENTS.md apuntan a skills/nexo/README.md" bash -c 'grep -q "skills/nexo/README.md" CLAUDE.md && grep -q "skills/nexo/README.md" CODEX.md && grep -q "skills/nexo/README.md" AGENTS.md'
+t "recepción de recursos de Flow (nexo_assets.py doctor: caché, formato, aprobación, manifest válido)" python3 -I cloud-x/tools/nexo_assets.py doctor
 t "perfil SHORT: QC acepta 1080x1920 y rechaza 1920x1080" bash -c 'ffmpeg -v error -y -f lavfi -i color=c=0x304050:s=1080x1920:d=2:r=30 -f lavfi -i sine=f=440:d=2 -shortest -c:v libx264 -pix_fmt yuv420p -c:a aac -movflags +faststart /tmp/nx_short.mp4 && python3 cloud-x/qa/nexo_qc.py /tmp/nx_short.mp4 short | grep -q "MEDIDO  formato" && ! python3 cloud-x/qa/nexo_qc.py /tmp/nx_short.mp4 documentary >/dev/null'
 t "perfil DOCUMENTARY: QC acepta 1920x1080" bash -c 'ffmpeg -v error -y -f lavfi -i color=c=0x304050:s=1920x1080:d=2:r=30 -f lavfi -i sine=f=440:d=2 -shortest -c:v libx264 -pix_fmt yuv420p -c:a aac -movflags +faststart /tmp/nx_doc.mp4 && python3 cloud-x/qa/nexo_qc.py /tmp/nx_doc.mp4 documentary | grep -q "MEDIDO  formato"'
 t "capacidades compartidas (render, HyperFrames, sonido, Poly Haven, glTF, lock)" bash -c 'test -f cloud-x/render.mjs && test -x cloud-x/hf/render_overlay.sh && python3 cloud-x/audio/mp_sfx.py list --q latch | grep -q click_latch && python3 cloud-x/ext/polyhaven.py 2>&1 | grep -q polyhaven && grep -q idea-to-3d cloud-x/ext/external.lock && ! bash cloud-x/ext/fetch_gltf.sh DamagedHelmet'

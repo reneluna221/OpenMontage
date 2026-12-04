@@ -16,4 +16,4 @@ Cloud X (escenas 3D en la nube con Three.js, sin GPU): see [Archivo Nexo Cloud X
 
 ## Archivo Nexo Studio
 
-Estándar permanente de producción (factor WOW, perfiles, beats, herramientas, QC, rigor, referencias, decisiones): [`skills/nexo/README.md`](skills/nexo/README.md). Comandos: `/nexo-short`, `/nexo-documental`, `/nexo-reference`, `/nexo-review`, `/nexo-refine`, `/nexo-thumbnail`, `/nexo-publish`. No pidas al usuario preferencias ya registradas ahí. Verificación: `bash cloud-x/nexo_check.sh`.
+Estándar permanente de producción (factor WOW, perfiles, beats, herramientas, QC, rigor, referencias, decisiones): [`skills/nexo/README.md`](skills/nexo/README.md). Comandos: `/nexo-short`, `/nexo-documental`, `/nexo-assets` (recursos de Google Flow que genera el usuario, `skills/nexo/flow.md`), `/nexo-doctor`, `/nexo-reference`, `/nexo-review`, `/nexo-refine`, `/nexo-thumbnail`, `/nexo-publish`. No pidas al usuario preferencias ya registradas ahí. Verificación: `bash cloud-x/nexo_check.sh`.

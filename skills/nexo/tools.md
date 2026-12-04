@@ -14,10 +14,10 @@ Elige por **función narrativa**, sin porcentajes obligatorios y sin imponer un 
 | Animación 2D/ilustración vectorial, mocap de puppet | `ink-theater`, `animation`, `character-animation` (ya en el repo) | según su skill |
 | Metraje y fotos auténticos | Wikimedia/NASA/archive.org (Pexels/Pixabay devuelven 403 a clientes automáticos) | Wikimedia limita descargas (429): rondas pacientes, un archivo cada vez |
 | Sonido | `cloud-x/audio/mp_sfx.py` (CC0) + síntesis propia (`cloud-x/audio/*.py`) | −14 LUFS ±1 |
-| IA generativa de imagen/video | Solo con proveedor compatible y **$0**; si no, no se usa | no hay uno verificado: no asumirlo |
+| IA generativa de imagen/video (Nano Banana, Veo) | **Google Flow, generado por el usuario** con prompts de ChatGPT; Claude recibe con `cloud-x/tools/nexo_assets.py` (`flow.md`, `/nexo-assets`) | $0 extra: créditos del usuario; sin APIs ni conexión de Claude a Flow. Complemento de lo auténtico y de las demás herramientas |
 
 Reglas de decisión:
 - Three.js y cada motor son **capacidades adicionales**. HyperFrames no es solo para títulos; Remotion/FFmpeg siguen siendo la base de montaje.
 - Para cada decisión de motor, registra en `decision_log` (categoría `render_runtime_selection`) las opciones consideradas. Archivo Nexo autoriza elegir por función (ver `decisions.md`); si cambia un motor aprobado a mitad de producción, re-regístralo y avisa.
 - Técnica **nueva**: una sola prueba corta y representativa antes de comprometer un render largo. Técnica **aprobada**: produce directo y haz QC interno.
-- Limitaciones vigentes: el 3D por software es caro; el renderizador de ANVEAI motion-pack exige GPU (solo se usa su sonido, linter y patrones); Quaternius UAL pendiente de que el usuario aporte el GLB (no bloquea); Motion Canvas pospuesto; no hay voz sintética (el usuario aporta los MP3).
+- Limitaciones vigentes: el 3D por software es caro; el renderizador de ANVEAI motion-pack exige GPU (solo se usa su sonido, linter y patrones); Quaternius UAL pendiente de que el usuario aporte el GLB (no bloquea); Motion Canvas pospuesto; no hay voz sintética (el usuario aporta los MP3); los recursos de Flow solo existen cuando el usuario los entrega.
