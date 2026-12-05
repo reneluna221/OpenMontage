@@ -14,3 +14,4 @@ Registro cronológico; añade una línea al aprobar algo nuevo. No contradigas u
 | 2026-12-01 | Git: rama `feat/archivo-nexo-cloud-x`; sin force push, sin modificar commits publicados, sin fusionar con `main`/rama base. **Pedir autorización antes de cada push.** |
 | 2026-12-01 | Recreaciones realistas: identificarlas con discreción; sin avisos repetidos de «IA» en animaciones conceptuales. Publicación nunca automática. |
 | 2026-12-01 | Fase de infraestructura cerrada: la siguiente producción es contenido real para publicar. |
+| 2026-12-05 | Mercurio V2: las animaciones oficiales de agencias (ESA) se integran con cámara virtual vertical (sin recortar la nave) y crédito en pantalla; si sus términos no se pueden verificar, se declara en el informe y no se publica sin confirmación. Los clips y MP4 pesados no se versionan en git. |
