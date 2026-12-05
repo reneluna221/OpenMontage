@@ -2,6 +2,9 @@
 
 Fuente de autoridad: [`contrato-studio3.md`](contrato-studio3.md) (texto íntegro del contrato). Este archivo lo traduce a procedimiento y lo **encaja** con Studio 2.0 (`studio2.md`) y Cloud X sin reemplazarlos: el flujo doctor → narración → beats → selector → intermedios → montaje → QA → render **no cambia**; Studio 3.0 añade capas editoriales (qué se cuenta, por qué retiene, cómo se mide y qué se aprende). Los comandos `/nexo-*` lo consultan automáticamente tras `standard.md`.
 
+## Aplicación predeterminada (obligatoria, sin invocación)
+Studio 3.0 es el estándar por defecto de **todo** lo que se haga para Archivo Nexo: documentales, Shorts, tráileres, minidocumentales; investigación, selección de temas, guiones y títulos; psicología del espectador y análisis de datos; narración, retención y diseño sonoro; animaciones, imágenes y producción cinematográfica; miniaturas, CTR y conversión; correcciones, remasterizaciones y QA; publicación, métricas y aprendizaje continuo. No requiere que el usuario diga «Studio 3.0», use un comando ni reenvíe el contrato; una petición en lenguaje natural se enruta como si se hubiera invocado el `/nexo-*` correspondiente (o, si no existe, aplicando las secciones pertinentes de este archivo). Se acumula: cada decisión aprobada → `decisions.md`; cada medición/experimento/aprendizaje → `learning/`. Texto de obligatoriedad replicado en `CLAUDE.md`, `AGENTS.md`, `CODEX.md` y `AGENT_GUIDE.md` (`nexo_check.sh` lo verifica).
+
 ## 0. Reconciliación con decisiones previas (sin contradicciones silenciosas)
 | Tema | Studio 3.0 dice | Cómo se aplica con lo ya vigente |
 |---|---|---|
