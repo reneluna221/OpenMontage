@@ -16,4 +16,5 @@ Ambos perfiles comparten bibliotecas, herramientas y el estándar de `standard.m
 | QC | `python3 cloud-x/qa/nexo_qc.py v.mp4 short` | `python3 cloud-x/qa/nexo_qc.py v.mp4 documentary` |
 
 Notas del documental: planifica la **variedad por capítulo** (técnica, escala y escenario distintos al capítulo anterior), con secuencias explicativas elaboradas para los procesos y las causas; evita mantener el mismo entorno más de ~20 s. Los documentales reutilizan componentes aprobados; no hay que reconstruir cada recurso por capítulo.
+Studio 3.0: el SRT se entrega siempre (archivo independiente, también en Shorts); Short = portada externa + composición seleccionable dentro del video; documental largo = tres miniaturas con hipótesis distintas; duración final = MP3 (`studio3.md`).
 Tipografía: Manrope (títulos) e Inter (texto) con licencias OFL en `cloud-x/fonts/`.

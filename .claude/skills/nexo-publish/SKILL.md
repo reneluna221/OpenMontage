@@ -13,3 +13,5 @@ argument-hint: '<proyecto o video> [plataforma]'
 5. Entrega un resumen corto con lo pendiente. La subida y el momento de publicación los decide el usuario.
 
 Video: $ARGUMENTS
+
+**Studio 3.0 (automático): consulta `skills/nexo/studio3.md` (contrato íntegro en `skills/nexo/contrato-studio3.md`) además de lo anterior; el paquete incluye `FACT_CHECK.md`, SRT, miniaturas/portada y, para cada título/miniatura/gancho probado, la fila de experimento; deja pendientes las filas de `skills/nexo/learning/metrics.csv` (24 h, 48 h, 7 d, 28 d) y recuerda al usuario aportar los datos reales de YouTube Studio (`nexo_learn.py add-metric`). Nunca se publica ni se inventan métricas.**

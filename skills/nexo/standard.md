@@ -2,6 +2,8 @@
 
 Somos un estudio de contenido, no un proyecto de software. Mandan la calidad percibida por el espectador y la velocidad. Estos requisitos son **predeterminados**: el usuario no debe volver a pedirlos (factor WOW, entretenimiento, creatividad, variedad audiovisual, calidad cinematográfica, optimización, aprovechar herramientas).
 
+> **Studio 3.0** (`studio3.md`, contrato íntegro en `contrato-studio3.md`) amplía este estándar con psicología del espectador, retención, gancho, CTR y mejora continua; lo de aquí sigue vigente.
+
 ## Factor WOW (definición)
 Es sorprender, entretener y despertar curiosidad hasta que el espectador quiera seguir descubriendo. **No** es un efecto, una transición espectacular ni una nota. Toda producción contiene: gancho inicial poderoso · descubrimientos visuales · acciones significativas · transformaciones · revelaciones · cambios de perspectiva · momentos memorables · un cierre que recompensa la atención.
 

@@ -12,4 +12,6 @@ Lee `skills/nexo/studio2.md` y `skills/nexo/decisions.md` (decisión de narraci�
 4. Con `narration.json` listo, continúa con el selector (`studio2.md`) y el montaje (`nexo_assemble.py`). Si cambia el MP3 (otro SHA-256), vuelve a sincronizar y re-renderiza solo los bloques afectados.
 5. Informa: duración, nº de frases/pausas, método, advertencias y qué beats quedaron sincronizados 1:1.
 
+**Studio 3.0 (automático): consulta `skills/nexo/studio3.md` (contrato íntegro en `skills/nexo/contrato-studio3.md`) además de lo anterior; alinea **cada frase** con su tiempo exacto (SRT/guion del usuario primero, whisper solo a demanda), conserva el SHA-256 y verifica que la duración final del montaje = la del MP3 (§0, §8). Los beats heredan `start/end` y reciben los campos del §3; marca la curva T/D/C y el gancho (primeros 3 s / 30 s).**
+
 Encargo: $ARGUMENTS

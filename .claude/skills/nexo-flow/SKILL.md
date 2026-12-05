@@ -14,4 +14,6 @@ Lee `skills/nexo/standard.md`, `skills/nexo/rigor.md`, `skills/nexo/studio2.md` 
 4. Elige variante por continuidad y claridad de la acción; recorta al plano útil; descarta artefactos (manos, anatomía, intersecciones, texto ilegible). Si ninguna variante sirve, pide otra ronda concreta o degrada a composición propia, sin sustituir en silencio.
 5. Montaje con `nexo_assemble.py` (campo `flow_registry` de la EDL): rotula «recreación» de forma discreta y registra el uso en `REGISTRO_RECURSOS.md` (herramienta, fecha, prompt, plan declarado por el usuario). Declara contenido sintético al publicar (`/nexo-publish`).
 
+**Studio 3.0 (automático): consulta `skills/nexo/studio3.md` (contrato íntegro en `skills/nexo/contrato-studio3.md`) además de lo anterior; los clips originales que adjunta el usuario se aprovechan primero; no se generan clips ni se consumen créditos sin autorización; toda recreación que pueda confundirse con evidencia se identifica (§0, §6).**
+
 Encargo: $ARGUMENTS

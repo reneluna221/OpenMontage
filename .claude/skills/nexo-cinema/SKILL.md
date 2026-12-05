@@ -13,4 +13,6 @@ Lee `skills/nexo/standard.md`, `skills/nexo/studio2.md`, `skills/meta/taste-dire
 5. Three.js (`cloud-x/render.mjs`) solo para acción 3D justificada y con rótulo de recreación; sin personajes humanos 3D.
 6. Informa con el formato de `qc.md`.
 
+**Studio 3.0 (automático): consulta `skills/nexo/studio3.md` (contrato íntegro en `skills/nexo/contrato-studio3.md`) además de lo anterior; los planos hero y revelaciones sirven al gancho y a la curva T/D/C (§1–§3); sin parpadeos, glitches ni transiciones gratuitas.**
+
 Encargo: $ARGUMENTS
