@@ -1,0 +1,58 @@
+<!doctype html><html lang="es"><head><meta charset="UTF-8"/><meta name="viewport" content="width=1080, height=1920"/>
+<link rel="stylesheet" href="../bk.css"/><script src="../vendor/gsap.min.js"></script><script src="../common.js"></script>
+<style>
+.bgd{position:absolute;left:0;top:0;width:1080px;height:1920px;background:radial-gradient(ellipse at 50% 40%,#232010 0%,#12100a 55%,#0a0906 100%)}
+.col{position:absolute;top:0;width:300px;height:5800px}
+.cd{position:absolute;left:0;width:300px;background:#17140c;border:2px solid rgba(191,180,138,.25);padding:16px}
+.cd .y{font:400 22px/1 Inter,sans-serif;color:var(--cream2);margin-bottom:12px}
+.cd .th{width:100%;background:#2b2616;margin-bottom:12px}
+.cd i{display:block;height:11px;margin-bottom:11px;background:rgba(191,180,138,.25);border-radius:6px}
+.cd.tg{border-color:var(--yel)}
+.cd.tg img{width:100%;display:block;margin-bottom:12px}
+#lens{left:0;top:0;width:260px;height:260px;margin:-130px 0 0 -130px;border-radius:50%;border:5px solid var(--yel);box-shadow:0 0 60px rgba(216,199,90,.5),inset 0 0 40px rgba(216,199,90,.12);opacity:0}
+#k{left:70px;top:1330px;width:900px;font-size:58px;line-height:1.05;opacity:0}
+#dt{left:70px;top:300px;font-size:150px;line-height:1;letter-spacing:-4px;opacity:0}
+#ds{left:70px;top:640px;width:880px;font:400 34px/1.3 Inter,sans-serif;color:var(--cream2);opacity:0}
+#pk{left:70px;top:1330px;width:900px;font-size:58px;opacity:0;color:var(--yel)}
+#shade{position:absolute;left:0;top:0;width:1080px;height:1920px;background:linear-gradient(180deg,rgba(10,9,6,.0) 0%,rgba(10,9,6,.0) 70%,rgba(10,9,6,.85) 100%);}
+</style></head><body>
+<div id="root" data-composition-id="c4" data-start="0" data-duration="11.0" data-width="1080" data-height="1920">
+<div data-start="0" data-duration="11.0" data-track-index="1" class="clip bgd"></div>
+<div data-start="0" data-duration="11.0" data-track-index="2" class="clip chip rec" id="c1" style="opacity:0">RECONSTRUCCIÓN VISUAL</div>
+<div data-start="0" data-duration="11.0" data-track-index="3" id="cols" class="clip abs" style="left:0;top:0;width:1080px;height:1920px"></div>
+<div data-start="0" data-duration="11.0" class="clip" data-track-index="4" id="shade"></div>
+<div data-start="0" data-duration="11.0" data-track-index="5" id="lens" class="clip abs"></div>
+<div data-start="0" data-duration="11.0" data-track-index="6" id="k" class="clip abs h">Investigadores aficionados</div><div id="k2" class="abs h" style="left:70px;top:1330px;width:900px;font-size:58px;opacity:0">Publicaciones antiguas</div><div id="k3" class="abs h" style="left:70px;top:1330px;width:900px;font-size:58px;opacity:0">Archivos olvidados</div>
+<div data-start="0" data-duration="11.0" data-track-index="7" id="dt" class="clip abs h">MAYO<br>2024</div>
+<div data-start="0" data-duration="11.0" data-track-index="8" id="ds" class="clip abs">La copia que circulaba no conservaba los metadatos originales.</div>
+<div data-start="0" data-duration="11.0" data-track-index="9" id="pk" class="clip abs h">Una pista.</div>
+<div data-start="0" data-duration="11.0" data-track-index="10" id="src3" class="clip src" style="top:1440px;opacity:0">Fechas y contexto: Wisconsin Frights, 2024.</div>
+<div class="flk clip" id="flk" data-start="0" data-duration="11.0" data-track-index="90"></div>
+<div class="flk fade clip" id="fade" data-start="0" data-duration="11.0" data-track-index="91" style="opacity:1"></div>
+</div>
+<script>
+const D=11.0, tl=gsap.timeline({paused:true});
+
+(function(){const r=seeded(5);const cols=document.getElementById('cols');const xs=[70,390,710];const yrs=['2011','2012','2014','2015','2016','2017','2018','2019','2013','2020'];
+ xs.forEach((x,ci)=>{const col=document.createElement('div');col.className='col';col.id='col'+ci;col.style.left=x+'px';let y=ci==1?0:-200*ci;
+  let n=0;while(y<5600){const h=Math.floor(150+r()*150);const d=document.createElement('div');d.className='cd';d.style.top=y+'px';
+   const hasth=r()<.7;let inner='<div class="y">'+yrs[Math.floor(r()*yrs.length)]+'</div>';
+   if(hasth)inner+='<div class="th" style="height:'+Math.floor(h*.45)+'px"></div>';
+   inner+='<i style="width:'+Math.floor(60+r()*40)+'%"></i><i style="width:'+Math.floor(40+r()*50)+'%"></i>';d.innerHTML=inner;d.style.height=h+'px';
+   if(ci==1&&y>3200&&y<3700){if(!window.__tgt){window.__tgt=1;const t=document.createElement('div');t.className='cd tg';t.style.top='3375px';t.style.height='290px';t.innerHTML='<div class="y">2011</div><img src="../assets/DSC00161.jpg"/><i style="width:70%"></i>';col.appendChild(t)}y+=h+24;continue}
+   col.appendChild(d);y+=h+24;n++}
+  cols.appendChild(col)});})();
+fxSetup(tl,D,{flick:[9.35],fin:.5,fout:.5});
+['#col0','#col1','#col2'].forEach((s,i)=>{tl.fromTo(s,{y:0},{y:-[200,300,240][i]*D,duration:D,ease:'none'},0)});
+tl.to('#c1',{opacity:1,duration:.4},.6)
+ .fromTo('#lens',{opacity:0,scale:.5,left:180,top:700},{opacity:1,scale:1,duration:.6},1.9)
+ .to('#lens',{left:880,top:1000,duration:1.6,ease:'sine.inOut'},2.6).to('#lens',{left:540,top:520,duration:1.6,ease:'sine.inOut'},4.3)
+ .to('#lens',{left:540,top:760,duration:3.2,ease:'power2.inOut'},6.0)
+ .to('#k',{opacity:1,duration:.3},1.4).to('#k',{opacity:0,duration:.2},3.0).to('#k2',{opacity:1,duration:.3},3.3)
+ .to('#k2',{opacity:0,duration:.2},4.6).to('#k3',{opacity:1,duration:.3},4.78).to('#k3',{opacity:0,duration:.3},6.2)
+ .fromTo('#dt',{opacity:0,y:30},{opacity:1,y:0,duration:.7,ease:'power3.out'},7.4).to('#ds',{opacity:1,duration:.6},8.0)
+ .to(['#dt','#ds'],{opacity:0,duration:.4},9.3).fromTo('#pk',{opacity:0,y:20},{opacity:1,y:0,duration:.5},9.5).to('#src3',{opacity:.9,duration:.4},.9);
+tl.to('#lens',{top:'-=540',duration:1.8,ease:'none'},9.2);
+
+window.__timelines["c4"]=tl;tl.seek(0);
+</script></body></html>

@@ -1,0 +1,55 @@
+<!doctype html><html lang="es"><head><meta charset="UTF-8"/><meta name="viewport" content="width=1080, height=1920"/>
+<link rel="stylesheet" href="../bk.css"/><script src="../vendor/gsap.min.js"></script><script src="../common.js"></script>
+<style>
+.bgd{position:absolute;left:0;top:0;width:1080px;height:1920px;background:radial-gradient(ellipse at 50% 40%,#232010 0%,#12100a 55%,#0a0906 100%)}
+#ax{left:215px;top:380px;width:4px;height:0;background:rgba(191,180,138,.55)}
+.ev{position:absolute;left:70px;width:900px;opacity:0}
+.ev .y{position:absolute;left:0;top:0;width:120px;font:700 48px/1 Manrope,sans-serif;color:var(--cream);letter-spacing:-1px}
+.ev .dt{position:absolute;left:170px;top:14px;width:26px;height:26px;border-radius:50%;background:var(--teal)}
+.ev.f .dt{background:var(--red)}
+.ev .tx{position:absolute;left:250px;top:-2px;width:680px;font:400 32px/1.25 Inter,sans-serif;color:var(--cream)}
+.ev .tx em{display:block;font-style:normal;font-size:23px;letter-spacing:3px;color:var(--cream2);margin-top:6px}
+#lg{position:absolute;left:70px;top:1370px;font:400 24px/1 Inter,sans-serif;color:var(--cream2);opacity:0}
+#lg i{display:inline-block;width:18px;height:18px;border-radius:50%;margin:0 10px 0 0;vertical-align:-3px}
+#bgB{position:absolute;left:0;top:0;width:1080px;height:1920px}
+#gr{position:absolute;left:0;top:700px;width:1080px;height:1220px;background:linear-gradient(180deg,rgba(5,4,3,0) 0%,rgba(5,4,3,.72) 100%);opacity:0}
+#w1{left:70px;top:1010px;width:940px;font-size:128px;line-height:1;letter-spacing:-3px;opacity:0;text-shadow:0 4px 40px #000}
+#st{left:70px;top:1010px;width:0;height:7px;background:var(--red);margin-top:62px}
+#w2{left:70px;top:1010px;width:940px;font-size:128px;line-height:1;letter-spacing:-3px;opacity:0;text-shadow:0 4px 40px #000;color:var(--yel)}
+#w3{left:70px;top:1220px;width:900px;font-size:58px;line-height:1.08;opacity:0;text-shadow:0 4px 40px #000}
+#src5{top:1440px;opacity:0}
+</style></head><body>
+<div id="root" data-composition-id="c7" data-start="0" data-duration="20.2" data-width="1080" data-height="1920">
+<div data-start="0" data-duration="20.2" data-track-index="1" id="bgA" class="clip bgd"></div>
+<div data-start="0" data-duration="20.2" data-track-index="2" id="ax" class="clip abs"></div>
+<div data-start="0" data-duration="20.2" data-track-index="3" id="e1" class="clip ev" style="top:400px"><div class="y">2003</div><div class="dt"></div><div class="tx">Una tienda sube la foto a su web<em>MARZO · REAL</em></div></div>
+<div data-start="0" data-duration="20.2" data-track-index="4" id="e2" class="clip ev f" style="top:600px"><div class="y">2019</div><div class="dt"></div><div class="tx">Un hilo anónimo inventa la leyenda<em>MAYO · FICCIÓN</em></div></div>
+<div data-start="0" data-duration="20.2" data-track-index="5" id="e3" class="clip ev f" style="top:800px"><div class="y">2022</div><div class="dt"></div><div class="tx">Kane Parsons publica su serie web<em>YOUTUBE · FICCIÓN</em></div></div>
+<div data-start="0" data-duration="20.2" data-track-index="6" id="e4" class="clip ev" style="top:1000px"><div class="y">2024</div><div class="dt"></div><div class="tx">Se identifica el origen de la foto<em>MAYO · REAL</em></div></div>
+<div data-start="0" data-duration="20.2" data-track-index="7" id="e5" class="clip ev f" style="top:1200px"><div class="y">2026</div><div class="dt"></div><div class="tx">La leyenda llega al cine<em>PELÍCULA DE A24 · FICCIÓN</em></div></div>
+<div data-start="0" data-duration="20.2" class="clip" data-track-index="8" id="lg"><i style="background:var(--teal)"></i>real &nbsp;&nbsp;&nbsp;<i style="background:var(--red)"></i>ficción</div>
+<div data-start="0" data-duration="20.2" class="clip" data-track-index="9" id="gr"></div>
+<div data-start="0" data-duration="20.2" data-track-index="10" id="w1" class="clip abs h">Imaginar</div><div id="st" class="abs"></div><div id="w2" class="abs h">Comprender</div>
+<div data-start="0" data-duration="20.2" data-track-index="11" id="w3" class="clip abs h">Un lugar completamente normal.</div>
+<div data-start="0" data-duration="20.2" data-track-index="12" id="src5" class="clip src">Cronología: WPR y Wisconsin Frights.</div>
+<div class="flk clip" id="flk" data-start="0" data-duration="20.2" data-track-index="90"></div>
+<div class="flk fade clip" id="fade" data-start="0" data-duration="20.2" data-track-index="91" style="opacity:1"></div>
+</div>
+<script>
+const D=20.2, tl=gsap.timeline({paused:true});
+
+fxSetup(tl,D,{flick:[9.2],fin:.5,fout:.5});
+tl.to('#ax',{height:900,duration:5.5,ease:'none'},.4).to('#src5',{opacity:.9,duration:.5},.8);
+[['#e1',.4],['#e2',1.8],['#e3',3.4],['#e4',4.8],['#e5',5.78]].forEach(([e,t])=>tl.fromTo(e,{opacity:0,x:-24},{opacity:1,x:0,duration:.55,ease:'power2.out'},t));
+tl.to('#lg',{opacity:.9,duration:.5},1.0).fromTo('#e5',{scale:1},{scale:1.04,transformOrigin:'0% 50%',duration:1.2,yoyo:true,repeat:1},6.2)
+ .to(['#ax','.ev','#lg','#src5'],{opacity:0,duration:.5},8.6)
+ .to('#bgA',{opacity:0,duration:.8},9.3)
+ .to('#gr',{opacity:1,duration:.8},9.6)
+ .fromTo('#w1',{opacity:0,y:24},{opacity:1,y:0,duration:.8,ease:'power3.out'},11.4)
+ .to('#st',{width:520,duration:.7,ease:'power2.out'},13.7).to(['#w1','#st'],{opacity:.0,duration:.4},14.1)
+ .fromTo('#w2',{opacity:0,y:24},{opacity:1,y:0,duration:.8,ease:'power3.out'},14.6)
+ .to('#w2',{opacity:0,duration:.4},15.7)
+ .fromTo('#w3',{opacity:0,y:24},{opacity:1,y:0,duration:.8,ease:'power3.out'},15.84).to('#w3',{opacity:0,duration:.6},18.9);
+
+window.__timelines["c7"]=tl;tl.seek(0);
+</script></body></html>

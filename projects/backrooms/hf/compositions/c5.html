@@ -1,0 +1,78 @@
+<!doctype html><html lang="es"><head><meta charset="UTF-8"/><meta name="viewport" content="width=1080, height=1920"/>
+<link rel="stylesheet" href="../bk.css"/><script src="../vendor/gsap.min.js"></script><script src="../common.js"></script>
+<style>
+.bgd{position:absolute;left:0;top:0;width:1080px;height:1920px;background:radial-gradient(ellipse at 50% 40%,#232010 0%,#12100a 55%,#0a0906 100%)}
+#kick{left:70px;top:640px;font:700 26px/1 Inter,sans-serif;letter-spacing:7px;color:var(--yel);opacity:0}
+#fn{left:70px;top:720px;width:940px;font-size:122px;line-height:1;letter-spacing:-3px;color:var(--cream);white-space:nowrap}
+#thmb{left:70px;top:980px;width:300px;height:225px;opacity:0;object-fit:cover}
+#ex{left:410px;top:985px;width:560px;font:400 30px/1.55 Inter,sans-serif;color:var(--cream2);opacity:0}
+#ex b{color:var(--cream);font-weight:400}
+#srch{left:70px;top:330px;width:890px;height:100px;border:3px solid var(--cream);border-radius:60px;background:#17140c;opacity:0}
+#srch #sq{position:absolute;left:44px;top:26px;font:700 42px/1 Manrope,sans-serif;color:var(--cream)}
+#srch u{position:absolute;right:28px;top:22px;width:50px;height:50px;border:5px solid var(--yel);border-radius:50%;text-decoration:none}
+#tlw{left:70px;top:560px;width:890px;height:520px;opacity:0}
+#tlw .ln{position:absolute;left:0;top:250px;width:890px;height:4px;background:rgba(191,180,138,.45)}
+#tlw .tk{position:absolute;top:236px;width:3px;height:30px;background:var(--cream2)}
+#tlw .yl{position:absolute;top:290px;font:400 22px/1 Inter,sans-serif;color:var(--cream2);transform:translateX(-50%)}
+#ph0{position:absolute;top:208px;width:6px;height:110px;background:var(--yel);box-shadow:0 0 30px var(--yel)}
+#cap3{position:absolute;left:0;top:360px;width:890px;font:400 30px/1.3 Inter,sans-serif;color:var(--cream2)}
+#sh{left:70px;top:1180px;width:900px;font-size:84px;line-height:1.04;opacity:0}
+#sh2{left:70px;top:1390px;width:900px;font:400 42px/1.2 Inter,sans-serif;color:var(--cream2);opacity:0}
+#win{left:70px;top:330px;width:890px;height:1010px;background:#e5e0cf;opacity:0;overflow:hidden;box-shadow:0 30px 100px rgba(0,0,0,.7)}
+#win .bar{position:absolute;left:0;top:0;width:890px;height:56px;background:#3b4a63}
+#win .bar i{position:absolute;top:19px;width:18px;height:18px;border-radius:50%;background:#aeb7c7}
+#win .bar em{position:absolute;left:150px;top:11px;width:500px;height:34px;background:#cdd3df;font:400 20px/34px Inter,sans-serif;color:#37425a;padding-left:16px;font-style:normal}
+#win .hdr{position:absolute;left:0;top:56px;width:890px;height:74px;background:#1f2e52;font:700 34px/74px Manrope,sans-serif;color:#f0e9c8;padding-left:30px;letter-spacing:1px}
+#win .ttl{position:absolute;left:30px;top:150px;font:700 32px/1 Manrope,sans-serif;color:#2a2f3a}
+#win .dtx{position:absolute;left:30px;top:196px;font:400 24px/1 Inter,sans-serif;color:#5a5f6c;opacity:0}
+#mainp{position:absolute;left:30px;top:240px;width:520px;height:390px;object-fit:cover;clip-path:inset(0 0 100% 0)}
+#fl{position:absolute;left:30px;top:640px;font:400 20px/1 Inter,sans-serif;color:#2a2f3a;background:#f4efae;padding:4px 8px;opacity:0}
+.rt{position:absolute;left:580px;width:280px;height:12px;background:#b8b4a2;border-radius:6px}
+.gt{position:absolute;top:700px;width:195px;height:146px;object-fit:cover;opacity:0}
+#gl{position:absolute;left:30px;top:870px;font:400 22px/1.3 Inter,sans-serif;color:#46495a;width:830px;opacity:0}
+#tag{left:70px;top:1380px;width:890px;font:400 28px/1.35 Inter,sans-serif;color:var(--cream2);opacity:0}
+</style></head><body>
+<div id="root" data-composition-id="c5" data-start="0" data-duration="19.6" data-width="1080" data-height="1920">
+<div data-start="0" data-duration="19.6" data-track-index="1" class="clip bgd"></div>
+<div data-start="0" data-duration="19.6" data-track-index="2" class="clip chip real" id="cr" style="opacity:0">EVIDENCIA REAL</div>
+<div data-start="0" data-duration="19.6" data-track-index="3" class="clip chip rec" id="cc" style="opacity:0">RECONSTRUCCIÓN EDITORIAL</div>
+<div data-start="0" data-duration="19.6" data-track-index="4" id="kick" class="clip abs">NOMBRE ORIGINAL DEL ARCHIVO</div>
+<div data-start="0" data-duration="19.6" data-track-index="5" id="fn" class="clip abs h"></div>
+<img data-start="0" data-duration="19.6" data-track-index="6" id="thmb" class="clip abs" src="../assets/DSC00161.jpg"/>
+<div data-start="0" data-duration="19.6" data-track-index="7" id="ex" class="clip abs">Cámara: <b>Sony Cybershot</b><br>Resolución: <b>640 × 480</b><br>Fecha de la cámara: <b>12 jun 2002</b></div>
+<div data-start="0" data-duration="19.6" data-track-index="8" id="srch" class="clip abs"><span id="sq"></span><u></u></div>
+<div data-start="0" data-duration="19.6" data-track-index="9" id="tlw" class="clip abs"><div class="ln"></div><div id="ph0"></div><div id="cap3">Internet Archive · Wayback Machine</div></div>
+<div data-start="0" data-duration="19.6" data-track-index="10" id="sh" class="clip abs h">Una tienda de modelismo.</div>
+<div data-start="0" data-duration="19.6" data-track-index="11" id="sh2" class="clip abs">Oshkosh, Wisconsin, EE. UU.</div>
+<div data-start="0" data-duration="19.6" data-track-index="12" id="win" class="clip abs"><div class="bar"><i style="left:22px"></i><i style="left:52px"></i><i style="left:82px"></i><em>sitio web · 2003</em></div><div class="hdr">HOBBYTOWN · OSHKOSH</div><div class="ttl">Remodelación de la tienda</div><div class="dtx" id="dtx">Publicado el 2 de marzo de 2003</div><img id="mainp" src="../assets/DSC00161.jpg"/><div id="fl">Dsc00161.jpg</div><i class="rt" style="top:250px"></i><i class="rt" style="top:276px;width:220px"></i><i class="rt" style="top:302px;width:250px"></i><i class="rt" style="top:360px"></i><i class="rt" style="top:386px;width:180px"></i><img class="gt" id="g1" style="left:30px" src="../assets/DSC00159.jpg"/><img class="gt" id="g2" style="left:245px" src="../assets/DSC00148.jpg"/><img class="gt" id="g3" style="left:460px" src="../assets/DSC00359.jpg"/><img class="gt" id="g4" style="left:675px" src="../assets/DSC00163.jpg"/><div id="gl">Otras fotos del mismo edificio, publicadas junto a la primera.</div></div>
+<div data-start="0" data-duration="19.6" data-track-index="13" id="tag" class="clip abs">Fotos: HobbyTown USA of Oshkosh, vía Internet Archive (licencia CC0 declarada). La interfaz es una reconstrucción, no la página original.</div>
+<div class="flk clip" id="flk" data-start="0" data-duration="19.6" data-track-index="90"></div>
+<div class="flk fade clip" id="fade" data-start="0" data-duration="19.6" data-track-index="91" style="opacity:1"></div>
+</div>
+<script>
+const D=19.6, tl=gsap.timeline({paused:true});
+
+fxSetup(tl,D,{flick:[2.3,12.05],fin:.5,fout:.5});
+// A · nombre del archivo
+tl.to('#cr',{opacity:1,duration:.4},.4).to('#kick',{opacity:1,duration:.5},.5);
+typeText(tl,'#fn','DSC00161.jpg',2.15,6.4,'c');
+tl.fromTo('#thmb',{opacity:0,y:20},{opacity:1,y:0,duration:.6},4.1).to('#ex',{opacity:1,duration:.7},4.4)
+ // B · búsqueda
+ .to(['#kick','#thmb','#ex'],{opacity:0,duration:.35},5.2).to('#fn',{y:-390,scale:.0,opacity:0,duration:.4,ease:'power2.in'},5.2)
+ .fromTo('#srch',{opacity:0,y:20},{opacity:1,y:0,duration:.5},5.5);
+typeText(tl,'#sq','DSC00161.jpg',5.7,14,'c');
+const tw=document.getElementById('tlw');let h='';for(let y=2001;y<=2024;y++){const x=Math.round((y-2001)/23*890);h+='<div class="tk" style="left:'+x+'px"></div>';if([2001,2003,2006,2009,2012,2015,2018,2021,2024].includes(y))h+='<div class="yl" style="left:'+x+'px">'+y+'</div>'}tw.insertAdjacentHTML('beforeend',h);
+tl.fromTo('#tlw',{opacity:0},{opacity:1,duration:.5},6.3).fromTo('#ph0',{left:884},{left:Math.round(2/23*890)-3,duration:2.0,ease:'power2.inOut'},6.7)
+ .fromTo('#sh',{opacity:0,y:24},{opacity:1,y:0,duration:.7,ease:'power3.out'},8.3).to('#sh2',{opacity:1,duration:.6},10.1)
+ // C · la página
+ .to(['#srch','#tlw','#sh','#sh2','#cr'],{opacity:0,duration:.4},10.4)
+ .to('#cc',{opacity:1,duration:.4},10.9)
+ .fromTo('#win',{opacity:0,y:50},{opacity:1,y:0,duration:.7,ease:'power3.out'},11.0)
+ .to('#mainp',{clipPath:'inset(0 0 0% 0)',duration:1.6,ease:'steps(24)'},12.1)
+ .to('#fl',{opacity:1,duration:.3},14.0).to('#dtx',{opacity:1,duration:.5},14.5)
+ .to('#gl',{opacity:1,duration:.4},16.2)
+ .fromTo('#g1',{opacity:0,y:30},{opacity:1,y:0,duration:.45},16.3).fromTo('#g2',{opacity:0,y:30},{opacity:1,y:0,duration:.45},16.9).fromTo('#g3',{opacity:0,y:30},{opacity:1,y:0,duration:.45},17.5).fromTo('#g4',{opacity:0,y:30},{opacity:1,y:0,duration:.45},18.1)
+ .to('#tag',{opacity:.9,duration:.5},12.6);
+
+window.__timelines["c5"]=tl;tl.seek(0);
+</script></body></html>

@@ -1,0 +1,56 @@
+<!doctype html><html lang="es"><head><meta charset="UTF-8"/><meta name="viewport" content="width=1080, height=1920"/>
+<link rel="stylesheet" href="../bk.css"/><script src="../vendor/gsap.min.js"></script><script src="../common.js"></script>
+<style>
+.bgd{position:absolute;left:0;top:0;width:1080px;height:1920px;background:radial-gradient(ellipse at 50% 40%,#2a2511 0%,#14110a 55%,#0a0906 100%)}
+#yr{left:60px;top:250px;font-size:230px;line-height:1;letter-spacing:-6px;color:var(--cream);opacity:0}
+#thr{left:70px;top:590px;width:890px;height:700px;background:#17140c;border:2px solid rgba(191,180,138,.35);opacity:0}
+#thr .hd{position:absolute;left:28px;top:22px;font:400 26px/1 Inter,sans-serif;color:var(--cream2)}
+#thr .tt{position:absolute;left:28px;top:62px;width:830px;font:700 34px/1.15 Manrope,sans-serif;color:var(--cream)}
+#thr img{position:absolute;left:28px;top:170px;width:360px;height:270px;object-fit:cover}
+#thr .bars{position:absolute;left:410px;top:176px}
+#thr .bars i{display:block;height:14px;margin-bottom:18px;background:rgba(191,180,138,.28);border-radius:7px}
+#rep{position:absolute;left:28px;top:470px;width:830px;height:200px;border-left:5px solid var(--red);background:#1f1a10;padding:22px 26px}
+#rep .a{font:400 22px/1 Inter,sans-serif;color:var(--cream2);margin-bottom:12px}
+#rep .q{font:400 33px/1.3 Inter,sans-serif;color:var(--cream)}
+#maze{left:-1380px;top:-1900px;width:3840px;height:5760px;opacity:0;transform-origin:50% 50%}
+#tt2{left:70px;top:1210px;width:900px;font-size:92px;line-height:1.02;opacity:0;text-shadow:0 4px 40px #000}
+#srcl{top:1420px;opacity:0}
+</style></head><body>
+<div id="root" data-composition-id="c2" data-start="0" data-duration="15.4" data-width="1080" data-height="1920">
+<div data-start="0" data-duration="15.4" data-track-index="1" class="clip bgd"></div>
+<div data-start="0" data-duration="15.4" data-track-index="2" id="maze" class="clip abs"><svg id="mz" width="3840" height="5760" viewBox="0 0 3840 5760"><path id="mzp" fill="none" stroke="#D8C75A" stroke-opacity=".5" stroke-width="5" stroke-linecap="square"/></svg></div>
+<div data-start="0" data-duration="15.4" data-track-index="3" id="yr" class="clip abs h">2019</div>
+<div data-start="0" data-duration="15.4" data-track-index="4" id="thr" class="clip abs"><div class="hd">Anónimo · 12 may 2019 · hilo de un foro anónimo</div><div class="tt">«Publica imágenes inquietantes que se sientan raras»</div><img src="../assets/DSC00161.jpg"/><div class="bars"><i style="width:380px"></i><i style="width:300px"></i><i style="width:340px"></i><i style="width:220px"></i><i style="width:360px"></i></div><div id="rep"><div class="a">Respuesta anónima · 13 may 2019 · traducción propia</div><div class="q" id="q"></div></div></div>
+<div data-start="0" data-duration="15.4" data-track-index="5" class="clip chip rec" id="c1" style="opacity:0">RECREACIÓN EDITORIAL</div>
+<div data-start="0" data-duration="15.4" data-track-index="6" class="clip chip fic" id="c2" style="opacity:0">FICCIÓN</div>
+<div data-start="0" data-duration="15.4" data-track-index="7" id="tt2" class="clip abs h">Un laberinto<br>infinito.</div>
+<svg data-start="0" data-duration="15.4" class="clip" data-track-index="8" id="pulse" style="position:absolute;left:0;top:0;opacity:0" width="1080" height="1920" viewBox="0 0 1080 1920"><circle id="pd" cx="540" cy="860" r="14" fill="#EFE6C4"/><circle id="pr" cx="540" cy="860" r="14" fill="none" stroke="#EFE6C4" stroke-width="3"/></svg>
+<div data-start="0" data-duration="15.4" data-track-index="9" id="srcl" class="clip src">Cita y fecha del hilo: Wisconsin Frights (2024). Esta interfaz es una recreación editorial, no una captura real.</div>
+<div class="flk clip" id="flk" data-start="0" data-duration="15.4" data-track-index="90"></div>
+<div class="flk fade clip" id="fade" data-start="0" data-duration="15.4" data-track-index="91" style="opacity:1"></div>
+</div>
+<script>
+const D=15.4, tl=gsap.timeline({paused:true});
+
+// laberinto generado (semilla fija)
+(function(){const r=seeded(42);let d='';const c=60,W=64,H=96;
+ for(let y=0;y<=H;y++)for(let x=0;x<W;x++){if(r()<.5){d+='M'+(x*c)+' '+(y*c)+'h'+c}}
+ for(let x=0;x<=W;x++)for(let y=0;y<H;y++){if(r()<.5){d+='M'+(x*c)+' '+(y*c)+'v'+c}}
+ document.getElementById('mzp').setAttribute('d',d)})();
+fxSetup(tl,D,{flick:[8.0,11.45],fin:.5,fout:.5});
+tl.fromTo('#yr',{opacity:0,y:40},{opacity:1,y:0,duration:.8,ease:'power3.out'},.3)
+ .to('#c1',{opacity:1,duration:.4},.9)
+ .fromTo('#thr',{opacity:0,y:60},{opacity:1,y:0,duration:.7,ease:'power3.out'},1.3)
+ .to('#srcl',{opacity:.9,duration:.5},2.0);
+typeText(tl,'#q','«Si no tienes cuidado y atraviesas la realidad por el lugar equivocado, acabarás en los Backrooms…»',4.9,6);
+tl.to('#c1',{opacity:0,duration:.25},6.5).to('#c2',{opacity:1,duration:.35},6.6)
+ // noclip: el hilo cae y aparece el laberinto
+ .to('#thr',{y:260,scale:.9,opacity:0,duration:.9,ease:'power2.in'},8.0).to('#yr',{opacity:0,duration:.5},8.0).to('#srcl',{opacity:0,duration:.4},8.0)
+ .fromTo('#maze',{opacity:0,scale:1.9},{opacity:1,scale:1.9,duration:.8},8.3)
+ .to('#maze',{scale:.58,duration:6.6,ease:'power1.inOut'},8.6)
+ .set('#pulse',{opacity:1},11.3).fromTo('#pr',{attr:{r:14},opacity:1},{attr:{r:150},opacity:0,duration:1.4,ease:'power2.out',repeat:2},11.5)
+ .fromTo('#pd',{opacity:0},{opacity:1,duration:.3},11.3)
+ .fromTo('#tt2',{opacity:0,y:30},{opacity:1,y:0,duration:.8,ease:'power3.out'},12.8);
+
+window.__timelines["c2"]=tl;tl.seek(0);
+</script></body></html>
