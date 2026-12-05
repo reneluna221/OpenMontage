@@ -12,4 +12,6 @@ Extiende `/nexo-refine` (misma regla: mejorar no es reemplazar; lee la skill `/n
 4. Trabaja sobre una **copia** de la composición; renderiza solo los bloques afectados (caché por hash). Conserva comandos, guiones y decisiones previas; registra los cambios en `decision_log`.
 5. Entrega antes/después con tiempos y el informe `Medido / Revisado / No comprobado`.
 
+**Studio 3.0 (automático): consulta `skills/nexo/studio3.md` (contrato íntegro en `skills/nexo/contrato-studio3.md`) además de lo anterior; audita también contra el §8 (gancho, flashes, duración = MP3) y registra lo aprendido en `skills/nexo/learning/`; reutiliza por hash sin regenerar voz ni recursos.**
+
 Encargo: $ARGUMENTS

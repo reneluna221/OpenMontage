@@ -12,3 +12,5 @@ Lee `skills/nexo/standard.md` y `skills/nexo/qc.md`.
 4. **Informa** en el formato de `qc.md`: `Medido · Revisado · No comprobado · Problemas por gravedad (con tiempos y beats) · Decisión`. **Sin notas numéricas** de gusto ni «9,5/10». No cambies nada: las correcciones van por `/nexo-refine`.
 
 Objetivo: $ARGUMENTS
+
+**Studio 3.0 (automático): consulta `skills/nexo/studio3.md` (contrato íntegro en `skills/nexo/contrato-studio3.md`) además de lo anterior; juzga también gancho (§2), incógnita concreta, revelaciones progresivas, curva T/D/C, recompensa y cierre (§1) y contrasta con `skills/nexo/learning/learnings.md` y `metrics.csv` (solo datos reales; muestras pequeñas = orientativas).**

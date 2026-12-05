@@ -4,6 +4,10 @@ Start here. This is the complete operating guide and agent contract for OpenMont
 
 For architecture, key files, and conventions see [`PROJECT_CONTEXT.md`](PROJECT_CONTEXT.md).
 
+## Archivo Nexo Studio 3.0 (contenido del canal)
+
+Si la petición es contenido de Archivo Nexo (Short, documental, miniatura, sincronía, assets, QA, publicación), antes del pipeline lee `skills/nexo/README.md` → `standard.md` → **`studio3.md`** (estándar editorial: psicología y retención, gancho, beats con función emocional, sonido, CTR/conversión, verificación, QC de fotogramas, mejora continua; contrato íntegro en `contrato-studio3.md`) y consulta `skills/nexo/learning/` (histórico real de métricas/experimentos). Studio 3.0 **no reemplaza** Rule Zero ni los pipelines: se aplica dentro de ellos junto con Studio 2.0 (`studio2.md`) y Cloud X. Narración = MP3 del usuario; presupuesto incremental $0; sin push sin autorización ni merge a `main`; nunca inventar métricas, estudios, citas ni tendencias.
+
 ## First Interaction — Onboarding
 
 When the user's first message is vague, exploratory, or asks what you can do ("make me a video", "what can you do?", "help me create something", "I want to make content"), read the onboarding skill **before** doing anything else:

@@ -11,4 +11,6 @@ En una sesión nueva primero `bash cloud-x/nexo_bootstrap.sh --check` (y sin `--
 - Recepción de recursos de Google Flow (imágenes/videos que genera el usuario): `python3 cloud-x/tools/nexo_assets.py doctor [--project projects/<id>]` (prueba real con archivos sintéticos; con proyecto, cuántos están pendientes de revisión). No evalúa autenticación ni saldo de Flow: no hay conexión, lo opera el usuario.
 - Reporta la tabla corta y qué cambia en el plan de producción. Diagnóstico de referencia: `docs/nexo-studio-2.md`.
 
+**Studio 3.0 (automático): consulta `skills/nexo/studio3.md` (contrato íntegro en `skills/nexo/contrato-studio3.md`) además de lo anterior; el doctor sigue siendo la fuente de verdad de lo disponible (§0): herramientas no operativas o no justificadas se declaran como límite y no bloquean; no se instala nada por Studio 3.0.**
+
 Encargo: $ARGUMENTS

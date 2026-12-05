@@ -8,5 +8,7 @@ Usa primero los validadores existentes; las alertas **orientan** la revisión cr
 
 Informe de QC (formato fijo): `Medido:` … · `Revisado:` … · `No comprobado:` … · `Problemas por gravedad:` (con tiempos) · `Decisión:` entregar / corregir X. Sin notas numéricas de gusto.
 
+Studio 3.0: añade la lista de `studio3.md` §8 y `python3 cloud-x/qa/nexo_frames.py <mp4> [--audio mp3]` (continuidad de PTS, flashes/parpadeos y duración = MP3; detecta el tipo de fallo de fotogramas fragmentados del MH370 y orienta la revisión visual, no la sustituye).
+
 PySceneDetect: integrado en Studio 2.0 (`cloud-x/qa/nexo_scenes.py`, probado: detecta cortes exactos y guarda procedencia). Úsalo para referencias, segmentar metraje y revisar empalmes; `nexo_qc.py` sigue siendo el QC ligero.
 Nuevas técnicas: una prueba corta; técnicas aprobadas: producir y revisar sin cadenas de pilotos.

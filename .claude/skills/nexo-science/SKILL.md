@@ -12,4 +12,6 @@ Lee `skills/nexo/standard.md`, `skills/nexo/studio2.md`, la skill `manimce-best-
 4. Pensar en el espectador: la magnitud se *siente* (un reloj que se consume, una escala que se abre), no se explica con ecuaciones.
 5. Entrega MP4 intermedio + fuente + tiempos clave (para sincronizar foley; ver `cloud-x/studio2/audio_demo.py`). Revisa fotogramas del inicio, medio y final (texto cortado, solapes).
 
+**Studio 3.0 (automático): consulta `skills/nexo/studio3.md` (contrato íntegro en `skills/nexo/contrato-studio3.md`) además de lo anterior; las visualizaciones reducen carga cognitiva (una magnitud por vez, §1.4) y citan su fuente de datos en `FACT_CHECK.md`.**
+
 Encargo: $ARGUMENTS

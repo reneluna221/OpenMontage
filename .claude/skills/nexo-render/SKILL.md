@@ -12,4 +12,6 @@ Lee `skills/nexo/profiles.md`, `skills/nexo/qc.md` y `skills/nexo/studio2.md`.
 4. Valida con `nexo_qc.py` y revisa hoja de contactos (gancho, empalmes, cierre). Si algo falla, corrige y re-mide solo lo afectado.
 5. Entrega: ruta del MP4, informe `Medido / Revisado / No comprobado`, `REGISTRO_RECURSOS.md`. No publiques; pide autorización antes de cualquier push.
 
+**Studio 3.0 (automático): consulta `skills/nexo/studio3.md` (contrato íntegro en `skills/nexo/contrato-studio3.md`) además de lo anterior; cierra con `python3 cloud-x/qa/nexo_frames.py <mp4> --audio <mp3>` (fotogramas fragmentados, flashes, FPS constante, duración = MP3) y revisión visual de cortes y empalmes de segmentos; entrega según §9 (MP4, miniaturas, SRT, registro, editables, reporte QA, enlace/ruta).**
+
 Encargo: $ARGUMENTS

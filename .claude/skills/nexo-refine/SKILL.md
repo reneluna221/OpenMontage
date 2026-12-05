@@ -13,4 +13,6 @@ Principio: **mejorar no significa reemplazar.** Lee `skills/nexo/standard.md` y 
 5. **QC antes/después:** `python3 cloud-x/qa/nexo_qc.py` en ambos; confirma que lo aprobado no cambió. Informa `Medido · Revisado · No comprobado`.
 6. Registra en `skills/nexo/decisions.md` cualquier decisión nueva aprobada. Autorización antes de cualquier push.
 
+**Studio 3.0 (automático): consulta `skills/nexo/studio3.md` (contrato íntegro en `skills/nexo/contrato-studio3.md`) además de lo anterior; antes de proponer cambios lee `skills/nexo/learning/` (qué se probó y qué dijeron los datos reales); una sola variable por experimento nuevo (§7); conserva lo aprobado.**
+
 Encargo: $ARGUMENTS
