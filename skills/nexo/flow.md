@@ -17,6 +17,7 @@ Los define el usuario/ChatGPT. Para enlazar con los beats basta que el nombre co
 Copia sin renombrar a `projects/<id>/assets/flow/`; lo ya recibido no se reprocesa (mismo contenido con otro nombre = uso alterno). Mide proporción/resolución vs perfil, fps, duración, decodificación, negros, congelados, audio, duplicados cercanos y color; genera hojas de contactos en `assets/flow/_review/`. Alertas de formato: no se recorta del otro formato; regenerar en 9:16/16:9.
 
 ## Derechos (los confirma el usuario, una vez por proyecto)
+Condiciones oficiales ya consultadas y registradas: **`licencias_flow.md`** (no repetir la consulta salvo cambio de ToS, plan o región). La declaración del usuario sobre su plan Google AI Pro está registrada ahí.
 Pregunta: «¿Tu plan de Flow permite uso comercial? Dime plan y fecha». Sin esa respuesta nada pasa a `LISTO`. Claude **no** los verifica ni los inventa. Google indica que no reclama la titularidad de lo generado; el uso comercial se rige por sus Términos.
 
 ## Revisión visual (obligatoria, la haces tú, Claude)
