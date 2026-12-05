@@ -1,1 +1,1 @@
-date_recorded,video_id,title,format,publish_date,window,impressions,ctr_pct,views,avg_view_duration_s,avg_pct_viewed,initial_retention_pct,likes,subs_gained,hook_type,thumbnail_variant,experiment_id,source,notes
+date_recorded,video_id,title,format,publish_date,window,video_duration_s,impressions,ctr_pct,views,engaged_views,stayed_to_watch_pct,swiped_away_pct,avg_view_duration_s,avg_pct_viewed,initial_retention_pct,likes,shares,subs_net,subs_per_1000_views,watch_hours,valid_hours,hook_type,thumbnail_variant,experiment_id,source,notes

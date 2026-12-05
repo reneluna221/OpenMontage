@@ -11,4 +11,7 @@ Evolución **editorial y metodológica** de Studio 2.0 / Cloud X (infraestructur
 | Decisiones persistentes | `skills/nexo/decisions.md` (2026-12-05) |
 | Comandos | los 18 `/nexo-*` terminan con un párrafo «Studio 3.0» que remite a `studio3.md` |
 
+## Limitación declarada: biblioteca de sonido CC0 (`mp_sfx.py`)
+Depende del repositorio externo fijado `anveai-motion-pack` (`cloud-x/ext/external.lock`, descarga con `bash cloud-x/ext/fetch.sh`: fetch de un commit exacto, solo lectura, sin credenciales ni ejecución de sus scripts). En la sesión de Studio 3.0 **no se descargó**: los repositorios externos quedan fuera del alcance de GitHub concedido a esa sesión (solo `archivo-nexo` y `OpenMontage`). `nexo_check.sh` lo informa como `N/D` (no disponible), no como PASS ni como FAIL. No bloquea producciones: `nexo_bootstrap.sh` intenta la descarga en sesiones con acceso y el sonido propio por síntesis (`cloud-x/audio/*.py`) sigue disponible. Para recuperar la biblioteca: ejecutar `bash cloud-x/ext/fetch.sh` donde haya acceso.
+
 Verificación: `bash cloud-x/nexo_check.sh` (incluye comprobaciones de Studio 3.0). Lo no demostrable con datos reales (retención, CTR) queda como hipótesis hasta que el usuario aporte métricas de YouTube Studio.
