@@ -1,7 +1,7 @@
 import React from "react";
 import {
   AbsoluteFill, Composition, Easing, Img, OffthreadVideo, interpolate,
-  registerRoot, staticFile, useCurrentFrame,
+  registerRoot, staticFile, useCurrentFrame, getInputProps,
 } from "remotion";
 import { geoOrthographic, geoPath, geoGraticule10, geoCircle, geoInterpolate, geoEqualEarth } from "d3-geo";
 import { feature } from "topojson-client";
@@ -10,6 +10,7 @@ import landTopo from "../../public/mh370/land-50m.json";
 // @ts-ignore
 import countriesTopo from "../../public/mh370/countries-50m.json";
 
+const FLAGS: any = getInputProps() || {};
 const FPS = 30;
 const DUR = 3578; // 119.267 s: cubre el MP3 (119.249 s); el mux recorta a la duración exacta
 const W = 1080, H = 1920;
@@ -99,7 +100,7 @@ const Globe: React.FC<{ t: number; op: number }> = ({ t, op }) => {
         <circle cx={540} cy={c.cy} r={c.k + 14} fill="#1b4a6b" opacity={0.35} filter="url(#gl)" />
         <circle cx={540} cy={c.cy} r={c.k} fill="url(#oc)" />
         <path d={path(GRAT as any) || ""} fill="none" stroke="#6fa3c4" strokeOpacity={0.13} strokeWidth={1} />
-        <path d={path(land as any) || ""} fill="#17232f" stroke="#5d7f96" strokeOpacity={0.75} strokeWidth={1.1} />
+        {!FLAGS.noLand && <path d={path(land as any) || ""} fill="#17232f" stroke="#5d7f96" strokeOpacity={0.75} strokeWidth={1.1} />}
         <circle cx={540} cy={c.cy} r={c.k} fill="none" stroke="#9cc9e3" strokeOpacity={0.3} strokeWidth={2} />
         {/* ruta planificada KL-Pekín */}
         <g opacity={1 - ramp(t, 24.6, 25.4)}>
@@ -184,9 +185,9 @@ const Note: React.FC<{ t: number; a: number; b: number; y: number; children: Rea
 // ---------- tarjetas de foto ----------
 const Photo: React.FC<{ t: number; a: number; b: number; src: string; y: number; h: number; credit: string; cap?: string; pos?: string; zoom?: number }> = ({ t, a, b, src, y, h, credit, cap, pos = "50% 50%", zoom = 0.06 }) => {
   const o = win(t, a, b, 0.5); const p = lin(t, a, b);
-  if (t < a - 0.05 || t > b + 0.05) return null;
+  if (t < a - 0.05 || t > b + 0.05 || FLAGS.noPhoto) return null;
   return (
-    <div style={{ position: "absolute", left: 80, top: y + (1 - ramp(t, a, a + 0.7)) * 40, width: 920, height: h, opacity: o, borderRadius: 26, overflow: "hidden", boxShadow: "0 24px 70px rgba(0,0,0,.7)", border: "2px solid rgba(255,255,255,.14)" }}>
+    <div style={{ position: "absolute", left: 80, top: y + (1 - ramp(t, a, a + 0.7)) * 40, width: 920, height: h, opacity: o, borderRadius: 26, overflow: "hidden", boxShadow: FLAGS.noShadow ? undefined : "0 24px 70px rgba(0,0,0,.7)", border: "2px solid rgba(255,255,255,.14)" }}>
       <Img src={staticFile("mh370/" + src)} style={{ width: "100%", height: "100%", objectFit: "cover", objectPosition: pos, transform: `scale(${1 + zoom * p})` }} />
       <div style={{ position: "absolute", left: 0, right: 0, bottom: 0, padding: "46px 26px 16px", background: "linear-gradient(transparent,rgba(0,0,0,.82))" }}>
         {cap && <div style={{ ...HEAD, fontSize: 30, letterSpacing: 3 }}>{cap}</div>}
