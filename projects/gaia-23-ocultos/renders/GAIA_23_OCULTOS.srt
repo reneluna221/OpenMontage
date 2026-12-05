@@ -1,0 +1,51 @@
+1
+00:00:00,000 --> 00:00:04,020
+Esta estrella se mueve como si algo invisible estuviera tirando de ella.
+
+2
+00:00:04,400 --> 00:00:07,240
+Y los científicos acaban de descubrir qué era.
+
+3
+00:00:07,860 --> 00:00:14,220
+El 2 de diciembre, la misión espacial Gaia reveló 23 agujeros negros que hasta ahora desconocíamos.
+
+4
+00:00:14,740 --> 00:00:16,480
+No tuvieron que observarlos directamente.
+
+5
+00:00:17,100 --> 00:00:22,560
+Descubrieron su presencia estudiando cómo su gravedad alteraba el movimiento de otras estrellas.
+
+6
+00:00:23,020 --> 00:00:27,160
+Uno de ellos se encuentra a solo 650 años luz de la Tierra.
+
+7
+00:00:27,160 --> 00:00:29,900
+Tiene diez veces la masa de nuestro Sol.
+
+8
+00:00:30,220 --> 00:00:33,100
+Pero otro es todavía más impresionante.
+
+9
+00:00:33,400 --> 00:00:35,200
+37 masas solares.
+
+10
+00:00:35,760 --> 00:00:40,800
+Estos agujeros negros permanecen relativamente inactivos, lo que dificulta detectarlos.
+
+11
+00:00:41,260 --> 00:00:44,240
+Sin embargo, su gravedad sigue dejando pistas.
+
+12
+00:00:44,640 --> 00:00:49,700
+Y gracias a esas pistas, Gaia ya ha identificado 26 sistemas de este tipo.
+
+13
+00:00:50,200 --> 00:00:54,740
+A veces, para descubrir lo invisible, basta con observar lo que sucede a su alrededor.
