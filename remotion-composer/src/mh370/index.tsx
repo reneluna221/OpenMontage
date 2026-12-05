@@ -41,8 +41,8 @@ const KF: number[][] = [
   [0, 70, -5, 380, 1040], [7.3, 70, -5, 400, 1040], [12, 82, -2, 450, 1040], [15.0, 88, 12, 520, 1130],
   [17.2, 108, 21.5, 950, 1130], [24.8, 108, 21.5, 960, 1130], [28.6, 86, -2, 580, 1060],
   [33, 80, -8, 620, 1060], [36.2, 90, -26, 900, 1000], [41.2, 96, -33, 1500, 1050],
-  [44.4, 96, -33, 1550, 1050], [47.0, 62, -23, 2300, 1000], [51.4, 56, -21, 2600, 1000],
-  [57.0, 70, -25, 600, 1060], [62.5, 84, -28, 520, 1060], [75, 84, -28, 520, 1060],
+  [44.4, 96, -33, 1550, 1050], [47.0, 46, -20, 1050, 1000], [51.4, 46, -20, 1080, 1000],
+  [57.0, 70, -25, 600, 1060], [62.5, 84, -28, 520, 1060], [75, 84, -28, 520, 1060], [99.5, 90, -30, 560, 1050],
   [106.9, 96, -33, 1400, 1050], [113.6, 82, -22, 500, 1040], [119.3, 82, -22, 470, 1040],
 ];
 function cam(t: number) {
@@ -139,14 +139,27 @@ const Globe: React.FC<{ t: number; op: number }> = ({ t, op }) => {
             <path d={zone} fill={ACC} fillOpacity={0.1 + 0.07 * Math.sin(t * 3)} stroke={ACC} strokeWidth={3} strokeDasharray="14 10" />
           </g>
         )}
-        {/* Réunión */}
-        {rp && t > 44.5 && t < 57 && (
-          <g opacity={ramp(t, 44.8, 45.6) * (1 - ramp(t, 55.5, 56.5))}>
-            <circle cx={rp[0]} cy={rp[1]} r={12} fill={ACC} />
-            <circle cx={rp[0]} cy={rp[1]} r={12 + 60 * pulse} fill="none" stroke={ACC} strokeOpacity={1 - pulse} strokeWidth={4} />
-            <line x1={rp[0] + 16} y1={rp[1] - 16} x2={rp[0] + 120} y2={rp[1] - 90} stroke={ACC} strokeWidth={2} />
-          </g>
-        )}
+        {/* hallazgos de restos (2015–2016): puntos aproximados por región */}
+        {t > 44.6 && t < 57 && [
+          { n: "RÉUNION", p: REU, a: 44.9, main: true, side: -1, dy: 48 },
+          { n: "MAURICIO", p: [57.5, -20.3] as [number, number], a: 46.4, side: 1, dy: -6 },
+          { n: "MADAGASCAR", p: [49.4, -16.6] as [number, number], a: 47.2 },
+          { n: "MOZAMBIQUE", p: [35.4, -18.0] as [number, number], a: 47.9 },
+          { n: "TANZANIA", p: [39.7, -7.9] as [number, number], a: 48.5 },
+          { n: "SUDÁFRICA", p: [22.1, -34.2] as [number, number], a: 49.0, side: 1, dy: 8 },
+        ].map((q: any, i) => {
+          const pp = P(q.p); if (!pp) return null;
+          const o = ramp(t, q.a, q.a + 0.5) * (1 - ramp(t, 55.5, 56.5));
+          const hi = q.main ? 1 + 0.5 * ramp(t, 49.3, 50.2) : 1;
+          const ph = ((t - q.a) * 0.9) % 1;
+          return (
+            <g key={i} opacity={o}>
+              <circle cx={pp[0]} cy={pp[1]} r={(q.main ? 13 : 9) * hi} fill={q.main ? ACC : "#ffd9a8"} />
+              <circle cx={pp[0]} cy={pp[1]} r={14 + 50 * ph} fill="none" stroke={ACC} strokeOpacity={(1 - ph) * 0.9} strokeWidth={3} />
+              <text x={pp[0] + 22 * (q.side ?? (q.p[0] > 50 ? 1 : -1))} y={pp[1] + (q.dy ?? 8)} textAnchor={(q.side ?? (q.p[0] > 50 ? 1 : -1)) > 0 ? "start" : "end"} {...lab(q.main ? ACC : INK)} fontSize={q.main ? 34 : 24}>{q.n}</text>
+            </g>
+          );
+        })}
         {/* atmósfera y viñeta */}
         <circle cx={540} cy={c.cy} r={c.k} fill="url(#oc)" opacity={0} />
       </svg>
@@ -193,9 +206,9 @@ const MH370: React.FC = () => {
   const globeOp = ramp(t, 7.0, 8.4) * (1 - ramp(t, 74.4, 75.2)) + ramp(t, 106.4, 107.0) * (1 - ramp(t, 83.0, 83.01));
   // clip B 74.9–82.83 ; globo reaparece a 83.0 (fondo de los 70 M) y se mantiene
   const g2 = t >= 83.0 ? 1 : 0;
-  const gOp = t < 74.4 ? ramp(t, 7.0, 8.4) : t < 83.0 ? 0 : t < 100 ? 0.22 * ramp(t, 83.0, 84.0) : t < 106.4 ? 0 : ramp(t, 106.4, 107.0);
+  const gOp = t < 74.4 ? ramp(t, 7.0, 8.4) : t < 83.0 ? 0 : t < 100 ? 0.22 * ramp(t, 83.0, 84.0) : t < 106.4 ? 0.38 * ramp(t, 99.5, 101.0) : 0.38 + 0.62 * ramp(t, 106.4, 107.0);
   void globeOp; void g2;
-  const dim = t < 15 ? 0.55 : 1;
+  const dim = t < 15 ? 0.55 : t > 68 && t < 75.5 ? 0.35 : 1;
 
   // contador 239
   const n239 = Math.round(239 * ramp(t, 24.9, 26.2));
@@ -205,7 +218,7 @@ const MH370: React.FC = () => {
     const col = i % 20, row = Math.floor(i / 20);
     const tt = 101.9 + (i / 239) * 1.3;
     const o = ramp(t, tt, tt + 0.6);
-    if (o > 0) dots.push(<circle key={i} cx={150 + col * 41.5} cy={900 + row * 41.5} r={9.5} fill="#ffe6bd" opacity={o * (0.65 + 0.35 * Math.sin(t * 2 + i))} />);
+    if (o > 0) dots.push(<circle key={i} cx={110 + col * 46.5} cy={560 + row * 52} r={12} fill="#ffe6bd" opacity={o * (0.65 + 0.35 * Math.sin(t * 2 + i))} />);
   }
   // pasos
   const steps = [
@@ -220,7 +233,7 @@ const MH370: React.FC = () => {
       <style>{FONT}</style>
 
       {/* fondo: barrido sonar durante pasos y 70M */}
-      {t > 83 && t < 99.7 && <Sonar t={t} op={ramp(t, 83.0, 84.0) * (1 - ramp(t, 98.8, 99.6))} />}
+      {t > 81.8 && t < 99.7 && <Sonar t={t} op={ramp(t, 81.8, 83.4) * (1 - ramp(t, 98.8, 99.6))} />}
       <Globe t={t} op={gOp * dim} />
 
       {/* CLIP A: avión (recreación) */}
@@ -268,7 +281,7 @@ const MH370: React.FC = () => {
       {/* fragmentos / Reunión */}
       <Kicker t={t} a={44.9} b={51.6}>FRAGMENTOS EN LAS COSTAS</Kicker>
       <Big t={t} a={45.2} b={51.6} size={110} y={225}>ISLA DE<br />LA REUNIÓN</Big>
-      <Note t={t} a={49.2} b={51.6} y={1230} size={34} color={ACC}>Un fragmento de ala · 2015</Note>
+      <Note t={t} a={49.2} b={51.6} y={1420} size={34} color={ACC}>Un fragmento de ala · 2015</Note>
       <Photo t={t} a={51.6} b={56.0} src="p_p8.jpg" y={420} h={880} credit="Búsqueda aérea de restos, marzo 2014 · U.S. Navy · dominio público" cap="LA BÚSQUEDA AÉREA · 2014" pos="50% 40%" zoom={0.08} />
 
       {/* preguntas */}
@@ -380,21 +393,37 @@ const AreaCompare: React.FC<{ t: number; a: number; b: number }> = ({ t, a, b })
   );
 };
 
-const Calendar: React.FC<{ t: number; a: number; b: number; pre: number }> = ({ t, a }) => {
-  const o = ramp(t, a, a + 0.6) * (1 - ramp(t, 74.8, 75.6));
-  const chip = win(t, 68.4, 75.2, 0.5);
-  const pulse = (t * 0.9) % 1;
+const Calendar: React.FC<{ t: number; a: number; b: number; pre: number }> = ({ t }) => {
+  const o = ramp(t, 68.3, 69.0) * (1 - ramp(t, 75.4, 76.2));
+  if (o <= 0) return null;
+  const heads = ["L", "M", "M", "J", "V", "S", "D"];
+  const cells = [];
+  for (let d = 1; d <= 31; d++) {
+    const idx = d - 1 + 1; // 1 dic 2026 = martes
+    const col = idx % 7, row = Math.floor(idx / 7);
+    const on = ramp(t, 68.6 + d * 0.06, 68.9 + d * 0.06);
+    const is4 = d === 4, is6 = d === 6;
+    const h4 = is4 ? ramp(t, 69.8, 70.4) : 0; const h6 = is6 ? ramp(t, 73.96, 74.5) : 0;
+    const sc = is6 ? 1 + 0.35 * h6 : 1;
+    cells.push(
+      <g key={d} opacity={on} transform={`translate(${col * 120 + 60},${row * 118 + 60}) scale(${sc})`}>
+        <rect x={-48} y={-48} width={96} height={96} rx={16} fill={is6 ? `rgba(242,166,90,${0.18 + 0.8 * h6})` : is4 ? `rgba(127,208,255,${0.15 + 0.5 * h4})` : "rgba(255,255,255,.05)"} stroke={is6 ? ACC : is4 ? "#7fd0ff" : "rgba(255,255,255,.12)"} strokeWidth={is6 || is4 ? 3 : 1.5} />
+        <text textAnchor="middle" y={14} fill={is6 && h6 > 0.5 ? BG : INK} fontFamily="Manrope" fontWeight={700} fontSize={is6 ? 46 : 38}>{d}</text>
+      </g>
+    );
+  }
   return (
     <>
-      <div style={{ position: "absolute", left: 100, width: 880, top: 380, textAlign: "center", opacity: chip, ...BODY, fontSize: 38, lineHeight: 1.35 }}>Información comunicada a las familias de los pasajeros</div>
-      <div style={{ position: "absolute", left: 190, top: 640, width: 700, height: 700, opacity: o, borderRadius: 40, border: `3px solid ${ACC}`, background: "rgba(8,14,22,.78)", textAlign: "center", transform: `scale(${0.9 + 0.1 * ramp(t, a, a + 0.7)})`, boxShadow: `0 0 ${60 + 40 * Math.sin(t * 3)}px rgba(242,166,90,.35)` }}>
-        <div style={{ ...HEAD, fontSize: 40, letterSpacing: 8, color: ACC, marginTop: 56 }}>DOMINGO</div>
-        <div style={{ ...HEAD, fontSize: 330, lineHeight: 1, marginTop: 10 }}>6</div>
-        <div style={{ ...HEAD, fontSize: 64, letterSpacing: 6 }}>DIC 2026</div>
-        <div style={{ ...BODY, fontSize: 30, color: DIM, marginTop: 36 }}>Reanudación PREVISTA</div>
-      </div>
-      <div style={{ position: "absolute", left: 100, width: 880, top: 1400, opacity: ramp(t, 74.0, 74.8) * (1 - ramp(t, 74.8, 75.6)), textAlign: "center", ...BODY, fontSize: 26, color: DIM, lineHeight: 1.35 }}>A 5 de diciembre de 2026, sin confirmación oficial de Ocean Infinity</div>
-      <svg width={W} height={H} style={{ position: "absolute", inset: 0, opacity: o * 0 }}><circle cx={0} cy={0} r={pulse} /></svg>
+      <div style={{ position: "absolute", left: 100, width: 880, top: 360, textAlign: "center", opacity: o * win(t, 68.4, 75.2, 0.5), ...HEAD, fontSize: 44, letterSpacing: 8 }}>DICIEMBRE 2026</div>
+      <svg width={W} height={H} style={{ position: "absolute", left: 0, top: 0, opacity: o }}>
+        <g transform="translate(120,470)">
+          {heads.map((hh, i) => <text key={i} x={i * 120 + 60} y={0} textAnchor="middle" fill={DIM} fontFamily="Manrope" fontWeight={700} fontSize={28}>{hh}</text>)}
+          <g transform="translate(0,20)">{cells}</g>
+        </g>
+      </svg>
+      <div style={{ position: "absolute", left: 100, width: 880, top: 1250, opacity: ramp(t, 69.9, 70.5) * (1 - ramp(t, 73.3, 73.8)), textAlign: "center", ...BODY, fontSize: 34, color: "#7fd0ff" }}>4 DIC · las familias reciben la información</div>
+      <div style={{ position: "absolute", left: 100, width: 880, top: 1250, opacity: ramp(t, 74.0, 74.6) * (1 - ramp(t, 75.4, 76.2)), textAlign: "center", ...HEAD, fontSize: 46, color: ACC }}>DOMINGO 6 · REANUDACIÓN PREVISTA</div>
+      <div style={{ position: "absolute", left: 100, width: 880, top: 1340, opacity: ramp(t, 74.3, 74.9) * (1 - ramp(t, 74.9, 76.2)), textAlign: "center", ...BODY, fontSize: 26, color: DIM, lineHeight: 1.35 }}>A 5 de diciembre de 2026, sin confirmación oficial de Ocean Infinity</div>
     </>
   );
 };
