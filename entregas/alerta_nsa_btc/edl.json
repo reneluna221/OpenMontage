@@ -1,0 +1,3 @@
+{"profile":"short","fps":30,"narration":"narracion.mp3","narration_json":"narration.json","output":"entrega/ARCHIVO_NEXO_ALERTA_NSA_BITCOIN_FINAL.mp4","lufs":-14,"crf":15,"tail":0,
+ "clips":[{"src":"video_visual.mp4","start":0,"grade":"none"}],
+ "beds":[{"src":"musica.wav","gain_db":-13,"duck":true,"fade_in":0.5,"fade_out":2.0},{"src":"sfx.wav","gain_db":-9,"duck":false}]}

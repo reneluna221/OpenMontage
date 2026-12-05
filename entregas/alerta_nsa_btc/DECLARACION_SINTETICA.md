@@ -1,0 +1,2 @@
+# Declaración de contenido sintético (para la plataforma, si procede)
+Las imágenes del video son animaciones y visualizaciones generadas por código (cadena de bloques, cronología, monedas, curva elíptica, retículas); no son metraje real ni documentos oficiales. El «comunicado» mostrado es una representación editorial sin texto literal. La música y los efectos son sintéticos. La narración es la grabación aportada por el autor. No se muestran personas reales ni direcciones o transacciones reales de Bitcoin.

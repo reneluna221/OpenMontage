@@ -1,0 +1,398 @@
+{
+ "file": "projects/alerta_nsa_btc/narracion.mp3",
+ "sha256": "2811714bec263e9b1a249ead876b16b6d5bfa930b3198f87cd0c2269940b69b8",
+ "duration": 157.649,
+ "loudness": {
+  "lufs": -19.5,
+  "peak_dbfs": -0.9
+ },
+ "phrase_method": "srt",
+ "pauses": [
+  [
+   5.606,
+   6.143
+  ],
+  [
+   7.28,
+   7.809
+  ],
+  [
+   15.106,
+   15.615
+  ],
+  [
+   28.666,
+   29.217
+  ],
+  [
+   35.952,
+   36.401
+  ],
+  [
+   42.116,
+   42.685
+  ],
+  [
+   50.848,
+   51.41
+  ],
+  [
+   56.666,
+   57.201
+  ],
+  [
+   65.703,
+   66.237
+  ],
+  [
+   74.447,
+   74.97
+  ],
+  [
+   79.806,
+   80.199
+  ],
+  [
+   82.522,
+   83.041
+  ],
+  [
+   92.548,
+   93.088
+  ],
+  [
+   102.948,
+   103.485
+  ],
+  [
+   111.567,
+   112.076
+  ],
+  [
+   118.122,
+   118.613
+  ],
+  [
+   126.325,
+   126.739
+  ],
+  [
+   130.521,
+   131.121
+  ],
+  [
+   136.362,
+   136.862
+  ],
+  [
+   138.347,
+   138.749
+  ],
+  [
+   139.891,
+   140.317
+  ],
+  [
+   146.916,
+   147.968
+  ],
+  [
+   155.019,
+   155.496
+  ]
+ ],
+ "speech": [
+  [
+   0.0,
+   5.606
+  ],
+  [
+   6.143,
+   7.28
+  ],
+  [
+   7.809,
+   15.106
+  ],
+  [
+   15.615,
+   28.666
+  ],
+  [
+   29.217,
+   35.952
+  ],
+  [
+   36.401,
+   42.116
+  ],
+  [
+   42.685,
+   50.848
+  ],
+  [
+   51.41,
+   56.666
+  ],
+  [
+   57.201,
+   65.703
+  ],
+  [
+   66.237,
+   74.447
+  ],
+  [
+   74.97,
+   79.806
+  ],
+  [
+   80.199,
+   82.522
+  ],
+  [
+   83.041,
+   92.548
+  ],
+  [
+   93.088,
+   102.948
+  ],
+  [
+   103.485,
+   111.567
+  ],
+  [
+   112.076,
+   118.122
+  ],
+  [
+   118.613,
+   126.325
+  ],
+  [
+   126.739,
+   130.521
+  ],
+  [
+   131.121,
+   136.362
+  ],
+  [
+   136.862,
+   138.347
+  ],
+  [
+   138.749,
+   139.891
+  ],
+  [
+   140.317,
+   146.916
+  ],
+  [
+   147.968,
+   155.019
+  ],
+  [
+   155.496,
+   157.649
+  ]
+ ],
+ "phrases": [
+  {
+   "text": "Durante casi diecisiete años, una fortuna en bitcoins permaneció completamente inmovi.",
+   "start": 0.0,
+   "end": 5.52,
+   "id": 1
+  },
+  {
+   "text": "Hasta esta semana.",
+   "start": 6.1,
+   "end": 7.14,
+   "id": 2
+  },
+  {
+   "text": "El 2 de diciembre de 2026, la Agencia de Seguridad Nacional de Estados Unidos publicó una advertencia extraordinaria.",
+   "start": 7.74,
+   "end": 15.06,
+   "id": 3
+  },
+  {
+   "text": "Empresas de inteligencia artificial habían comunicado al Gobierno descubrimientos que afectan",
+   "start": 15.6,
+   "end": 20.38,
+   "id": 4
+  },
+  {
+   "text": "la seguridad de determinados sistemas criptográficos,",
+   "start": 20.38,
+   "end": 23.3,
+   "id": 5
+  },
+  {
+   "text": "la tecnología que protege nuestras comunicaciones, documentos y transacciones digitales.",
+   "start": 23.64,
+   "end": 28.66,
+   "id": 6
+  },
+  {
+   "text": "Ese mismo día, ocho gigantes tecnológicos respaldaron una transición acelerada hacia nuevos sistemas de protección.",
+   "start": 28.66,
+   "end": 35.92,
+   "id": 7
+  },
+  {
+   "text": "Entre ellos, Google, Microsoft, Apple, Amazon, Anthropic y OpenAI.",
+   "start": 36.32,
+   "end": 41.92,
+   "id": 8
+  },
+  {
+   "text": "Pero mientras el mundo tecnológico intentaba comprender el alcance de estos descubrimientos,",
+   "start": 42.58,
+   "end": 47.22,
+   "id": 9
+  },
+  {
+   "text": "ocurrió algo particularmente extraño dentro de Bitcoin.",
+   "start": 47.52,
+   "end": 50.68,
+   "id": 10
+  },
+  {
+   "text": "Comenzaron a moverse monedas que habían permanecido intactas desde los primeros años de la criptomoneda.",
+   "start": 51.28,
+   "end": 56.62,
+   "id": 11
+  },
+  {
+   "text": "3.400 bitcoins.",
+   "start": 56.62,
+   "end": 59.2,
+   "id": 12
+  },
+  {
+   "text": "Una fortuna equivalente a aproximadamente 183 millones de dólares al momento de las transferencias.",
+   "start": 59.6,
+   "end": 65.56,
+   "id": 13
+  },
+  {
+   "text": "Según los registros analizados, aquellas monedas habían sido obtenidas mediante minería",
+   "start": 66.1,
+   "end": 70.96,
+   "id": 14
+  },
+  {
+   "text": "entre diciembre de 2009 y junio de 2010.",
+   "start": 70.96,
+   "end": 74.24,
+   "id": 15
+  },
+  {
+   "text": "Lo verdaderamente interesante es que no parecían dirigirse hacia plataformas de compraventa.",
+   "start": 74.9,
+   "end": 79.8,
+   "id": 16
+  },
+  {
+   "text": "Fueron trasladadas a nuevas direcciones.",
+   "start": 80.14,
+   "end": 82.28,
+   "id": 17
+  },
+  {
+   "text": "Algunos especialistas consideran que sus propietarios podrían estar intentando protegerse frente a futuras amenazas criptográficas,",
+   "start": 82.92,
+   "end": 89.88,
+   "id": 18
+  },
+  {
+   "text": "pero no conocemos sus verdaderas motivaciones.",
+   "start": 90.04,
+   "end": 92.36,
+   "id": 19
+  },
+  {
+   "text": "Para comprender la importancia de esto, debemos entender que Bitcoin depende de complejos problemas matemáticos",
+   "start": 92.98,
+   "end": 99.06,
+   "id": 20
+  },
+  {
+   "text": "que actualmente resultan extremadamente difíciles de resolver.",
+   "start": 99.06,
+   "end": 102.82,
+   "id": 21
+  },
+  {
+   "text": "Si algún avance tecnológico consiguiera resolver ciertos problemas con suficiente rapidez,",
+   "start": 103.42,
+   "end": 108.24,
+   "id": 22
+  },
+  {
+   "text": "determinadas protecciones podrían quedar comprometidas.",
+   "start": 108.58,
+   "end": 111.4,
+   "id": 23
+  },
+  {
+   "text": "Por eso existen investigaciones para desarrollar una criptografía resistente a las futuras computadoras cuánticas.",
+   "start": 111.4,
+   "end": 117.98,
+   "id": 24
+  },
+  {
+   "text": "Sin embargo, las autoridades estadounidenses aclararon que los avances recientes no representan una amenaza inmediata y generalizada.",
+   "start": 118.52,
+   "end": 126.26,
+   "id": 25
+  },
+  {
+   "text": "Tampoco existe evidencia pública de que Bitcoin haya sido vulnerado.",
+   "start": 126.66,
+   "end": 130.48,
+   "id": 26
+  },
+  {
+   "text": "Entonces, ¿por qué alguien decidió movilizar una fortuna después de casi 17 años?",
+   "start": 131.04,
+   "end": 136.24,
+   "id": 27
+  },
+  {
+   "text": "¿Fue una simple coincidencia, una medida preventiva,",
+   "start": 136.24,
+   "end": 139.86,
+   "id": 28
+  },
+  {
+   "text": "o una señal de que algunos propietarios están comenzando a prepararse para una transformación tecnológica mucho más grande?",
+   "start": 140.18,
+   "end": 146.84,
+   "id": 29
+  },
+  {
+   "text": "El dinero digital depende de las matemáticas,",
+   "start": 147.92,
+   "end": 150.52,
+   "id": 30
+  },
+  {
+   "text": "pero la tecnología que intenta resolverlas nunca deja de evolucionar.",
+   "start": 150.92,
+   "end": 154.9,
+   "id": 31
+  },
+  {
+   "text": "Esto es Archivo Nexo.",
+   "start": 155.46,
+   "end": 157.3,
+   "id": 32
+  }
+ ],
+ "policy": "Narración del usuario: fuente oficial; no se regenera ni se procesa; los tiempos del MP3 mandan.",
+ "warnings": []
+}
