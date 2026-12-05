@@ -14,6 +14,7 @@ import { EndTag, EndTagProps } from "./components/EndTag";
 import { HeroTitle } from "./components/HeroTitle";
 import { ProductReveal, ProductRevealProps } from "./components/ProductReveal";
 import { CaptionOverlay, WordCaption } from "./components/CaptionOverlay";
+import { YotzinFilm, YotzinCover } from "./yotzin/Yotzin";
 import { CollageBurst, CollageBurstProps } from "./CollageBurst";
 import { LyricOverlay, LyricOverlayProps, calculateLyricOverlayMetadata } from "./LyricOverlay";
 
@@ -332,6 +333,8 @@ export const Root: React.FC = () => {
           overlay: true,
         } as EndTagProps}
       />
+      <Composition id="YotzinFilm" component={YotzinFilm} durationInFrames={3750} fps={30} width={1080} height={1920} />
+      <Composition id="YotzinCover" component={YotzinCover} durationInFrames={1} fps={30} width={1080} height={1920} />
     </>
   );
 };
