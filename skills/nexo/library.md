@@ -3,6 +3,7 @@
 Principios: no programar cada recurso desde cero; no descargar bibliotecas completas; incorporar solo con utilidad real y verificable; registrar fuente, versión y licencia (`cloud-x/CREDITS.md`, `ext/external.lock`).
 
 ## Disponible hoy
+- **Biblioteca NASA SVS (permanente)** `cloud-x/library/nasa_svs/` (`manifest.json`: URL directa, crédito, licencia, FFprobe, SHA-256; `README.md`). **Consúltala ANTES de buscar o descargar metraje solar/espacial**: `python3 cloud-x/tools/nexo_library.py list [--q texto]`, `… path <archivo>` (verifica y recupera sola si falta). Medios fuera de Git; para añadir un recurso nuevo, descarga a esa carpeta y agrégalo al manifiesto (nunca subas medios pesados a GitHub). Las simulaciones (`clase: simulacion`) se rotulan siempre como tales.
 - **Escena aprobada** `cloud-x/scenes/industrial_test/` (nave, brazo con IK, pallet, escáner, caja, cámara macro→conjunto, post-proceso): base de maquinaria/ensamble. Extraer piezas a `cloud-x/lib/` **cuando una producción real las reutilice**, no antes.
 - **Superposiciones de marca** `cloud-x/hf/archivo-nexo-overlays/` (rótulo de dato, título cinético, tarjeta final; alfa).
 - **Sonidos CC0** (356, ANVEAI) con `cloud-x/audio/mp_sfx.py`; síntesis propia en `cloud-x/audio/*.py`.

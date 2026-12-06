@@ -21,7 +21,9 @@
   "politica_url": "https://www.nasa.gov/nasa-brand-center/images-and-media/",
   "politica_leida": "2026-12-06",
   "notas": "Incluye pista de audio AAC y pistas de datos; usar con audio silenciado. Contiene tarjetas de título NASA y etiquetas de longitud de onda; tramos de uso: limbo con erupción ≈84–89 s",
-  "descargado": "2026-12-06"
+  "descargado": "2026-12-06",
+  "recuperacion": "python3 cloud-x/tools/nexo_library.py ensure 10801_June_7_Blast_MPEG4_1280X720_29.97.mp4",
+  "licencia_resumen": "NASA: en general sin copyright en EE. UU.; reconocer a NASA como fuente; sin respaldo implícito; insignia/logotipo NASA no son de dominio público"
  },
  {
   "archivo": "STEREOAEUVI304A_HD1080.mp4",
@@ -45,7 +47,9 @@
   "politica_url": "https://www.nasa.gov/nasa-brand-center/images-and-media/",
   "politica_leida": "2026-12-06",
   "notas": "Cubre el día completo; sello de tiempo gris abajo-izquierda",
-  "descargado": "2026-12-06"
+  "descargado": "2026-12-06",
+  "recuperacion": "python3 cloud-x/tools/nexo_library.py ensure STEREOAEUVI304A_HD1080.mp4",
+  "licencia_resumen": "NASA: en general sin copyright en EE. UU.; reconocer a NASA como fuente; sin respaldo implícito; insignia/logotipo NASA no son de dominio público"
  },
  {
   "archivo": "AIA171Carrington_HD1080.mp4",
@@ -69,7 +73,9 @@
   "politica_url": "https://www.nasa.gov/nasa-brand-center/images-and-media/",
   "politica_leida": "2026-12-06",
   "notas": "La erupción se hace visible a las 02:14:24 UTC en el limbo inferior derecho (según la ficha)",
-  "descargado": "2026-12-06"
+  "descargado": "2026-12-06",
+  "recuperacion": "python3 cloud-x/tools/nexo_library.py ensure AIA171Carrington_HD1080.mp4",
+  "licencia_resumen": "NASA: en general sin copyright en EE. UU.; reconocer a NASA como fuente; sin respaldo implícito; insignia/logotipo NASA no son de dominio público"
  },
  {
   "archivo": "2012July_6AU.2160x2160.mp4",
@@ -93,7 +99,9 @@
   "politica_url": "https://www.nasa.gov/nasa-brand-center/images-and-media/",
   "politica_leida": "2026-12-06",
   "notas": "SIMULACIÓN, no fotografía: rotular siempre como tal",
-  "descargado": "2026-12-06"
+  "descargado": "2026-12-06",
+  "recuperacion": "python3 cloud-x/tools/nexo_library.py ensure 2012July_6AU.2160x2160.mp4",
+  "licencia_resumen": "NASA: en general sin copyright en EE. UU.; reconocer a NASA como fuente; sin respaldo implícito; insignia/logotipo NASA no son de dominio público"
  },
  {
   "archivo": "10801_June_7_Blast_H264_1280x720_30.mov",
@@ -117,7 +125,9 @@
   "politica_url": "https://www.nasa.gov/nasa-brand-center/images-and-media/",
   "politica_leida": "2026-12-06",
   "notas": "Usado en La tormenta solar (gancho/revelación)",
-  "descargado": "2026-12-06"
+  "descargado": "2026-12-06",
+  "recuperacion": "python3 cloud-x/tools/nexo_library.py ensure 10801_June_7_Blast_H264_1280x720_30.mov",
+  "licencia_resumen": "NASA: en general sin copyright en EE. UU.; reconocer a NASA como fuente; sin respaldo implícito; insignia/logotipo NASA no son de dominio público"
  },
  {
   "archivo": "STEREOAEUVI195A_HD1080.mp4",
@@ -141,7 +151,9 @@
   "politica_url": "https://www.nasa.gov/nasa-brand-center/images-and-media/",
   "politica_leida": "2026-12-06",
   "notas": "Usado en La tormenta solar (beat 2012)",
-  "descargado": "2026-12-06"
+  "descargado": "2026-12-06",
+  "recuperacion": "python3 cloud-x/tools/nexo_library.py ensure STEREOAEUVI195A_HD1080.mp4",
+  "licencia_resumen": "NASA: en general sin copyright en EE. UU.; reconocer a NASA como fuente; sin respaldo implícito; insignia/logotipo NASA no son de dominio público"
  },
  {
   "archivo": "2012July_2AU.1080x1080.mp4",
@@ -165,7 +177,9 @@
   "politica_url": "https://www.nasa.gov/nasa-brand-center/images-and-media/",
   "politica_leida": "2026-12-06",
   "notas": "Usado en La tormenta solar (beat 2012)",
-  "descargado": "2026-12-06"
+  "descargado": "2026-12-06",
+  "recuperacion": "python3 cloud-x/tools/nexo_library.py ensure 2012July_2AU.1080x1080.mp4",
+  "licencia_resumen": "NASA: en general sin copyright en EE. UU.; reconocer a NASA como fuente; sin respaldo implícito; insignia/logotipo NASA no son de dominio público"
  },
  {
   "archivo": "304_4k_Sun_Still.jpg",
@@ -189,7 +203,9 @@
   "politica_url": "https://www.nasa.gov/nasa-brand-center/images-and-media/",
   "politica_leida": "2026-12-06",
   "notas": "Usado como borde solar del esquema CME",
-  "descargado": "2026-12-06"
+  "descargado": "2026-12-06",
+  "recuperacion": "python3 cloud-x/tools/nexo_library.py ensure 304_4k_Sun_Still.jpg",
+  "licencia_resumen": "NASA: en general sin copyright en EE. UU.; reconocer a NASA como fuente; sin respaldo implícito; insignia/logotipo NASA no son de dominio público"
  },
  {
   "archivo": "earth_noClouds.0330.jpg",
@@ -213,6 +229,8 @@
   "politica_url": "https://www.nasa.gov/nasa-brand-center/images-and-media/",
   "politica_leida": "2026-12-06",
   "notas": "Textura para esfera; no es una foto única",
-  "descargado": "2026-12-06"
+  "descargado": "2026-12-06",
+  "recuperacion": "python3 cloud-x/tools/nexo_library.py ensure earth_noClouds.0330.jpg",
+  "licencia_resumen": "NASA: en general sin copyright en EE. UU.; reconocer a NASA como fuente; sin respaldo implícito; insignia/logotipo NASA no son de dominio público"
  }
 ]

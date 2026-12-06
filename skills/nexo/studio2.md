@@ -18,6 +18,7 @@ Las skills no repiten estas reglas: las citan. Complementa `standard.md` (qué e
 6. **QA** → `/nexo-qa` (o `nexo_qc.py` + revisión perceptual). **Render final** → `/nexo-render`.
 
 ## Material auténtico (procedencia obligatoria)
+Primero **`python3 cloud-x/tools/nexo_library.py list`** (biblioteca permanente `cloud-x/library/nasa_svs/`): reutiliza y recupera por hash antes de buscar o descargar duplicados.
 Buscar → verificar licencia y hecho → registrar en `REGISTRO_RECURSOS.md` (autor, URL, licencia, modificaciones) → analizar con `python3 cloud-x/qa/nexo_scenes.py <video> --frames --source <URL> --license <texto>` (PySceneDetect; guarda `scenes.json` con SHA-256 y procedencia) → elegir planos por acción, no por palabra clave. Fuentes con acceso automatizado comprobado: DVIDS/NASA/Wikimedia/archive.org (Pexels/Pixabay devuelven 403 a clientes automáticos; usar solo piezas ya descargadas con ficha). Sin licencia verificada, el plano no entra.
 
 ## Sonido
