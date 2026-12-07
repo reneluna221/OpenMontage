@@ -6,6 +6,7 @@ Las skills no repiten estas reglas: las citan. Complementa `standard.md` (qué e
 0. **Sesión nueva** → `bash cloud-x/nexo_bootstrap.sh` (recupera lo que no persiste; gratuito, tolerante).
 1. **Doctor** → `bash cloud-x/nexo_doctor.sh --json > projects/<id>/doctor.json` (≈7 s). Solo lo `OK` es elegible; lo demás se declara como límite. Repite solo si el entorno cambió.
 1b. **Narración** → `/nexo-sync`: `python3 cloud-x/tools/nexo_narration.py <mp3> [--script|--srt] --beats beats.json --out projects/<id>/narration.json`. El MP3 del usuario es la fuente oficial (no se regenera ni se procesa).
+1c. **Retención** → `/nexo-retention`: `retention.json` (`cloud-x/tools/nexo_retention.py`), obligatorio antes de fijar los beats.
 2. **Beats** → `projects/<id>/beats.md` y `beats.json` (`beats.md` explica verbos/acciones; el JSON alimenta al selector y a la sincronización: cada beat hereda `start/end` de lo narrado).
 3. **Selector** → `python3 cloud-x/tools/nexo_select.py projects/<id>/beats.json --main-engine <remotion|hyperframes|ffmpeg> --doctor projects/<id>/doctor.json --md`. Es una **propuesta**: confirma los `kind` inferidos, resuelve banderas y registra en `decision_log` (`render_runtime_selection`) las opciones. El motor principal lo aprobó el usuario en la propuesta (se presentan ambos runtimes, `AGENT_GUIDE.md`); **no lo cambies en silencio**.
 4. **Intermedios** (se renderizan aparte y se incorporan al motor aprobado):

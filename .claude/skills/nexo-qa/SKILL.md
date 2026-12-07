@@ -11,6 +11,7 @@ Extiende `/nexo-review` (lee la skill `/nexo-review`, `skills/nexo/qc.md`, `skil
 3. **Factual**: cada cifra/fecha/nombre contra su fuente (`FACT_CHECK.md` si existe). Lista lo no verificado.
 4. **Legal**: cada recurso con autor/licencia en `REGISTRO_RECURSOS.md`; recreaciones identificadas; contenido sintético declarado; sin assets ni identidad de otros canales.
 5. **Sonido**: LUFS/pico medidos; voz dominante; si no se pudo escuchar, dilo en `No comprobado`.
+6. **Retención (Neuroretention)**: `python3 cloud-x/tools/nexo_retention.py <retention.json> --narration <narration.json>` y las 7 preguntas de `skills/nexo/neuroretention.md` con tiempos; ¿el video cumple la promesa del gancho? ¿hay tramos lentos, redundantes o predecibles? No declares retención real (solo la analítica la mide).
 Cierra con el formato fijo de `qc.md` y decisión: entregar / corregir X.
 
 Encargo: $ARGUMENTS

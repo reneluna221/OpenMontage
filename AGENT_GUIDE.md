@@ -67,6 +67,10 @@ When the user asks to make, create, produce, or generate any video content — a
 
 The intelligence is in the skills, not in improvised code. An agent that reads the director skills and Layer 3 knowledge will produce significantly better output than one that calls tools directly with generic prompts.
 
+## Archivo Nexo — NeuroRetention Engine (automático en todo pipeline)
+
+Cuando la producción es para Archivo Nexo (Shorts, Reels, TikTok o documentales), **cualquier pipeline** (`cinematic`, `hybrid`, `animation`, `animated-explainer`, `documentary-montage`, `clip-factory`, …) aplica `skills/nexo/neuroretention.md` **sin que el usuario lo pida**: en el stage de guion/escenas se diseña `retention.json` (`cloud-x/tools/nexo_retention.py`) antes de fijar los beats, y antes del render definitivo se validan las 7 preguntas de control. Es una capa sobre el pipeline (no cambia sus stages, herramientas ni artefactos); el flujo detallado está en `skills/nexo/studio2.md` y `/nexo-retention`. Las 24 h/48 h/7 d posteriores a publicar se evalúan con los datos que aporte el usuario (nunca se inventan).
+
 ## What OpenMontage Is
 
 OpenMontage is an instruction-driven video production system. The AI agent IS the intelligence — it reads instructions (pipeline manifests + stage director skills + meta skills) and drives the pipeline using tools.

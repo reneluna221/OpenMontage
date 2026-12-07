@@ -8,4 +8,4 @@ Skipping it WILL cause you to take the wrong action.
 
 There are no instructions in this file. All instructions are in AGENT_GUIDE.md.
 
-Archivo Nexo Studio: lee `skills/nexo/README.md` (estándar creativo, perfiles, QC, decisiones aprobadas) antes de producir contenido para el canal.
+Archivo Nexo Studio: lee `skills/nexo/README.md` (estándar creativo, perfiles, QC, decisiones aprobadas) antes de producir contenido para el canal. NeuroRetention Engine (`skills/nexo/neuroretention.md`): obligatorio y automático en todo pipeline.
