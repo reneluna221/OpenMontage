@@ -44,5 +44,22 @@ Plantilla: `python3 cloud-x/tools/nexo_retention.py --template short|documentary
 
 Responde cada una con evidencia (tiempo, plano, beat), no con una nota. **Si una secuencia no cumple su función, se rediseña antes del render definitivo** (`/nexo-refine` sobre copia). Informe: `Medido` (linter) · `Revisado` (preguntas 1–7 con tiempos) · `No comprobado` (p. ej. retención real: solo la analítica post-publicación la mide) · `Problemas por gravedad` · `Decisión`.
 
+## 7. Adaptación por formato (misma metodología, distinta cadencia)
+| Formato | Ajuste |
+|---|---|
+| **YouTube Shorts / Reels / TikTok** (1080×1920) | Ventanas 0/1/3/5 s exactas; recompensa ≤ 4 s; secuencias ≤ 6 s; el cierre puede conectar con el fotograma 0 (bucle); zona segura del perfil SHORT (Reels/TikTok: y 269–1248); sin rótulos fijos que tapen la interfaz. |
+| **Documental largo** (1920×1080) | Primer 5 s ya intriga; primera revelación ≤ 15 s; recompensa ≤ 12 s; cada capítulo abre su pregunta y cierra con una revelación; reaviva la promesa al inicio de cada capítulo; varía escala y técnica entre capítulos. |
+
+## 8. Evaluación del rendimiento real (24 h · 48 h · 7 d)
+Tras publicar (lo hace el usuario; desde aquí no se sube nada) se evalúa **solo con las cifras que él aporte** de YouTube Studio/TikTok/Instagram. Registro en `projects/<id>/retention_review.md`:
+
+| Corte | Datos | Pregunta | Acción |
+|---|---|---|---|
+| **24 h** | % que se queda tras 3 s, retención promedio, curva por segundo | ¿El gancho detuvo el desplazamiento? ¿dónde cae la curva? | Ubica la caída en `retention.json` (secuencia/beat) y formula una hipótesis concreta. |
+| **48 h** | Curva, fuentes de tráfico, repeticiones/bucle | ¿La caída es de contenido o de público? ¿se confirma el patrón? | `/nexo-refine` solo si la plataforma lo permite; si no, aprendizaje para la próxima pieza. |
+| **7 d** | Retención final, compartidos/guardados, comentarios | ¿Se cumplió la promesa y la recompensa? | Anota en `references.md`/`decisions.md` qué funcionó y qué evitar. |
+
+Sin datos del usuario → «No comprobado»; nunca se estiman ni simulan métricas.
+
 ## Presupuesto y alcance
 $0 MXN incremental: solo herramientas ya instaladas (Python, FFmpeg, narración del usuario). No hay predicción de retención ni métricas inventadas; es diseño y revisión disciplinados.

@@ -86,6 +86,10 @@ Each tool's `agent_skills[]` field bridges Layer 1 → Layer 3. See `skills/INDE
 | `schemas/styles/playbook.schema.json` | Playbook schema v2 with design tokens (chart_palette, scale_system, weight_matrix, color_rules) |
 | `tests/qa/` | Quality validation test scripts for tool-by-tool output inspection |
 
+## Archivo Nexo Studio 3.0
+
+Capa de estudio sobre los pipelines: estándar en `skills/nexo/README.md`; **NeuroRetention Engine obligatorio** (`skills/nexo/neuroretention.md`, `/nexo-retention`, `cloud-x/tools/nexo_retention.py`) en toda producción Nexo, sin repetir la solicitud.
+
 ## Available Pipelines
 
 | Pipeline | Manifest | Type |
