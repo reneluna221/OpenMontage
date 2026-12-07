@@ -5,6 +5,8 @@ Somos un estudio de contenido, no un proyecto de software. Mandan la calidad per
 ## Factor WOW (definición)
 Es sorprender, entretener y despertar curiosidad hasta que el espectador quiera seguir descubriendo. **No** es un efecto, una transición espectacular ni una nota. Toda producción contiene: gancho inicial poderoso · descubrimientos visuales · acciones significativas · transformaciones · revelaciones · cambios de perspectiva · momentos memorables · un cierre que recompensa la atención.
 
+**Retención (Studio 3.0, obligatorio):** todo Short y documental pasa por `neuroretention.md` — primer fotograma con significado, gancho diseñado 1/3/5 s, promesa cumplida, microrrecompensas y CTA orgánico, sin clickbait ni falsa evidencia.
+
 ## Mirada del espectador (preguntas obligatorias en cada decisión)
 ¿Me detendría a ver esto? ¿Qué estoy descubriendo? ¿Por qué seguiría viendo? ¿Esta escena me sorprendería o me aburriría? Evalúa como alguien que no conoce Archivo Nexo. Complejidad técnica ≠ entretenimiento; movimiento ≠ acción narrativa. Una autocalificación (p. ej. 9,5/10) **no** sustituye una revisión creativa real: informa de problemas concretos, no de notas.
 

@@ -1,0 +1,98 @@
+{
+ "format": "short",
+ "duration": 14.0,
+ "hook": {
+  "frame0": "Teléfono con alerta de misil balístico sobre una playa llena",
+  "frame0_meaning": "Una amenaza real en un lugar de descanso",
+  "mental_question": "¿Qué pasó cuando nadie sabía si era real?",
+  "promise": "Te muestro los 38 minutos entre la alerta y la corrección",
+  "t3_curiosity": "Un reloj empieza a correr sobre la pantalla del móvil",
+  "first_reveal_t": 3.5,
+  "filler": []
+ },
+ "sequences": [
+  {
+   "id": "s1",
+   "t0": 0.0,
+   "t1": 3.5,
+   "context": "Sábado, Hawái, 2018",
+   "action": "Suena una alerta en miles de teléfonos",
+   "consequence": "La gente corre a refugiarse",
+   "discovery": "Nadie podía comprobar si era real",
+   "emotion": "tensión",
+   "tool": "hyperframes",
+   "beats": [
+    "b1"
+   ],
+   "reward": {
+    "type": "evidencia",
+    "t": 3.1
+   }
+  },
+  {
+   "id": "s2",
+   "t0": 3.5,
+   "t1": 7.0,
+   "context": "Un empleado pulsa el botón equivocado",
+   "action": "La orden sale del menú de pruebas",
+   "consequence": "Se envía a toda la isla",
+   "discovery": "El error fue de diseño de la interfaz",
+   "emotion": "intriga",
+   "tool": "manim",
+   "beats": [
+    "b2"
+   ],
+   "reward": {
+    "type": "revelación",
+    "t": 6.6
+   }
+  },
+  {
+   "id": "s3",
+   "t0": 7.0,
+   "t1": 10.5,
+   "context": "Pasan los minutos",
+   "action": "El reloj se consume",
+   "consequence": "No había mensaje de corrección",
+   "discovery": "38 minutos de incertidumbre",
+   "emotion": "gravedad",
+   "tool": "hyperframes",
+   "beats": [
+    "b3"
+   ],
+   "reward": {
+    "type": "dato",
+    "t": 10.1
+   }
+  },
+  {
+   "id": "s4",
+   "t0": 10.5,
+   "t1": 14.0,
+   "context": "Llega el aviso correctivo",
+   "action": "Se envía el mensaje de falsa alarma",
+   "consequence": "Alivio, pero la confianza queda dañada",
+   "discovery": "Un sistema se rediseña desde cero",
+   "emotion": "alivio",
+   "tool": "real",
+   "beats": [
+    "b4"
+   ],
+   "reward": {
+    "type": "contraste",
+    "t": 13.6
+   }
+  }
+ ],
+ "payoff": {
+  "t": 11.0,
+  "fulfills_promise": "Se muestran los 38 minutos y qué cambió después",
+  "reward_type": "revelación"
+ },
+ "cta": {
+  "t": 12.5,
+  "text": "Hay otro error que casi nadie vio: ¿lo cuento?",
+  "organic": true,
+  "interrupts_immersion": false
+ }
+}
