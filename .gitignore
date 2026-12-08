@@ -122,3 +122,6 @@ cloud-x/studio2/media/
 cloud-x/studio2/media_manim/
 cloud-x/studio2/out/
 cloud-x/studio2/hf/node_modules/
+
+# Archivo Nexo: producciones y proyectos son privados
+/productions/

@@ -5,6 +5,7 @@
 - **Registro de recursos** por proyecto (`REGISTRO_RECURSOS.md`): recurso · uso · autor · fuente/URL · fecha · licencia. Herramientas: `cloud-x/out/sfx_used.json`, `cloud-x/out/polyhaven_used.json`, `cloud-x/CREDITS.md`.
 - **Recreaciones:** no se presentan como material histórico. Identifica **discretamente** (una vez, breve, p. ej. «Recreación») las recreaciones realistas que puedan confundirse con evidencia; **no** pongas avisos repetidos de «IA» en animaciones claramente conceptuales. Las fotos de otro lugar/época se rotulan por lo que son (p. ej. «Pekín · 1984»).
 - **Contenido sintético:** prepara la declaración de la plataforma cuando proceda (descripción de qué es animación/recreación generada por código) en `publish/declaracion_sintetica.md`.
+- **Studio 3.0:** cada afirmación importante lleva estatus (`hecho`/`inferencia`/`hipótesis`/`recreación`) y fuente en `FACT_CHECK.md`; una afirmación sin respaldo se señala por fragmento antes de cerrar. Nunca inventar citas, documentos, pruebas, trayectorias, métricas, estudios ni tendencias (`studio3.md` §1, §6, §7).
 - **Voz:** solo los MP3 que entrega el usuario. No configurar APIs de voz ni regenerar sin autorización.
 - **Publicación:** nunca automática. Siempre queda a decisión del usuario (`/nexo-publish` prepara el paquete, no sube nada).
 - **Referencias de otros creadores:** se estudian principios (acción, ritmo, cámara, montaje); no se copian recursos, historias ni identidad.

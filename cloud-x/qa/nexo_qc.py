@@ -35,6 +35,16 @@ def main():
         l = run(["bash", os.path.join(os.path.dirname(os.path.abspath(__file__)), "mp_lint.sh"), v, "proof-clip" if dur < 20 else "explainer"]).stdout.strip().splitlines()
         print("MEDIDO  mp lint: " + (l[-1] if l else "sin salida")); alerts += ["LINT " + x.split()[0] + " " + x.split()[2] for x in l if " FAIL " in x][:6]
     print("\n".join("ALERTA  " + x for x in alerts) if alerts else "ALERTA  ninguna")
+    man = v + ".shots.json"
+    print("MEDIDO  QA TÉCNICO únicamente; NO implica aprobación creativa")
+    print("CREATIVO  manifiesto de montaje %s: %s · lint: python3 cloud-x/qa/nexo_creative_lint.py <manifiesto> · revisión visual humana: PENDIENTE (obligatoria)" % (os.path.basename(man), "presente" if os.path.exists(man) else "AUSENTE → ALERTA: montaje sin manifiesto (no pasó por nexo_assemble.py)"))
+    rv = v + ".review.json"; ok = False
+    try:
+        R = json.load(open(rv)); ok = R.get("revisor") == "usuario" and R.get("resultado") == "aprobado" and R.get("fecha") and R.get("capitulos_revisados")
+    except Exception: pass
+    print("CREATIVO  aprobación: " + ("APROBADO por revisión visual registrada (%s)" % os.path.basename(rv) if ok else "NO APROBADO — falta %s con revisor='usuario', resultado='aprobado', fecha y capitulos_revisados; un MP4 técnicamente válido no está creativamente aprobado" % os.path.basename(rv)))
+    if not ok: alerts.append("sin aprobación creativa registrada")
+    if not os.path.exists(man): alerts.append("sin manifiesto de montaje (compuerta creativa no ejecutada)")
     print("NO COMPROBADO  textos empalmados/márgenes (usar validate_text del proyecto), sincronía voz–imagen, calidad creativa y variedad real, licencias y hechos (ver skills/nexo/qc.md: revisión perceptual obligatoria)")
     sys.exit(bad)
 main()

@@ -17,4 +17,8 @@ Procedimiento NEXO DOCUMENTARY. Lee `AGENT_GUIDE.md`, `skills/nexo/standard.md`,
 
 **Studio 2.0 (automático, sin pedir cada herramienta):** al elegir herramientas por beat sigue `skills/nexo/studio2.md`: `bash cloud-x/nexo_doctor.sh --json` → `beats.json` (con tiempos de `nexo_narration.py`) → `cloud-x/tools/nexo_select.py` (propone; el motor aprobado no cambia) → intermedios con `/nexo-real`, `/nexo-science`, `/nexo-motion`, `/nexo-cinema` según el beat → para recreaciones sin material auténtico, `/nexo-flow` (Google Flow: lo genera el usuario) → montaje con `cloud-x/tools/nexo_assemble.py` (voz intacta, ducking) → `/nexo-qa` y `/nexo-render`. Voz: solo el MP3(s) del usuario, sin procesar.
 
+**Studio 3.0 (automático): consulta `skills/nexo/studio3.md` (contrato íntegro en `skills/nexo/contrato-studio3.md`) además de lo anterior; los primeros 30 s cumplen la promesa del título y la miniatura (§2), mapa de beats con los campos del §3 y curva T/D/C por capítulo, `FACT_CHECK.md`, **un único piloto** breve (gancho 0–45 s + un segmento) antes del primer render largo, **tres miniaturas** con hipótesis distintas registradas como experimento (§5, §7), SRT, y `python3 cloud-x/qa/nexo_frames.py <mp4> --audio <mp3>` en cada segmento y en el MP4 final. Consulta `skills/nexo/learning/` antes de proponer estructura y título.**
+
 Encargo: $ARGUMENTS
+
+**Paso 0 obligatorio (Studio 3.0):** `python3 cloud-x/tools/nexo_preflight.py --project projects/<id>` (rc 2 = bloqueo) y sigue `skills/nexo/creative-gate.md`: sin pipelines alternativos, `kind`/`engine_planned` por beat, `nexo_creative_lint.py` + revisión visual, QA técnico y creativo por separado.
