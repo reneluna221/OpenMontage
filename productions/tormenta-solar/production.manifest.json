@@ -1,0 +1,116 @@
+{
+ "produccion": "La Tormenta Solar",
+ "origen": "projects/tormenta_solar",
+ "archivos": [
+  {
+   "path": "README_EDITABLES.md",
+   "bytes": 1139,
+   "sha256": "b21ba41e4cb6b658d1fb8eb96be71908a838261d5a31a91bd783d3ffc3f61a4f"
+  },
+  {
+   "path": "REGISTRO_RECURSOS.md",
+   "bytes": 5396,
+   "sha256": "0fdc1d7ec5763638bea8d39d809335f861d477ecb2d89b6cb51296e02fe4e748"
+  },
+  {
+   "path": "beats.md",
+   "bytes": 3553,
+   "sha256": "fd97bb85cc06528e7108bed661bc783dc8835f3f0e11450b70ca0548d353241f"
+  },
+  {
+   "path": "build/audio.py",
+   "bytes": 10624,
+   "sha256": "c0434e321edf3a6f55707e56b4300ea89a9f4c17d099997b6177b19df9dfb3d8"
+  },
+  {
+   "path": "build/make_srt.py",
+   "bytes": 1415,
+   "sha256": "62d30748b3a5c4eec33286b6de1920fa39e0f030c691a26737d9881c4861d85e"
+  },
+  {
+   "path": "build/master.sh",
+   "bytes": 728,
+   "sha256": "c823449c5fab49d108ecd7cc5ba0e7fee7270afe17c5ea5c7d2e578b9a2dd946"
+  },
+  {
+   "path": "build/plate_city.py",
+   "bytes": 7693,
+   "sha256": "f9ca479f228ed657f3338cccf307f08992017e968027c13cc8d6b2bc7294f60f"
+  },
+  {
+   "path": "build/plate_earth.py",
+   "bytes": 6472,
+   "sha256": "a84b80d3583c9ce765ac4ba3162f38680958b9a84d30926f586468054174244f"
+  },
+  {
+   "path": "out/LA_TORMENTA_SOLAR_es.srt",
+   "bytes": 1519,
+   "sha256": "56441379f58c615966f2a0ba87635c31d509307d2131b3b1024ea956ec9a339b"
+  },
+  {
+   "path": "publish/declaracion_sintetica.md",
+   "bytes": 1220,
+   "sha256": "ec194c4012e284568366d5d4612b47be819aa9b855ca5ec15320a580719650ea"
+  },
+  {
+   "path": "qa_report.md",
+   "bytes": 3064,
+   "sha256": "4c2c8b26f47a5c9e44bdffc2afa3422909247f10ce5937c4f18324b00d2e9e34"
+  },
+  {
+   "path": "remotion/package.json",
+   "bytes": 64,
+   "sha256": "2a601bb754596d3effaa8ce99d67793b0c2eaeb8094f568d06f36fab70a45be8"
+  },
+  {
+   "path": "remotion/src/Root.tsx",
+   "bytes": 1242,
+   "sha256": "dd3a0d2eff6e45e2de5f020dc52ae9654871e03aade80f4e863ffe461ac3951f"
+  },
+  {
+   "path": "remotion/src/Scene1.tsx",
+   "bytes": 4161,
+   "sha256": "cdacd936a3e8cf246d61e92924541bc8e1760f6b20ac25233a06ba7436547e7d"
+  },
+  {
+   "path": "remotion/src/Scene2.tsx",
+   "bytes": 6652,
+   "sha256": "d65a10e99f23de677e005663efafe88ae1badb0eefa787f626f4a5627408c06d"
+  },
+  {
+   "path": "remotion/src/Scene3.tsx",
+   "bytes": 6854,
+   "sha256": "bf996f8f1744bf84184aad2a8333638a66d6505388a4a7e87148d1cd1f402274"
+  },
+  {
+   "path": "remotion/src/Scene4.tsx",
+   "bytes": 10971,
+   "sha256": "1bf095fa1bc07e484eec5fd28bfa0dc8cdb6f590225cdc3333aa6bd06353e034"
+  },
+  {
+   "path": "remotion/src/Scene5.tsx",
+   "bytes": 5185,
+   "sha256": "83a3ac167c8e78d0a702ba45057c516f98e021e4c156553f14a863df5ebf7525"
+  },
+  {
+   "path": "remotion/src/Scene6.tsx",
+   "bytes": 4488,
+   "sha256": "133594e5a6af46416a9153c5cfba5e303de62fa7893950c607741066c4e35db7"
+  },
+  {
+   "path": "remotion/src/common.tsx",
+   "bytes": 3451,
+   "sha256": "4924f5129848b3edc905a423ba5bd65c7a9b03b17ac040c23ba340d1a9c8764d"
+  },
+  {
+   "path": "remotion/src/index.tsx",
+   "bytes": 88,
+   "sha256": "2e0e358282a1b998a65387c653b97c2bb2eb7aae94cf200fc0b8d919f7be73a6"
+  },
+  {
+   "path": "remotion/tsconfig.json",
+   "bytes": 163,
+   "sha256": "a40bd55c8d2a7e49fe65c8adbc4cb38b5119aa48aaa7674086eadb336c10f51c"
+  }
+ ]
+}
