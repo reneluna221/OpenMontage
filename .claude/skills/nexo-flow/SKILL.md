@@ -17,3 +17,5 @@ Lee `skills/nexo/standard.md`, `skills/nexo/rigor.md`, `skills/nexo/studio2.md` 
 **Studio 3.0 (automático): consulta `skills/nexo/studio3.md` (contrato íntegro en `skills/nexo/contrato-studio3.md`) además de lo anterior; los clips originales que adjunta el usuario se aprovechan primero; no se generan clips ni se consumen créditos sin autorización; toda recreación que pueda confundirse con evidencia se identifica (§0, §6).**
 
 Encargo: $ARGUMENTS
+
+**Paso 0 obligatorio (Studio 3.0):** `python3 cloud-x/tools/nexo_preflight.py --project projects/<id>` (rc 2 = bloqueo) y sigue `skills/nexo/creative-gate.md`: sin pipelines alternativos, `kind`/`engine_planned` por beat, `nexo_creative_lint.py` + revisión visual, QA técnico y creativo por separado.

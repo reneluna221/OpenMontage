@@ -16,3 +16,5 @@ Cierra con el formato fijo de `qc.md` y decisión: entregar / corregir X.
 **Studio 3.0 (automático): consulta `skills/nexo/studio3.md` (contrato íntegro en `skills/nexo/contrato-studio3.md`) además de lo anterior; añade a la revisión la lista del §8 (primer fotograma y 3 s, correspondencia, cifras/textos, legibilidad móvil, flashes, continuidad, mezcla, duración exacta = MP3, licencias) y ejecuta `python3 cloud-x/qa/nexo_frames.py <mp4> --audio <mp3>`; señala por fragmento (tiempo + texto) toda afirmación importante sin respaldo; no declares revisiones humanas no realizadas.**
 
 Encargo: $ARGUMENTS
+
+**Paso 0 obligatorio (Studio 3.0):** `python3 cloud-x/tools/nexo_preflight.py --project projects/<id>` (rc 2 = bloqueo) y sigue `skills/nexo/creative-gate.md`: sin pipelines alternativos, `kind`/`engine_planned` por beat, `nexo_creative_lint.py` + revisión visual, QA técnico y creativo por separado.

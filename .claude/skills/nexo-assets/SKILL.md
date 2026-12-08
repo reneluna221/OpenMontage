@@ -17,3 +17,5 @@ Lee `skills/nexo/flow.md` (fuente única de reglas; no las repitas aquí), `skil
 **Studio 3.0 (automático): consulta `skills/nexo/studio3.md` (contrato íntegro en `skills/nexo/contrato-studio3.md`) además de lo anterior; cada recurso registra autor, fuente/URL, licencia, condiciones de atribución y estatus (`hecho`/`inferencia`/`hipotesis`/`recreacion`, §3 y §6); si no es utilizable legalmente se sustituye por alternativa original o autorizada sin bloquear la producción; las recreaciones que puedan confundirse con evidencia se identifican; no se generan clips nuevos ni se gastan créditos sin autorización.**
 
 Encargo: $ARGUMENTS
+
+**Paso 0 obligatorio (Studio 3.0):** `python3 cloud-x/tools/nexo_preflight.py --project projects/<id>` (rc 2 = bloqueo) y sigue `skills/nexo/creative-gate.md`: sin pipelines alternativos, `kind`/`engine_planned` por beat, `nexo_creative_lint.py` + revisión visual, QA técnico y creativo por separado.

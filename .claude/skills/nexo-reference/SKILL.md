@@ -15,3 +15,5 @@ Lee `skills/meta/video-reference-analyst.md` (flujo de análisis de referencias 
 **Studio 3.0 (automático): consulta `skills/nexo/studio3.md` (contrato íntegro en `skills/nexo/contrato-studio3.md`) además de lo anterior; extrae principios de gancho, retención, ritmo, sonido y miniatura (§1–§5) y regístralos como **hipótesis** en `skills/nexo/learning/learnings.md`; sin copiar recursos ni historias; sin atribuir cifras de rendimiento que no tengas.**
 
 Referencia: $ARGUMENTS
+
+**Paso 0 obligatorio (Studio 3.0):** `python3 cloud-x/tools/nexo_preflight.py --project projects/<id>` (rc 2 = bloqueo) y sigue `skills/nexo/creative-gate.md`: sin pipelines alternativos, `kind`/`engine_planned` por beat, `nexo_creative_lint.py` + revisión visual, QA técnico y creativo por separado.

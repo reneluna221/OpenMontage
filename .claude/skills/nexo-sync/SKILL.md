@@ -15,3 +15,5 @@ Lee `skills/nexo/studio2.md` y `skills/nexo/decisions.md` (decisión de narraci�
 **Studio 3.0 (automático): consulta `skills/nexo/studio3.md` (contrato íntegro en `skills/nexo/contrato-studio3.md`) además de lo anterior; alinea **cada frase** con su tiempo exacto (SRT/guion del usuario primero, whisper solo a demanda), conserva el SHA-256 y verifica que la duración final del montaje = la del MP3 (§0, §8). Los beats heredan `start/end` y reciben los campos del §3; marca la curva T/D/C y el gancho (primeros 3 s / 30 s).**
 
 Encargo: $ARGUMENTS
+
+**Paso 0 obligatorio (Studio 3.0):** `python3 cloud-x/tools/nexo_preflight.py --project projects/<id>` (rc 2 = bloqueo) y sigue `skills/nexo/creative-gate.md`: sin pipelines alternativos, `kind`/`engine_planned` por beat, `nexo_creative_lint.py` + revisión visual, QA técnico y creativo por separado.

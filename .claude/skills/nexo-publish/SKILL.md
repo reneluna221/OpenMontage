@@ -15,3 +15,5 @@ argument-hint: '<proyecto o video> [plataforma]'
 Video: $ARGUMENTS
 
 **Studio 3.0 (automático): consulta `skills/nexo/studio3.md` (contrato íntegro en `skills/nexo/contrato-studio3.md`) además de lo anterior; el paquete incluye `FACT_CHECK.md`, SRT, miniaturas/portada y, para cada título/miniatura/gancho probado, la fila de experimento; deja pendientes las filas de `skills/nexo/learning/metrics.csv` (24 h, 48 h, 7 d, 28 d) y recuerda al usuario aportar los datos reales de YouTube Studio (`nexo_learn.py add-metric`). Nunca se publica ni se inventan métricas.**
+
+**Paso 0 obligatorio (Studio 3.0):** `python3 cloud-x/tools/nexo_preflight.py --project projects/<id>` (rc 2 = bloqueo) y sigue `skills/nexo/creative-gate.md`: sin pipelines alternativos, `kind`/`engine_planned` por beat, `nexo_creative_lint.py` + revisión visual, QA técnico y creativo por separado.

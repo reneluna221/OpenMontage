@@ -16,3 +16,5 @@ Lee `skills/nexo/standard.md`, `skills/nexo/studio2.md`, `skills/meta/taste-dire
 **Studio 3.0 (automático): consulta `skills/nexo/studio3.md` (contrato íntegro en `skills/nexo/contrato-studio3.md`) además de lo anterior; los planos hero y revelaciones sirven al gancho y a la curva T/D/C (§1–§3); sin parpadeos, glitches ni transiciones gratuitas.**
 
 Encargo: $ARGUMENTS
+
+**Paso 0 obligatorio (Studio 3.0):** `python3 cloud-x/tools/nexo_preflight.py --project projects/<id>` (rc 2 = bloqueo) y sigue `skills/nexo/creative-gate.md`: sin pipelines alternativos, `kind`/`engine_planned` por beat, `nexo_creative_lint.py` + revisión visual, QA técnico y creativo por separado.

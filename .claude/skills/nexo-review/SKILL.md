@@ -14,3 +14,5 @@ Lee `skills/nexo/standard.md` y `skills/nexo/qc.md`.
 Objetivo: $ARGUMENTS
 
 **Studio 3.0 (automático): consulta `skills/nexo/studio3.md` (contrato íntegro en `skills/nexo/contrato-studio3.md`) además de lo anterior; juzga también gancho (§2), incógnita concreta, revelaciones progresivas, curva T/D/C, recompensa y cierre (§1) y contrasta con `skills/nexo/learning/learnings.md` y `metrics.csv` (solo datos reales; muestras pequeñas = orientativas).**
+
+**Paso 0 obligatorio (Studio 3.0):** `python3 cloud-x/tools/nexo_preflight.py --project projects/<id>` (rc 2 = bloqueo) y sigue `skills/nexo/creative-gate.md`: sin pipelines alternativos, `kind`/`engine_planned` por beat, `nexo_creative_lint.py` + revisión visual, QA técnico y creativo por separado.

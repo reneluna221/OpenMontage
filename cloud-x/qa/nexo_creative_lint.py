@@ -14,11 +14,8 @@ LIM = {"documentary": dict(max_run=2, max_photo_share=0.25, max_asset_use=2, max
        "short": dict(max_run=1, max_photo_share=0.15, max_asset_use=1, max_gap=4.0, parity=0.7, min_transform_per_min=10)}
 def transform(s):  # única definición de «transformación»: declarada, de tipo mecanismo/transformación, con texto y NO zoom/paneo
     return s.get("motion") in ("mechanism", "transform") and len((s.get("transformation") or "").strip()) >= 12 and s.get("type") not in PHOTO
-def main():
-    ap = argparse.ArgumentParser(); ap.add_argument("edl"); ap.add_argument("--profile"); ap.add_argument("--reference"); ap.add_argument("--json", action="store_true"); a = ap.parse_args()
-    try: d = json.load(open(a.edl)); S = sorted(d["shots"], key=lambda s: s["t0"])
-    except Exception as e: print("ERROR  edl ilegible: %s" % e); return 2
-    prof = a.profile or d.get("profile", "documentary"); L = LIM[prof]; al = []; m = {}
+def analyze(d, prof=None, reference=None):
+    S = sorted(d["shots"], key=lambda s: s["t0"]); prof = prof or d.get("profile", "documentary"); L = LIM[prof]; al = []; m = {}
     tot = S[-1]["t1"] - S[0]["t0"]; dur = lambda s: s["t1"] - s["t0"]
     # 1 fotos consecutivas
     run = []; 
@@ -59,12 +56,17 @@ def main():
     ch = collections.defaultdict(list)
     for s in S: ch[s.get("chapter", "?")].append(s)
     dens = {c: 60 * sum(transform(s) for s in v) / max(1e-9, sum(dur(s) for s in v)) for c, v in ch.items()}; m["densidad_por_capitulo"] = {c: round(x, 1) for c, x in dens.items()}
-    ref = dens.get(a.reference) if a.reference else max(dens.values())
+    ref = dens.get(reference) if reference else max(dens.values())
     for c, x in dens.items():
         if ref and x < L["parity"] * ref: al.append("PARIDAD: capítulo %s tiene %.1f transf./min frente a %.1f de referencia (<%.0f%%)" % (c, x, ref, 100 * L["parity"]))
+    return al, m, prof, len(S), tot
+def main():
+    ap = argparse.ArgumentParser(); ap.add_argument("edl"); ap.add_argument("--profile"); ap.add_argument("--reference"); ap.add_argument("--json", action="store_true"); a = ap.parse_args()
+    try: d = json.load(open(a.edl)); al, m, prof, nS, tot = analyze(d, a.profile, a.reference)
+    except Exception as e: print("ERROR  manifiesto ilegible o incompleto: %s" % e); return 2
     if a.json: print(json.dumps({"alertas": al, "metricas": m}, ensure_ascii=False, indent=1))
     else:
-        print("== AUTOMÁTICO (estructural, perfil %s, %d planos, %.0fs)" % (prof, len(S), tot))
+        print("== AUTOMÁTICO (estructural, perfil %s, %d planos, %.0fs)" % (prof, nS, tot))
         for k, v in m.items(): print("MEDIDO   %s = %s" % (k, v))
         for x in al: print("ALERTA   " + x)
         print("%s" % ("ALERTA   %d alertas" % len(al) if al else "OK       sin alertas estructurales"))

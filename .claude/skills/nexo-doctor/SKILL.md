@@ -14,3 +14,5 @@ En una sesión nueva primero `bash cloud-x/nexo_bootstrap.sh --check` (y sin `--
 **Studio 3.0 (automático): consulta `skills/nexo/studio3.md` (contrato íntegro en `skills/nexo/contrato-studio3.md`) además de lo anterior; el doctor sigue siendo la fuente de verdad de lo disponible (§0): herramientas no operativas o no justificadas se declaran como límite y no bloquean; no se instala nada por Studio 3.0.**
 
 Encargo: $ARGUMENTS
+
+**Paso 0 obligatorio (Studio 3.0):** `python3 cloud-x/tools/nexo_preflight.py --project projects/<id>` (rc 2 = bloqueo) y sigue `skills/nexo/creative-gate.md`: sin pipelines alternativos, `kind`/`engine_planned` por beat, `nexo_creative_lint.py` + revisión visual, QA técnico y creativo por separado.
