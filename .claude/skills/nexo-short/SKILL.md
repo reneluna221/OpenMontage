@@ -19,3 +19,5 @@ Procedimiento NEXO SHORT. Lee primero `AGENT_GUIDE.md`, luego `skills/nexo/stand
 **Studio 3.0 (automático): consulta `skills/nexo/studio3.md` (contrato íntegro en `skills/nexo/contrato-studio3.md`) además de lo anterior; gancho en el fotograma 1 ligado a la primera frase (§2), mapa de beats con los campos del §3 (info, función, curva T/D/C, acción, transición, sonido, fuente, estatus), `FACT_CHECK.md`, portada externa + composición seleccionable dentro del video (§5), SRT independiente siempre, y al cerrar `python3 cloud-x/qa/nexo_frames.py <mp4> --audio <mp3>` (fotogramas fragmentados/flashes/duración = MP3). Consulta `skills/nexo/learning/learnings.md` antes de proponer gancho y título.**
 
 Encargo: $ARGUMENTS
+
+**Paso 0 obligatorio (Studio 3.0):** `python3 cloud-x/tools/nexo_preflight.py --project projects/<id>` (rc 2 = bloqueo) y sigue `skills/nexo/creative-gate.md`: sin pipelines alternativos, `kind`/`engine_planned` por beat, `nexo_creative_lint.py` + revisión visual, QA técnico y creativo por separado.

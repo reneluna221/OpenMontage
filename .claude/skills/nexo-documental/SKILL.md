@@ -20,3 +20,5 @@ Procedimiento NEXO DOCUMENTARY. Lee `AGENT_GUIDE.md`, `skills/nexo/standard.md`,
 **Studio 3.0 (automático): consulta `skills/nexo/studio3.md` (contrato íntegro en `skills/nexo/contrato-studio3.md`) además de lo anterior; los primeros 30 s cumplen la promesa del título y la miniatura (§2), mapa de beats con los campos del §3 y curva T/D/C por capítulo, `FACT_CHECK.md`, **un único piloto** breve (gancho 0–45 s + un segmento) antes del primer render largo, **tres miniaturas** con hipótesis distintas registradas como experimento (§5, §7), SRT, y `python3 cloud-x/qa/nexo_frames.py <mp4> --audio <mp3>` en cada segmento y en el MP4 final. Consulta `skills/nexo/learning/` antes de proponer estructura y título.**
 
 Encargo: $ARGUMENTS
+
+**Paso 0 obligatorio (Studio 3.0):** `python3 cloud-x/tools/nexo_preflight.py --project projects/<id>` (rc 2 = bloqueo) y sigue `skills/nexo/creative-gate.md`: sin pipelines alternativos, `kind`/`engine_planned` por beat, `nexo_creative_lint.py` + revisión visual, QA técnico y creativo por separado.

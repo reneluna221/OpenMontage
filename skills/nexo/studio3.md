@@ -67,3 +67,6 @@ Lista del contrato §11 como `Medido / Revisado / No comprobado`: primer fotogra
 
 ## 9. Entrega
 MP4 (Short 1080×1920 · Documental ≥1920×1080; FPS constante; H.264/AAC faststart) · miniaturas/portada · SRT · `REGISTRO_RECURSOS.md` + `FACT_CHECK.md` · archivos editables (proyecto) · reporte de QA breve · enlace/ruta de descarga. Informe corto; sin informes redundantes.
+
+## 10. Compuerta creativa (hace efectivo todo lo anterior)
+Preflight de versión, prohibición de pipelines alternativos, lint creativo estructural, revisión visual obligatoria y separación QA técnico/creativo: [`creative-gate.md`](creative-gate.md). Componentes y producciones de referencia: [`componentes.md`](componentes.md).

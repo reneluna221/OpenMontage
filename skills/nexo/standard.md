@@ -14,6 +14,9 @@ Es sorprender, entretener y despertar curiosidad hasta que el espectador quiera 
 PowerPoint · collages de fotos · foto con zoom como solución por defecto · abuso de 2.5D · abuso de isométrico · escenarios repetitivos · estética infantil/videojuego básico donde no corresponda · mapas repetidos sin evolución narrativa · fondos negros con texto innecesario · animaciones geométricas simplistas · stock genérico que contradiga el contexto · cortes aleatorios · efectos sin propósito narrativo · sustituir en silencio una escena de acción por una foto con zoom.
 **Mejorar no es reemplazar:** conserva lo aprobado y corrige solo lo que lo necesita; no cambies una buena animación porque exista una foto real.
 
+## Compuerta creativa y pipelines (obligatoria)
+Preflight de versión, flujo doctor→beats→selector→assemble sin pipelines alternativos, lint creativo y QA técnico separado del creativo: [`creative-gate.md`](creative-gate.md). Short y documental comparten el mismo nivel de elaboración. Nunca se degrada en silencio para entregar un MP4.
+
 ## Identidad visual y sonora
 Misterio, curiosidad, elegancia, profundidad. Manrope + Inter, jerarquía clara, textos breves y significativos, cero contornos negros gruesos, cero textos empalmados o cortados, materiales/sombras/luz cuidados, composición adaptada al contenido.
 Sonido: narración clara y dominante; música cinematográfica apropiada; ambientes naturales por lugar; foley sincronizado con la acción real; silencios intencionales; impactos puntuales. Sin estática, whooshes ni risers prolongados, ni impactos repetitivos, ni efectos para tapar una escena aburrida. Reserva el acento más fuerte para el gancho o la revelación final. Biblioteca CC0: `cloud-x/audio/mp_sfx.py`.
