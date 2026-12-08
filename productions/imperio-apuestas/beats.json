@@ -1,0 +1,398 @@
+[
+ {
+  "id": "b1",
+  "start": 0.0,
+  "end": 8.0,
+  "block": "b1",
+  "narration": "Un gol puede cambiar tu noche… industria que no necesita saber quién lo marcará",
+  "resources": "v02 + v10 (primeros 2.5 s) + rótulo «50 %»",
+  "engine": "FFmpeg (PILOTO)"
+ },
+ {
+  "id": "b2",
+  "start": 8.4,
+  "end": 13.0,
+  "block": "b1",
+  "narration": "…has visto parte de ella sin prestarle atención",
+  "resources": "v12 0–4.6 s",
+  "engine": "FFmpeg (PILOTO)"
+ },
+ {
+  "id": "b3",
+  "start": 13.0,
+  "end": 20.3,
+  "block": "b1",
+  "narration": "Imagina un domingo en México… equipo favorito… familias frente al TV",
+  "resources": "i01 · i03 · v04 0–2.5 s (antes del anuncio)",
+  "engine": "FFmpeg (PILOTO)"
+ },
+ {
+  "id": "b4",
+  "start": 20.3,
+  "end": 38.0,
+  "block": "b1",
+  "narration": "Restaurantes, aficionados, alineación, comentaristas, camisetas, anuncios",
+  "resources": "i02 · i03 · v12 · i04 (sin pantalla visible)",
+  "engine": "Remotion/FFmpeg"
+ },
+ {
+  "id": "b5",
+  "start": 38.0,
+  "end": 55.0,
+  "block": "b1",
+  "narration": "«Las apuestas»: promoción durante un partido o en redes",
+  "resources": "i04 + animación abstracta de notificación genérica",
+  "engine": "HyperFrames (alfa)"
+ },
+ {
+  "id": "b6",
+  "start": 55.0,
+  "end": 80.0,
+  "block": "b1",
+  "narration": "ENCODAT: casi 4 M de personas 12–65 · 12 meses · no solo apuestas deportivas · adolescentes > adultos",
+  "resources": "Tarjeta de datos animada (3.97 M; sin doc oficial: INSP no accesible)",
+  "engine": "Manim/HyperFrames"
+ },
+ {
+  "id": "b7",
+  "start": 80.0,
+  "end": 93.0,
+  "block": "b1",
+  "narration": "«Volveremos a ese descubrimiento»… historia anterior a los teléfonos inteligentes",
+  "resources": "i06 → fundido a época",
+  "engine": "FFmpeg"
+ },
+ {
+  "id": "b8",
+  "start": 94.0,
+  "end": 117.0,
+  "block": "b1",
+  "narration": "LFJS 31-dic-1947 · autorizaciones y vigilancia",
+  "resources": "i06 · i07 · v06 (RECREACIÓN) + composición editorial",
+  "engine": "HyperFrames + FFmpeg"
+ },
+ {
+  "id": "b9",
+  "start": 118.0,
+  "end": 138.0,
+  "block": "b1",
+  "narration": "De establecimiento físico → computadoras → teléfono",
+  "resources": "i07 → i08 → i04",
+  "engine": "FFmpeg"
+ },
+ {
+  "id": "b10",
+  "start": 138.0,
+  "end": 163.0,
+  "block": "b1",
+  "narration": "14-mayo-2018, Corte Suprema (Murphy v. NCAA); cada Estado decide",
+  "resources": "Mapa SVG propio (Wikimedia, dominio público)",
+  "engine": "HyperFrames/Manim"
+ },
+ {
+  "id": "b11",
+  "start": 164.0,
+  "end": 182.0,
+  "block": "b1",
+  "narration": "≈167 mil M USD apostados · ≈17 mil M ingresos brutos (2025)",
+  "resources": "Gráfico animado propio",
+  "engine": "Manim"
+ },
+ {
+  "id": "b12",
+  "start": 183.0,
+  "end": 213.0,
+  "block": "b1",
+  "narration": "Brasil: 17.7 M de personas en el 1.er semestre de 2025; no comparables con México",
+  "resources": "Mapa propio",
+  "engine": "HyperFrames"
+ },
+ {
+  "id": "b13",
+  "start": 215.0,
+  "end": 250.0,
+  "block": "b1",
+  "narration": "El aficionado vs la plataforma: 90 minutos vs cientos de eventos",
+  "resources": "i04 + abstracto datos (i66)",
+  "engine": "FFmpeg/HyperFrames"
+ },
+ {
+  "id": "b14",
+  "start": 252.0,
+  "end": 274.8,
+  "block": "b1",
+  "narration": "Momios: «el precio de la incertidumbre»",
+  "resources": "v10 (3.4–8 s)",
+  "engine": "FFmpeg"
+ },
+ {
+  "id": "b15",
+  "start": 275.36,
+  "end": 286.26,
+  "block": "b2",
+  "narration": "Olvidemos el fútbol: una moneda y dos billetes de 100",
+  "resources": "v10 · i22 (ilustrativo) + rótulo «$100»",
+  "engine": "FFmpeg"
+ },
+ {
+  "id": "b16",
+  "start": 286.36,
+  "end": 307.36,
+  "block": "b2",
+  "narration": "Experimento: cara/cruz, cada uno 100, el ganador recibe 200",
+  "resources": "Animación original (HyperFrames)",
+  "engine": "HyperFrames"
+ },
+ {
+  "id": "b17",
+  "start": 307.36,
+  "end": 330.36,
+  "block": "b2",
+  "narration": "Intermediario: el ganador recibe 190; él conserva 10",
+  "resources": "Animación original",
+  "engine": "HyperFrames"
+ },
+ {
+  "id": "b18",
+  "start": 330.36,
+  "end": 345.36,
+  "block": "b2",
+  "narration": "5 % del total: «El margen»",
+  "resources": "Animación original",
+  "engine": "HyperFrames"
+ },
+ {
+  "id": "b19",
+  "start": 346.36,
+  "end": 375.36,
+  "block": "b2",
+  "narration": "Las apuestas reales son más complejas; la cuota es un precio",
+  "resources": "i15 · i16",
+  "engine": "FFmpeg"
+ },
+ {
+  "id": "b20",
+  "start": 376.36,
+  "end": 415.36,
+  "block": "b2",
+  "narration": "OverRound: probabilidades implícitas > 100 %",
+  "resources": "Animación original",
+  "engine": "Manim/HyperFrames"
+ },
+ {
+  "id": "b21",
+  "start": 415.36,
+  "end": 460.36,
+  "block": "b2",
+  "narration": "Lesión, expulsión, gol al final · riesgo y gestión",
+  "resources": "v02 4–8 s · i17 · i18",
+  "engine": "FFmpeg"
+ },
+ {
+  "id": "b22",
+  "start": 460.36,
+  "end": 508.36,
+  "block": "b2",
+  "narration": "EE. UU. 2025: 167 mil M · 17 mil M · 10 por cada 100 · «no son beneficios»",
+  "resources": "Animación original",
+  "engine": "Manim"
+ },
+ {
+  "id": "b23",
+  "start": 505.43,
+  "end": 530.43,
+  "block": "b2c",
+  "narration": "Empleados, licencias, tecnología, impuestos, publicidad… tres cosas distintas",
+  "resources": "v01 · v03 · i11 · i12",
+  "engine": "FFmpeg"
+ },
+ {
+  "id": "b24",
+  "start": 530.43,
+  "end": 565.43,
+  "block": "b2c",
+  "narration": "¿Por qué invertir en publicidad? volumen, frecuencia, regreso",
+  "resources": "i09 · i10 (pantallas vacías) + animación",
+  "engine": "FFmpeg/HyperFrames"
+ },
+ {
+  "id": "b25",
+  "start": 565.43,
+  "end": 587.73,
+  "block": "b2c",
+  "narration": "Las emociones que ningún modelo representa · «basta con que su equipo marque un gol»",
+  "resources": "v12/v05 + i01",
+  "engine": "FFmpeg"
+ },
+ {
+  "id": "b26",
+  "start": 589.11,
+  "end": 616.11,
+  "block": "b3",
+  "narration": "Domingo: pierde tu equipo, gol, el estadio explota",
+  "resources": "v09 (sin audio) · i45–i47 · i50",
+  "engine": "FFmpeg"
+ },
+ {
+  "id": "b27",
+  "start": 616.11,
+  "end": 651.11,
+  "block": "b3",
+  "narration": "Dopamina: anticipar, recompensa, expectativa",
+  "resources": "v07 · i42–i44 + Manim propio",
+  "engine": "Manim + FFmpeg"
+ },
+ {
+  "id": "b28",
+  "start": 651.11,
+  "end": 681.11,
+  "block": "b3",
+  "narration": "Conocer el resultado vs verlo en directo; dinero añade dimensión",
+  "resources": "i34 · i35 · TV",
+  "engine": "FFmpeg"
+ },
+ {
+  "id": "b29",
+  "start": 681.11,
+  "end": 710.11,
+  "block": "b3",
+  "narration": "Ilusión de control: 20 años siguiendo al equipo",
+  "resources": "i39 · i40 · i41",
+  "engine": "FFmpeg"
+ },
+ {
+  "id": "b30",
+  "start": 710.11,
+  "end": 761.11,
+  "block": "b3",
+  "narration": "Persecución de pérdidas: 200 pesos y el cambio de decisión",
+  "resources": "i31–i33 · i37 · i38 + animación",
+  "engine": "HyperFrames"
+ },
+ {
+  "id": "b31",
+  "start": 761.11,
+  "end": 797.11,
+  "block": "b3",
+  "narration": "Tecnología: disponibilidad, apuestas en directo, frecuencia",
+  "resources": "i34–i36 · v11",
+  "engine": "FFmpeg"
+ },
+ {
+  "id": "b32",
+  "start": 797.11,
+  "end": 855.11,
+  "block": "b3",
+  "narration": "Bonos y promociones; condiciones; GB enero 2026",
+  "resources": "i25–i27 + tipografía",
+  "engine": "HyperFrames"
+ },
+ {
+  "id": "b33",
+  "start": 855.11,
+  "end": 894.11,
+  "block": "b3",
+  "narration": "ENCODAT: 3.9 % adultos vs 6.9 % adolescentes",
+  "resources": "Gráfico animado propio",
+  "engine": "Manim/HyperFrames"
+ },
+ {
+  "id": "b34",
+  "start": 894.11,
+  "end": 950.11,
+  "block": "b3",
+  "narration": "OMS, normalización, fútbol como tradición familiar",
+  "resources": "i02 · i03 · i28 · i29",
+  "engine": "FFmpeg"
+ },
+ {
+  "id": "b35",
+  "start": 951.11,
+  "end": 1014.11,
+  "block": "b3",
+  "narration": "Datos: cada interacción genera información; el cliente como riesgo",
+  "resources": "i63 · i64 · i66 · v08",
+  "engine": "FFmpeg"
+ },
+ {
+  "id": "b36",
+  "start": 1015.1,
+  "end": 1053.1,
+  "block": "b4",
+  "narration": "23-jul-2025 · UKGC · ≈15 M de cuentas · >640 000 restringidas",
+  "resources": "i72–i74 + captura/tipografía (UKGC no accesible → ver bloqueos)",
+  "engine": "HyperFrames"
+ },
+ {
+  "id": "b37",
+  "start": 1053.1,
+  "end": 1095.1,
+  "block": "b4",
+  "narration": "≈1 de 4 activas con ganancias vs ≈1 de 2 restringidas (25.42 % / 46.78 %)",
+  "resources": "i69–i71 + gráfico",
+  "engine": "Manim"
+ },
+ {
+  "id": "b38",
+  "start": 1095.1,
+  "end": 1110.1,
+  "block": "b4",
+  "narration": "No es causalidad; el riesgo comercial del cliente",
+  "resources": "i69",
+  "engine": "HyperFrames"
+ },
+ {
+  "id": "b39",
+  "start": 1110.1,
+  "end": 1136.1,
+  "block": "b4",
+  "narration": "Flutter: ≈1000 M USD (991 M) en tecnología, I+D (grupo)",
+  "resources": "Tipografía + cita SEC",
+  "engine": "HyperFrames"
+ },
+ {
+  "id": "b40",
+  "start": 1137.1,
+  "end": 1223.1,
+  "block": "b4",
+  "narration": "Servidores, modelos, datos, fraude, riesgo, protección",
+  "resources": "v08 · i65–i68 · i63 · i66 + diagrama",
+  "engine": "Manim/HyperFrames"
+ },
+ {
+  "id": "b41",
+  "start": 1224.1,
+  "end": 1268.1,
+  "block": "b4",
+  "narration": "México: legislación de 1947; supervisar lo digital",
+  "resources": "i57–i62 (genéricos, no dependencia real)",
+  "engine": "FFmpeg"
+ },
+ {
+  "id": "b42",
+  "start": 1269.1,
+  "end": 1297.1,
+  "block": "b4",
+  "narration": "«El negocio que siempre gana no existe literalmente»",
+  "resources": "i15 · i16",
+  "engine": "FFmpeg"
+ },
+ {
+  "id": "b43",
+  "start": 1298.1,
+  "end": 1387.1,
+  "block": "b4",
+  "narration": "Regreso al estadio; cierre emocional; luces, jugadores, aficionados; «otro partido»",
+  "resources": "v05 · i51–i56 · v12 · i01 · i03 · mapa mundial",
+  "engine": "FFmpeg"
+ },
+ {
+  "id": "b44",
+  "start": 1387.1,
+  "end": 1390.66,
+  "block": "b4",
+  "narration": "«El negocio, no. Esto es Archivo Nexo.» + lema gráfico",
+  "resources": "tarjeta final",
+  "engine": "HyperFrames"
+ }
+]

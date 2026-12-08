@@ -2,9 +2,9 @@
 """Ensamblador de montaje dirigido por la narración (FFmpeg). Convierte una EDL JSON + narration.json en el MP4 del perfil.
 La narración del usuario entra SIN procesar (solo ganancia común de masterización); música/ambiente bajan automáticamente bajo la voz (ducking).
 Es un ensamblador de apoyo: el runtime aprobado del proyecto (Remotion/HyperFrames/FFmpeg) manda; úsalo cuando el runtime aprobado sea FFmpeg o para ensamblar intermedios.
-uso: python3 nexo_assemble.py edl.json [--dry-run] [--waive "motivo registrado"]
+uso: python3 nexo_assemble.py edl.json [--dry-run] [--waive-auth autorizacion.json]
 COMPUERTA (Studio 3.0, creative-gate.md): antes de renderizar ejecuta preflight y lint creativo sobre el montaje REAL medido (hash de cada archivo, tipo detectado por extensión/ffprobe,
-motor realmente usado) y escribe <salida>.shots.json. Con alertas o requisitos ausentes sale con error; --waive deja el motivo en el informe (nunca silencioso).
+motor realmente usado) y escribe <salida>.shots.json. Con alertas o requisitos ausentes sale con error. Excepción SOLO con --waive-auth <json> del USUARIO: {"autorizado_por":"usuario","mensaje_literal":"<texto del usuario>","fecha","alcance":["FOTOS CONSECUTIVAS",...],"motivo"}; solo exime alertas cuyo prefijo esté en "alcance"; nunca exime BEATS, MOTOR NO VERIFICABLE ni SUSTITUCIÓN NO AUTORIZADA. El agente no puede concederse excepciones.
 Cada clip del EDL declara además: "type","motion","engine_planned","chapter","transformation" (si aplica); zoom/paneo/transición NO cuentan como transformación.
 EDL: {"profile":"documentary|short","fps":30,"narration":"x.mp3","narration_json":"narration.json","output":"out.mp4","lufs":-14,
  "clips":[{"src":"a.mp4","in":0,"beat":"b1" | "start":0.0,"grade":"nexo|none","fit":"cover"}],
@@ -22,8 +22,8 @@ def probe(p):
     o = subprocess.run(["ffprobe", "-v", "error", "-show_entries", "format=duration:stream=codec_type", "-of", "json", p], capture_output=True, text=True)
     d = json.loads(o.stdout); return float(d["format"]["duration"]), any(s["codec_type"] == "video" for s in d["streams"])
 def gate(E, clips, total, r, base, path, warns, waive):
-    if subprocess.run([sys.executable, str(_HERE / "nexo_preflight.py")], capture_output=True, text=True).returncode == 2:
-        sys.exit("BLOQUEO preflight: el checkout no contiene el estándar Studio 3.0 (ejecuta cloud-x/tools/nexo_preflight.py)")
+    pr = subprocess.run([sys.executable, str(_HERE / "nexo_preflight.py")], capture_output=True, text=True)
+    if pr.returncode != 0: sys.exit("BLOQUEO preflight (rc=%d): %s" % (pr.returncode, (pr.stdout + pr.stderr).strip()[-400:]))
     lint = _load("../qa/nexo_creative_lint.py", "nx_lint"); shots = []; miss = []
     for i, c in enumerate(clips):
         end = clips[i + 1]["start"] if i + 1 < len(clips) else total; f = r(c["src"]); ext = pathlib.Path(f).suffix.lower()
@@ -35,16 +35,26 @@ def gate(E, clips, total, r, base, path, warns, waive):
         if not eu:
             sc = pathlib.Path(f + ".meta.json"); eu = json.loads(sc.read_text()).get("engine") if sc.exists() else None
         if not eu and ext in IMG: eu = "still-image"
-        if not eu: eu = c.get("engine_planned"); warns.append(f"clip {i+1}: motor usado NO verificable (sin 'engine_used' ni {pathlib.Path(f).name}.meta.json); se asume el planificado → revisión visual")
+        if not eu: warns.append(f"clip {i+1}: motor usado NO VERIFICABLE (sin 'engine_used' ni {pathlib.Path(f).name}.meta.json); no se asume el planificado")
         shots.append(dict(id=f"c{i+1:03d}", t0=c["start"], t1=end, chapter=c.get("chapter", "?"), beat=c.get("beat"), type=typ, motion=c.get("motion", "static"),
             engine_planned=c.get("engine_planned"), engine_used=eu, asset=hashlib.sha256(open(f, "rb").read()).hexdigest()[:16], src=f, transformation=c.get("transformation")))
-    man = {"profile": E.get("profile", "documentary"), "beats": E.get("beats", []), "substitutions": E.get("substitutions", []), "shots": shots}
+    man = {"profile": E.get("profile", "documentary"), "beats": E.get("beats") or [], "substitutions": E.get("substitutions", []), "shots": shots}
     pathlib.Path(r(E["output"]) + ".shots.json").parent.mkdir(parents=True, exist_ok=True); pathlib.Path(r(E["output"]) + ".shots.json").write_text(json.dumps(man, ensure_ascii=False, indent=1))
-    al, m, *_ = lint.analyze(man, None, E.get("reference_chapter")); al = miss + al
+    try: al, m, *_ = lint.analyze(man, None, E.get("reference_chapter"))
+    except Exception as e: sys.exit(f"BLOQUEO compuerta creativa: manifiesto inválido: {e}")
+    al = miss + al
+    NOWAIVE = ("BEATS", "BEAT INCOMPLETO", "PLANOS SIN BEAT", "MOTOR NO", "SUSTITUCIÓN")
     if al:
         for x in al[:25]: print("ALERTA creativa:", x)
-        if not waive: sys.exit(f"BLOQUEO compuerta creativa: {len(al)} alertas (manifiesto: {r(E['output'])}.shots.json). Corrige o usa --waive \"motivo\" (queda registrado). La revisión visual sigue siendo obligatoria.")
-        warns.append("COMPUERTA OMITIDA con --waive: " + waive); E["_waived"] = waive
+        W = None
+        if waive:
+            try: W = json.load(open(waive))
+            except Exception as e: sys.exit(f"BLOQUEO: autorización ilegible: {e}")
+            if W.get("autorizado_por") != "usuario" or len(str(W.get("mensaje_literal", ""))) < 20 or not W.get("alcance") or not W.get("motivo") or not W.get("fecha"):
+                sys.exit("BLOQUEO: la autorización debe traer autorizado_por='usuario', mensaje_literal (texto del usuario), fecha, alcance y motivo. El agente no puede concederse excepciones.")
+        rest = [x for x in al if x.startswith(NOWAIVE) or not (W and any(x.startswith(a) for a in W["alcance"]))]
+        if rest: sys.exit(f"BLOQUEO compuerta creativa: {len(rest)} alertas sin exención válida (manifiesto: {r(E['output'])}.shots.json); p. ej. {rest[0]}")
+        warns.append("COMPUERTA EXIMIDA por autorización del usuario (%s): %s" % (W["fecha"], W["motivo"])); E["_waived"] = {k: W[k] for k in ("autorizado_por", "mensaje_literal", "fecha", "alcance", "motivo")}
     warns.append("CREATIVO: PENDIENTE de revisión visual humana (el lint no aprueba)")
 def main(path, dry):
     E = json.load(open(path)); base = pathlib.Path(path).resolve().parent; r = lambda p: str((base / p).resolve()) if p and not pathlib.Path(p).is_absolute() else p
@@ -55,7 +65,7 @@ def main(path, dry):
     clips = []
     for c in E["clips"]:
         s = c.get("start"); 
-        if "beat" in c:
+        if "beat" in c and nj:
             if c["beat"] not in beats: sys.exit(f"beat {c['beat']} no está en narration.json (ejecuta nexo_narration.py --beats)")
             s = beats[c["beat"]]["start"] if s is None else s
         clips.append(dict(c, start=float(s)))
@@ -106,12 +116,12 @@ def main(path, dry):
     fc.append("".join(mix) + f"amix=inputs={len(mix)}:normalize=0:duration=longest,loudnorm=I={E.get('lufs',-14)}:TP=-1.5:LRA=9,atrim=0:{total},aresample=48000[aout]")
     out = r(E["output"]); pathlib.Path(out).parent.mkdir(parents=True, exist_ok=True)
     cmd = ["ffmpeg", "-v", "error", "-y", *ins, "-filter_complex", ";".join(fc), "-map", "[vout]", "-map", "[aout]", "-t", f"{total:.3f}", "-r", str(fps), "-c:v", "libx264", "-crf", str(E.get("crf", 18)), "-preset", "medium", "-c:a", "aac", "-b:a", "192k", "-movflags", "+faststart", out]
-    rep = {"output": out, "profile": E.get("profile", "documentary"), "duration": round(total, 3), "clips": [{"src": c["src"], "start": c["start"], "beat": c.get("beat")} for c in clips], "warnings": warns, "creative_gate": {"waived": E.get("_waived"), "manifest": out + ".shots.json", "visual_review": "PENDIENTE"},
+    rep = {"output": out, "profile": E.get("profile", "documentary"), "duration": round(total, 3), "clips": [{"src": c["src"], "start": c["start"], "beat": c.get("beat")} for c in clips], "warnings": warns, "creative_gate": {"waived": E.get("_waived"), "manifest": out + ".shots.json", "visual_review": "PENDIENTE", "creative_approval": "NO APROBADO (requiere revisión visual registrada en <mp4>.review.json)"},
            "voice_policy": "narración sin procesar; solo ganancia común de masterización (loudnorm sobre la mezcla)", "narration_sha256": (nj or {}).get("sha256")}
     pathlib.Path(out + ".json").write_text(json.dumps(rep, ensure_ascii=False, indent=1))
     if dry: print(shlex.join(cmd)); return
     p = subprocess.run(cmd, capture_output=True, text=True)
     if p.returncode: sys.exit("ffmpeg falló:\n" + p.stderr[-1500:])
     print(f"→ {out} ({total:.2f} s, {n} planos)"); [print("AVISO:", w) for w in warns]
-WAIVE = sys.argv[sys.argv.index("--waive") + 1] if "--waive" in sys.argv else None
+WAIVE = sys.argv[sys.argv.index("--waive-auth") + 1] if "--waive-auth" in sys.argv else None
 if __name__ == "__main__": main(sys.argv[1], "--dry-run" in sys.argv)

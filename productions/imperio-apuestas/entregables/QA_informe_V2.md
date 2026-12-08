@@ -1,0 +1,6 @@
+# QA · Master V2 (Archivo Nexo Studio 3.0)
+**Medido:** 1394,70 s · 1920×1080 · 30 fps · H.264 + AAC · −14,0 LUFS integrados (master y versión de descarga) · pico ≤ −1,0 dBFS (mezcla V2, medida antes de codificar) · voz y empalme idénticos a V1 · V1 intacta.
+**Cambios:** fotografías 209 → 61 planos (máx. 5 consecutivas fuera del gancho aprobado y el cierre); 37 secuencias animadas nuevas o rehechas; personajes rehechos (siluetas con luz de contorno, sombra, grano); SFX reubicados en las escenas nuevas.
+**Revisado:** hojas de contacto de 28 puntos del timeline y fotogramas de cada escena; 2 correcciones tras la revisión (superposición de textos en dos escenas).
+**No comprobado:** escucha completa del audio; reproducción continua de los 23 min en un reproductor; derechos de Flow; revisión de marcas/rostros en v02/v09/v12 e imágenes de dinero IA (pendientes de V1); fuentes marcadas "P" en FACT_CHECK.md.
+**Notas de rigor:** ilustraciones conceptuales rotuladas como tales (dopamina, expectativas); proporciones 3,9 % / 6,9 % dibujadas exactas (39 y 69 de 1 000; ≈1,8×); en la escena británica la proporción de cuentas con ganancias restringidas es un esquema derivado de "1 de 4" y "casi 1 de 2".

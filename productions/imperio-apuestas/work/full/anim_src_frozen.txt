@@ -1,0 +1,2108 @@
+import cairo, math, sys, subprocess, random, os
+W,H=1920,1080
+CARB=(0.067,0.067,0.075); CREAM=(0.957,0.933,0.886); RED=(0.784,0.125,0.157); INK=(0.11,0.105,0.10)
+GREY=(0.52,0.50,0.47); GREEN=(0.075,0.165,0.12); BLUE=(0.075,0.095,0.125); WARM=(0.13,0.095,0.075)
+PAPER=(0.945,0.918,0.862); COOL=(0.89,0.90,0.905); AMBER=(0.90,0.72,0.38); STEEL=(0.42,0.55,0.70)
+HEAD="Manrope Nexo"; BODY="Inter"
+def sm(x): x=min(1,max(0,x)); return x*x*(3-2*x)
+def pr(g,a,b): return sm((g-a)/(b-a)) if b>a else (1.0 if g>=a else 0.0)
+def lin(g,a,b): return min(1,max(0,(g-a)/(b-a)))
+def mix(a,b,t): return tuple(a[i]+(b[i]-a[i])*t for i in range(3))
+def fnum(v,dec=0):
+    s=f"{v:,.{dec}f}".replace(",","X").replace(".",",").replace("X"," ")
+    return s
+def txt(c,s,x,y,size,col,al=1.0,font=HEAD,bold=True,anchor="l",sp=0):
+    if al<=0.003: return 0
+    if any(ch in s for ch in "≈≠→−"): font=BODY
+    c.select_font_face(font,cairo.FONT_SLANT_NORMAL,cairo.FONT_WEIGHT_BOLD if bold else cairo.FONT_WEIGHT_NORMAL)
+    c.set_font_size(size); c.set_source_rgba(col[0],col[1],col[2],al)
+    if sp:
+        w=sum(c.text_extents(ch).x_advance+sp for ch in s)-sp
+    else: w=c.text_extents(s).x_advance
+    if anchor=="c": x-=w/2
+    elif anchor=="r": x-=w
+    if sp:
+        for ch in s:
+            c.move_to(x,y); c.show_text(ch); x+=c.text_extents(ch).x_advance+sp
+    else:
+        c.move_to(x,y); c.show_text(s)
+    return w
+def rect(c,x,y,w,h,col,al=1.0,r=0):
+    c.set_source_rgba(col[0],col[1],col[2],al)
+    if r>0:
+        c.new_sub_path(); c.arc(x+w-r,y+r,r,-math.pi/2,0); c.arc(x+w-r,y+h-r,r,0,math.pi/2); c.arc(x+r,y+h-r,r,math.pi/2,math.pi); c.arc(x+r,y+r,r,math.pi,1.5*math.pi); c.close_path()
+    else: c.rectangle(x,y,w,h)
+    c.fill()
+def circ(c,x,y,r,col,al=1.0,stroke=0):
+    c.new_path(); c.set_source_rgba(col[0],col[1],col[2],al); c.arc(x,y,r,0,2*math.pi)
+    if stroke: c.set_line_width(stroke); c.stroke()
+    else: c.fill()
+def line(c,x1,y1,x2,y2,col,w=3,al=1.0,dash=None):
+    c.set_source_rgba(col[0],col[1],col[2],al); c.set_line_width(w)
+    if dash: c.set_dash(dash)
+    c.move_to(x1,y1); c.line_to(x2,y2); c.stroke(); c.set_dash([])
+def bg(c,col,vig=0.35):
+    c.set_source_rgb(*col); c.paint()
+    p=cairo.RadialGradient(W/2,H/2,H*0.35,W/2,H/2,H*0.95); p.add_color_stop_rgba(0,0,0,0,0); p.add_color_stop_rgba(1,0,0,0,vig)
+    c.set_source(p); c.paint()
+def tag(c,s,x,y,al=1.0,col=RED,size=24): txt(c,s,x,y,size,col,al,BODY,True,sp=4)
+def rule(c,x,y,w,al=1.0,col=RED): rect(c,x,y,w,4,col,al)
+def fade(g,a,b=None,fo=None,d=0.45):
+    # alpha: aparece en a, desaparece en b
+    v=pr(g,a,a+d)
+    if b is not None: v*=1-pr(g,b-d,b)
+    return v
+
+# ------------------------------------------------------------------ escenas
+TILES={"AK":(0,0),"ME":(10,0),"VT":(9,1),"NH":(10,1),"WA":(1,2),"ID":(2,2),"MT":(3,2),"ND":(4,2),"MN":(5,2),"IL":(6,2),"WI":(7,2),"MI":(8,2),"NY":(9,2),"MA":(10,2),
+"OR":(1,3),"NV":(2,3),"WY":(3,3),"SD":(4,3),"IA":(5,3),"IN":(6,3),"OH":(7,3),"PA":(8,3),"NJ":(9,3),"CT":(10,3),"CA":(1,4),"UT":(2,4),"CO":(3,4),"NE":(4,4),"MO":(5,4),"KY":(6,4),"WV":(7,4),"VA":(8,4),"MD":(9,4),"RI":(10,4),
+"AZ":(2,5),"NM":(3,5),"KS":(4,5),"AR":(5,5),"TN":(6,5),"NC":(7,5),"SC":(8,5),"DE":(10,5),"OK":(4,6),"LA":(5,6),"MS":(6,6),"AL":(7,6),"GA":(8,6),"HI":(0,7),"TX":(4,7),"FL":(9,7)}
+_rs=random.Random(7); _ord=list(TILES); _rs.shuffle(_ord); ORDER={k:i for i,k in enumerate(_ord)}
+def us_tiles(c,g):
+    bg(c,CARB)
+    tag(c,"ESTADOS UNIDOS",120,330,fade(g,140.6)); 
+    txt(c,"14 DE MAYO",120,440,104,CREAM,fade(g,140.9)); txt(c,"DE 2018",120,545,104,CREAM,fade(g,141.1))
+    rule(c,124,585,300,fade(g,141.6))
+    txt(c,"Una decisión de la Corte Suprema elimina",120,650,36,CREAM,fade(g,144.8)*0.85,BODY,False)
+    txt(c,"una barrera federal para autorizar",120,696,36,CREAM,fade(g,145.4)*0.85,BODY,False)
+    txt(c,"las apuestas deportivas.",120,742,36,CREAM,fade(g,146.0)*0.85,BODY,False)
+    txt(c,"Cada Estado establece sus propias reglas.",120,820,36,RED,fade(g,153.3)*1.0,BODY,True)
+    txt(c,"La competencia empresarial se intensifica.",120,880,32,CREAM,fade(g,157.0)*0.8,BODY,False)
+    s=70; x0=1010; y0=250
+    for k,(cx,cy) in TILES.items():
+        t=pr(g,150.9+ORDER[k]*0.14,151.3+ORDER[k]*0.14)
+        x=x0+cx*s; y=y0+cy*s
+        rect(c,x,y,s-8,s-8,mix((0.17,0.17,0.185),CREAM,t),fade(g,138.5),6)
+        txt(c,k,x+(s-8)/2,y+(s-8)/2+7,19,mix((0.40,0.40,0.42),CARB,t),fade(g,138.9),BODY,True,"c")
+    tag(c,"CADA CUADRO = UN ESTADO · MAPA ESQUEMÁTICO",x0,y0+8*s+30,fade(g,150.5),GREY,17)
+def bars_us(c,g):
+    bg(c,CARB); X=120; Wf=1620
+    tag(c,"ESTADOS UNIDOS · 2025",X,150,fade(g,163.9)); txt(c,"Apuestas deportivas legales",X,215,56,CREAM,fade(g,164.2))
+    p1=pr(g,167.7,173.9); txt(c,"APOSTADO",X,360,24,GREY,fade(g,167.3),BODY,True,sp=4)
+    rect(c,X,385,Wf*p1,150,CREAM,fade(g,167.3),4)
+    txt(c,f"≈ {fnum(167*p1)} mil millones USD",X,590,70,CREAM,fade(g,167.3))
+    p2=pr(g,176.5,180.7); txt(c,"INGRESOS BRUTOS PARA LOS OPERADORES",X,720,24,GREY,fade(g,176.2),BODY,True,sp=4)
+    rect(c,X,745,Wf*17/167*p2,150,RED,fade(g,176.2),4)
+    txt(c,f"≈ {fnum(17*p2)} mil millones USD",X+Wf*17/167+36,840,70,RED,fade(g,176.2))
+    txt(c,"Según el balance inicial de la industria · cifras redondeadas",X,1010,26,GREY,fade(g,174.2),BODY,False)
+def brazil(c,g):
+    bg(c,CARB); X=120
+    tag(c,"BRASIL · PRIMER SEMESTRE DE 2025",X,150,fade(g,186.7,209.3))
+    v=17.7*pr(g,189.4,195.0); txt(c,fnum(v,1)+" M",X,330,190,CREAM,fade(g,189.0,209.3))
+    cut=pr(g,198.5,200.5)
+    txt(c,"personas participando en plataformas de apuestas",X,400,38,CREAM,fade(g,196.3,209.3)*0.9,BODY,False)
+    txt(c,"de cuota fija autorizadas",X,448,38,CREAM,fade(g,196.5,209.3)*0.9,BODY,False)
+    n=int(177*pr(g,189.4,196.5)); cols=30
+    for i in range(n):
+        x=X+(i%cols)*38+10; y=520+(i//cols)*38
+        circ(c,x,y,11,mix(CREAM,(0.25,0.25,0.27),cut*0.6),fade(g,189.0,209.3))
+    ax=1080
+    txt(c,"≠",ax,330,200,RED,fade(g,198.5,209.3)*cut,HEAD,True)
+    txt(c,"NO ES DIRECTAMENTE",1150,455,40,CREAM,fade(g,198.6,209.3),BODY,True); txt(c,"COMPARABLE CON MÉXICO",1150,505,40,CREAM,fade(g,198.9,209.3),BODY,True)
+    for i,(w,t0) in enumerate([("MERCADOS",203.8),("POBLACIONES",205.0),("REGULACIONES",206.9),("MANERAS DE MEDIR",208.0)]):
+        a=fade(g,t0,209.3,d=0.3); txt(c,w,1150,640+i*84,54,CREAM,a); rule(c,1152,652+i*84,60*a,a)
+def encodat_intro(c,g):
+    bg(c,GREEN); X=130; E=71.3
+    tag(c,"MÉXICO · ENCUESTA NACIONAL · 2025",X,150,fade(g,55.3,E))
+    v=4*pr(g,55.3,60.4); txt(c,"≈ "+fnum(v,0 if v>=3.99 else 1)+" M",X,420,260,CREAM,fade(g,55.0,E))
+    txt(c,"de personas de 12 a 65 años",X,500,50,CREAM,fade(g,60.6,E),HEAD)
+    txt(c,"participaron en algún tipo de juego con apuestas",X,570,38,CREAM,fade(g,62.0,E)*0.9,BODY,False)
+    txt(c,"durante los últimos 12 meses",X,622,38,CREAM,fade(g,65.2,E)*0.9,BODY,False)
+    for m in range(12):
+        t=pr(g,65.3+m*0.22,65.6+m*0.22); rect(c,X+m*72,690,60,60,mix((0.14,0.25,0.19),CREAM,t),fade(g,65.0,E),6)
+    tag(c,"ENE",X,785,fade(g,65.3,E),(0.6,0.7,0.65),16); tag(c,"DIC",X+11*72,785,fade(g,65.3,E),(0.6,0.7,0.65),16)
+    rect(c,X,860,880,86,RED,fade(g,68.9,E),4)
+    txt(c,"JUEGOS CON APUESTAS EN GENERAL",X+30,914,34,CREAM,fade(g,68.9,E),BODY,True,sp=2)
+    txt(c,"No exclusivamente apuestas deportivas",X,990,30,CREAM,fade(g,70.0,E)*0.85,BODY,False)
+# ---------------------------------------------------------- moneda / margen
+def person(c,x,y,col,al):
+    circ(c,x,y-60,44,col,al); c.set_source_rgba(col[0],col[1],col[2],al); c.arc(x,y+80,86,math.pi,2*math.pi); c.fill()
+def bill(c,x,y,al=1.0,label="$100",w=250,h=116,col=(0.16,0.33,0.25)):
+    rect(c,x-w/2,y-h/2,w,h,col,al,10); rect(c,x-w/2+10,y-h/2+10,w-20,h-20,(0.96,0.93,0.88),al*0.0,6)
+    c.set_source_rgba(0.96,0.93,0.88,al*0.55); c.set_line_width(3); c.rectangle(x-w/2+10,y-h/2+10,w-20,h-20); c.stroke()
+    txt(c,label,x,y+16,48,CREAM,al,HEAD,True,"c")
+def coin(c,x,y,r,sy,face,al=1.0):
+    c.save(); c.translate(x,y); c.scale(1,max(0.04,abs(sy)))
+    circ(c,0,0,r,(0.78,0.62,0.30),al); circ(c,0,0,r*0.82,(0.86,0.72,0.42),al,stroke=5); circ(c,0,0,r*0.82,(0.78,0.62,0.30),al*0.0)
+    c.restore()
+    if abs(sy)>0.4 and face: txt(c,face,x,y+9,30,(0.35,0.25,0.08),al*pr(abs(sy),0.4,0.7),HEAD,True,"c",3)
+def coin_story(c,g):
+    bg(c,PAPER,0.18)
+    LX,RX,CY=440,1480,520; PX,PY=960,690
+    pa=pr(g,289.0,290.4); pb=pr(g,289.6,291.0)
+    # personas
+    person(c,LX,CY,INK,pa*0.95); person(c,RX,CY,INK,pb*0.95)
+    txt(c,"CARA",LX,CY+200,44,INK,pa,HEAD,True,"c",6); txt(c,"CRUZ",RX,CY+200,44,INK,pb,HEAD,True,"c",6)
+    # billetes → bote
+    m=pr(g,292.6,294.6)
+    for (sx,k) in ((LX,-1),(RX,1)):
+        x=sx+(PX+k*18-sx)*m; y=(CY-10)+(PY-(CY-10))*m
+        if g>=292.0 and g<316.2: bill(c,x,y-m*0*1,fade(g,292.0),w=250,h=116)
+    pot=fade(g,295.0,313.4)
+    if pot>0.01: txt(c,"$"+str(int(200*pr(g,295.0,296.2))),PX,PY-120,96,INK,pot,HEAD,True,"c")
+    # moneda y probabilidades (50 %)
+    cp=fade(g,294.8,303.4)
+    if cp>0.01:
+        coin(c,PX,180,60,1.0,"",cp)
+        b=pr(g,297.6,299.2)
+        rect(c,PX-340,280,330*b,26,INK,cp,4); rect(c,PX+10,280,330*b,26,RED,cp,4)
+        txt(c,"CARA  50 %",PX-175,345,32,INK,cp*b,BODY,True,"c"); txt(c,"CRUZ  50 %",PX+175,345,32,RED,cp*b,BODY,True,"c")
+        txt(c,"Moneda equilibrada · misma probabilidad",PX,395,26,INK,cp*pr(g,299.0,301.0)*0.8,BODY,False,"c")
+    # sin costo → el ganador recibe 200
+    if 301.7<=g<310.3:
+        a=fade(g,301.7,310.0,d=0.4); tag(c,"SIN COSTO POR PARTICIPAR",PX,230,a,RED,24) if False else None
+        txt(c,"SIN COSTO POR PARTICIPAR",PX,300,26,RED,a,BODY,True,"c",4)
+        w=pr(g,303.8,306.0)
+        txt(c,"+$200",LX+(PX-LX)*(1-w),CY-170+0,0,INK,0)  # (reservado)
+        txt(c,"+$200",LX,CY-190,88,(0.14,0.45,0.28),a*w,HEAD,True,"c")
+    # intermediario
+    im=pr(g,310.6,312.4)
+    if g>=310.2:
+        y=60+ (1-im)*(-120)
+        rect(c,PX-330,y+30,660,170,INK,1,14)
+        txt(c,"INTERMEDIARIO",PX,y+95,34,CREAM,1,HEAD,True,"c",6)
+        held=pr(g,313.0,315.2); txt(c,"$"+str(int(200*held)) if g<325.6 else "$10",PX,y+165,60,CREAM if g<325.6 else RED,1,HEAD,True,"c")
+    if 313.0<=g<316.0:
+        t=pr(g,313.0,315.0)
+        for k in (-1,1): bill(c,PX+k*18,PY+(160-PY)*t,1-pr(g,314.5,315.2),w=250,h=116)
+    if 315.2<=g<321.8: txt(c,"los mismos $200 · otra condición",PX,880,36,INK,fade(g,315.4,321.5),BODY,False,"c")
+    if 317.9<=g<326.2:
+        a=fade(g,317.9,326.0); txt(c,"RECIBE SOLO $190",LX,CY-190,56,INK,a,HEAD,True,"c"); line(c,LX-170,CY-150,LX+170,CY-150,RED,5,a)
+    # resultado (tras la caída de la moneda)
+    if g>=325.3:
+        r=pr(g,325.3,326.4); cx=PX
+        coin(c,PX,460,60,1.0,"CARA",r*(1-pr(g,327.2,328.2)))
+        fl=pr(g,326.0,327.6)
+        if g<333.0:
+            bill(c,PX+(LX-PX)*fl,200+ (CY-300-200)*fl+0,fade(g,326.0,330.8),label="$190",w=230,h=106,col=(0.14,0.45,0.28))
+        if 327.2<=g<333.0:
+            a=fade(g,327.2,333.4)
+            for i,(nm,xx) in enumerate((("SI SALE CARA",PX-290),("SI SALE CRUZ",PX+290))):
+                aa=a*pr(g,327.4+i*1.2,328.4+i*1.2)
+                rect(c,xx-265,790,530,210,(0.90,0.86,0.78),aa,12)
+                txt(c,nm,xx,835,24,INK,aa,BODY,True,"c",3)
+                txt(c,"ganador  $190",xx,900,40,INK,aa,BODY,True,"c")
+                txt(c,"intermediario  $10",xx,960,40,RED,aa,BODY,True,"c")
+            txt(c,"NO NECESITÓ ADIVINAR NADA",PX,560,44,INK,fade(g,330.5,333.2),HEAD,True,"c")
+    # ecuaciones y margen
+    if g>=333.0 and g<346.7:
+        a=1-pr(g,345.0,345.5) if g>=345.0 else 1.0
+        e1=pr(g,333.0,334.4); e2=pr(g,335.2,336.6)
+        txt(c,"$100 + $100 = $200",PX,450,76,INK,e1*a*(1-pr(g,337.6,338.2)),HEAD,True,"c")
+        txt(c,"→  $190  +  $10",PX,560,76,INK,e2*a*(1-pr(g,337.6,338.2)),HEAD,True,"c")
+        f=pr(g,337.8,339.0)
+        txt(c,"$10 ÷ $200",PX,470,60,INK,f*a*0.8,HEAD,True,"c"); 
+        txt(c,"5 %",PX,730,330,RED,f*a,HEAD,True,"c")
+        txt(c,"del total, sin importar el resultado",PX,810,36,INK,f*a*pr(g,339.2,340.2)*0.85,BODY,False,"c")
+        txt(c,"UNA DE LAS PIEZAS FUNDAMENTALES DEL NEGOCIO",PX,930,26,INK,fade(g,341.1,345.3)*0.8,BODY,True,"c",4)
+        k=pr(g,345.3,346.0)
+        if k>0: 
+            rect(c,0,0,W,H,PAPER,k); txt(c,"EL MARGEN",PX,640,200,INK,k,HEAD,True,"c"); rule(c,PX-110,680,220,k)
+    # cierre de pantalla: personas y bote desaparecen al llegar el margen
+def overround(c,g):
+    bg(c,PAPER,0.15); X=270; S=13.0
+    txt(c,"OVERROUND",960,220,110,INK,fade(g,376.5),HEAD,True,"c",6)
+    txt(c,"probabilidades implícitas en las cuotas de un operador",960,285,34,INK,fade(g,382.9)*0.8,BODY,False,"c")
+    segs=[("LOCAL",50,(0.17,0.17,0.18),383.1),("EMPATE",30,(0.45,0.44,0.42),384.6),("VISITANTE",25,(0.68,0.66,0.62),386.0)]
+    x=X; y=470; h=140
+    for nm,v,col,t0 in segs:
+        p=pr(g,t0,t0+0.9); w=v*S*p
+        rect(c,x,y,w,h,col,1); 
+        a=pr(g,t0+0.5,t0+1.1); txt(c,f"{v} %",x+v*S/2,y+h/2+16,48,CREAM if col[0]<0.5 else INK,a,HEAD,True,"c")
+        txt(c,nm,x+v*S/2,y-18,22,INK,a,BODY,True,"c",3); x+=v*S
+    tot=pr(g,388.1,390.5)
+    if g>=388.1: txt(c,f"suma: {int(round(105*tot))} %" ,X,700,64,RED if tot>0.99 else INK,1,HEAD,True)
+    ov=pr(g,390.5,391.9)
+    if ov>0:  # el excedente sobre el 100 %
+        rect(c,X+100*S,y,5*S*ov,h,RED,1)
+    l100=fade(g,392.2)
+    if l100>0:
+        line(c,X+100*S,y-70,X+100*S,y+h+50,INK,3,l100,[10,8]); txt(c,"100 %",X+100*S,y-90,30,INK,l100,BODY,True,"c")
+    ra=pr(g,396.7,398.4)
+    if ra>0:
+        rect(c,X,780,100*S*ra,40,(0.17,0.17,0.18),0.9*(1-pr(g,404.0,405.0)*0.0),4)
+        txt(c,"Las probabilidades reales de todos los resultados suman exactamente 100 %",X,860,32,INK,pr(g,397.5,399.5)*0.9,BODY,False)
+    mg=pr(g,404.0,406.0)
+    if mg>0:
+        txt(c,"≈ 5 puntos de margen incorporado",X+100*S+5*S/2+60,y+h+120,0,INK,0)
+        txt(c,"MARGEN",X+100*S+5*S/2,y+h+86,24,RED,mg,BODY,True,"c",4)
+        line(c,X+100*S+5*S/2,y+h+8,X+100*S+5*S/2,y+h+54,RED,4,mg)
+    ne=pr(g,409.0,411.0)
+    if ne>0:
+        rect(c,0,0,W,H,PAPER,ne*0.92)
+        txt(c,"MARGEN TEÓRICO",960,520,96,INK,ne,HEAD,True,"c"); txt(c,"≠",960,650,140,RED,ne,HEAD,True,"c"); txt(c,"GANANCIA FINAL",960,790,96,INK,ne,HEAD,True,"c")
+    txt(c,"EJEMPLO ILUSTRATIVO",X,1010,20,GREY,fade(g,383.0),BODY,True,"l",5)
+_rr=random.Random(11); RES=[ (_rr.random()*2-1) for _ in range(48)]
+def risk_book(c,g):
+    bg(c,(0.085,0.095,0.115)); X=140
+    txt(c,"LA GESTIÓN DEL RIESGO",X,180,84,CREAM,fade(g,437.4,451.6),HEAD,True)
+    rule(c,X+4,214,240,fade(g,437.8,451.6))
+    items=[("ESTIMAR","PROBABILIDADES",442.5),("VIGILAR","OBLIGACIONES ECONÓMICAS",444.9),("ADMINISTRAR","CONSECUENCIAS",447.2)]
+    for i,(a1,a2,t0) in enumerate(items):
+        a=fade(g,t0,451.6,d=0.5); x=X+i*590; rect(c,x,330,540,420,(0.12,0.135,0.16),a,12)
+        txt(c,a1,x+36,420,44,CREAM,a,HEAD,True); txt(c,a2,x+36,468,26,STEEL,a,BODY,True,sp=2)
+        for k in range(7):
+            hh=60+((k*37+i*53)%160)*pr(g,t0+0.3,t0+1.6); rect(c,x+36+k*66,700-hh,44,hh,mix(STEEL,RED,0.7 if (k+i)%5==0 else 0),a*0.9,3)
+    # resultados individuales
+    a=fade(g,451.6,466.9)
+    if a>0:
+        txt(c,"NO PUEDEN CONTROLAR EL RESULTADO DE CADA PARTIDO",X,200,44,CREAM,fade(g,451.6,456.6),HEAD,True)
+        txt(c,"PERO ORGANIZAN EL CONJUNTO",X,200,44,CREAM,fade(g,456.8,466.9),HEAD,True) if g>=456.6 else None
+        n=int(48*pr(g,452.2,458.5)); by=640; sc=170
+        line(c,X,by,X+48*34,by,GREY,2,a*0.7)
+        run=0; pts=[]
+        for i in range(n):
+            v=RES[i]; hh=v*sc; col=RED if v<0 else CREAM
+            rect(c,X+i*34,by-max(hh,0),24,abs(hh),col,a*0.85*(0.9 if g<456.8 else 0.35),2); run+=v; pts.append(run/(i+1))
+        if g>=456.8 and len(pts)>2:
+            k=pr(g,456.8,460.0); m=max(2,int(len(pts)*k)) if True else 2
+            c.set_source_rgba(*STEEL,a); c.set_line_width(6); 
+            for i in range(min(m,len(pts))):
+                px=X+i*34+12; py=by-pts[i]*sc*3
+                (c.move_to if i==0 else c.line_to)(px,py)
+            c.stroke()
+            txt(c,"PROMEDIO DEL CONJUNTO",X+48*34,by-300,26,STEEL,a*k,BODY,True,"r")
+        if g>=460.5:
+            b=fade(g,460.5,466.9)
+            rect(c,0,0,W,H,(0.085,0.095,0.115),b*0.94)
+            txt(c,"UNA APUESTA",560,560,64,CREAM,b,HEAD,True,"c"); circ(c,560,680,16,RED,b)
+            txt(c,"MILES DE OPERACIONES",1360,560,64,CREAM,b,HEAD,True,"c")
+            for i in range(160):
+                rr=random.Random(i); circ(c,1360+(rr.random()-0.5)*560*pr(g,461.5,463.5),700+(rr.random()-0.5)*220*pr(g,461.5,463.5),6,STEEL,b*0.8)
+    txt(c,"SIMULACIÓN ILUSTRATIVA",X,1010,20,GREY,fade(g,451.6,466.9),BODY,True,"l",5)
+def ratio100(c,g):
+    bg(c,PAPER,0.18); X=150; Y=270; S=64
+    tag(c,"ESTADOS UNIDOS · 2025 · APUESTAS DEPORTIVAS",X,170,fade(g,472.2),INK,22)
+    n=int(100*pr(g,473.0,478.0))
+    for i in range(100):
+        r_,cc=divmod(i,10); filled=i<n
+        red=(i>=90) and g>=486.6 and (i-90)<int(10*pr(g,486.6,490.6)+0.99)
+        col=RED if red else (INK if filled else (0.85,0.82,0.76))
+        rect(c,X+cc*S,Y+r_*S,S-10,S-10,col,1,4)
+    txt(c,"≈ 167 000 millones USD",800,330,64,INK,fade(g,472.2,478.7),HEAD)
+    txt(c,"apostados en deportes",800,385,36,INK,fade(g,473.0,478.7)*0.85,BODY,False)
+    txt(c,"≈ 17 000 millones USD",800,330,64,RED,fade(g,478.7,486.6),HEAD)
+    txt(c,"ingresos brutos de los operadores",800,385,36,INK,fade(g,479.0,486.6)*0.85,BODY,False)
+    k=fade(g,486.6,505.4)
+    txt(c,"≈ 10 USD",800,330,110,RED,k,HEAD); txt(c,"de ingresos brutos por cada 100 USD apostados",800,385,36,INK,k*0.9,BODY,False)
+    for i,(t,t0) in enumerate([("que cada cliente perdió exactamente 10 USD",491.9),("que cada empresa obtuvo esa misma proporción",496.0),("que esos ingresos sean íntegramente beneficios",500.0)]):
+        a=fade(g,t0,505.4,d=0.4)
+        txt(c,"NO SIGNIFICA",800,520+i*130,22,RED,a,BODY,True,sp=4); txt(c,t,800,566+i*130,38,INK,a,HEAD)
+def costs3(c,g):
+    bg(c,CARB); X=150; BW=1600
+    tag(c,"INGRESOS BRUTOS",X,200,fade(g,505.0,516.1)); rect(c,X,230,BW,120,RED,fade(g,505.0,516.1),4)
+    costs=[("EMPLEADOS",505.4),("LICENCIAS",509.3),("INFRAESTRUCTURA TECNOLÓGICA",510.2),("IMPUESTOS",511.4),("PUBLICIDAD",512.2),("SERVICIOS FINANCIEROS",513.2),("MUCHOS OTROS COSTOS",514.7)]
+    x=X; ws=[220,200,300,230,230,260,220]
+    for (nm,t0),w in zip(costs,ws):
+        p=pr(g,t0,t0+0.6); a=fade(g,505.0,516.1)
+        rect(c,x,230,w*p,120,(0.10,0.10,0.11),a*0.85*(1 if p>0.9 else 1),0)
+        txt(c,nm,x+12,305+0,24,CREAM,a*pr(g,t0+0.3,t0+0.9),BODY,True)
+        x+=w
+    txt(c,"ILUSTRATIVO · SIN CIFRAS REALES DE OPERADORES",X,400,22,GREY,fade(g,506.0,516.1),BODY,True,"l",4)
+    for i,(t,t0) in enumerate([("TOTAL APOSTADO",516.1),("INGRESOS BRUTOS",517.6),("GANANCIAS FINALES",519.1)]):
+        a=fade(g,t0,522.7); x=X+i*560
+        rect(c,x,500,500,260,(0.12,0.12,0.13),a,12); txt(c,t,x+250,650,36,CREAM,a,HEAD,True,"c")
+        rect(c,x+30,610,440,0,CREAM,0)
+        if i<2: txt(c,"≠",x+530,665,90,RED,a*pr(g,t0+0.4,t0+1.0),HEAD,True,"c")
+    txt(c,"TRES COSAS DIFERENTES",960,900,70,CREAM,fade(g,519.9,522.7),HEAD,True,"c")
+def loss_chase(c,g):
+    bg(c,WARM,0.4); X=150
+    A=(g<724.4)
+    if g<725.0:
+        tag(c,"FIN DE SEMANA",X,230,fade(g,714.7,724.8),AMBER)
+        txt(c,"200 pesos",X,340,130,CREAM,fade(g,715.0,724.8))
+        txt(c,"una cantidad aceptable para entretenerse",X,400,36,CREAM,fade(g,719.6,724.8)*0.85,BODY,False)
+        d=pr(g,722.8,724.2); rect(c,X,470,1500,110,(0.2,0.15,0.12),fade(g,715.0,724.8),6)
+        rect(c,X,470,1500*(1-d),110,AMBER,fade(g,715.0,724.8),6)
+        txt(c,"pierde ese dinero",X,680,70,RED,fade(g,722.8,724.8)*pr(g,722.9,723.6),HEAD)
+    else:
+        a=fade(g,729.7,745.2)
+        tag(c,"LA SIGUIENTE DECISIÓN",X,160,a,AMBER)
+        # eje: decisión 1 empieza en 0; decisión 2 empieza en -200
+        y0=470; line(c,X,y0,X+1500,y0,GREY,2,a*0.7); txt(c,"0",X-40,y0+10,34,GREY,a,BODY,True,"r")
+        circ(c,X+260,y0,18,CREAM,a); txt(c,"DECISIÓN 1",X+260,y0-48,24,CREAM,a,BODY,True,"c",3)
+        d=pr(g,730.4,731.8); circ(c,X+260,y0+d*0,0,CREAM,0)
+        line(c,X+260,y0,X+260+ (700-260)*d,y0+260*d,RED,6,a)
+        e=pr(g,731.7,733.0)
+        circ(c,X+700,y0+260,18,RED,a*e); txt(c,"−200",X+700,y0+330,60,RED,a*e,HEAD,True,"c")
+        txt(c,"DECISIÓN 2",X+700,y0+210,24,CREAM,a*e,BODY,True,"c",3)
+        txt(c,"quiere recuperarlo",X+800,y0+270,0,CREAM,0)
+        txt(c,"La decisión ya no comienza desde cero.",X,830,56,CREAM,fade(g,734.5,740.0),HEAD)
+        txt(c,"Está condicionada por una experiencia anterior.",X,890,34,CREAM,fade(g,737.2,740.0)*0.85,BODY,False)
+        k=pr(g,740.1,741.4)
+        if k>0:
+            rect(c,0,0,W,H,WARM,k*0.96); txt(c,"PERSECUCIÓN",960,500,170,CREAM,k,HEAD,True,"c"); txt(c,"DE PÉRDIDAS",960,680,170,RED,k,HEAD,True,"c")
+def enc_bars(c,g):
+    bg(c,PAPER,0.18); X=170; E=907.7
+    if g<877.0:
+        tag(c,"ENCUESTA NACIONAL DE CONSUMO DE DROGAS, ALCOHOL Y TABACO · 2025",X,170,fade(g,860.8,877.0),INK,20)
+        txt(c,"≈ 4 M",X,520,300,INK,fade(g,862.0,877.0),HEAD); txt(c,"de personas · juegos con apuestas · últimos 12 meses",X,600,40,INK,fade(g,866.0,877.0)*0.85,BODY,False)
+        return
+    tag(c,"SEPARADO POR EDADES",X,170,fade(g,877.7,907.7),INK,22)
+    by=860; sc=84
+    pa=pr(g,881.4,885.8); pb=pr(g,886.9,892.8)
+    rect(c,X+80,by-3.9*sc*pa,300,3.9*sc*pa,INK,fade(g,877.7,907.7),4); rect(c,X+500,by-6.9*sc*pb,300,6.9*sc*pb,RED,fade(g,877.7,907.7),4)
+    txt(c,fnum(3.9*pa,1)+" %",X+230,by-3.9*sc*pa-24,64,INK,fade(g,880.8,907.7)*pa,HEAD,True,"c"); txt(c,fnum(6.9*pb,1)+" %",X+650,by-6.9*sc*pb-24,64,RED,fade(g,886.5,907.7)*pb,HEAD,True,"c")
+    txt(c,"ADULTOS",X+230,by+46,26,INK,fade(g,880.0,907.7),BODY,True,"c",4); txt(c,"18 a 65 años",X+230,by+84,28,INK,fade(g,880.0,907.7)*0.8,BODY,False,"c")
+    txt(c,"ADOLESCENTES",X+650,by+46,26,RED,fade(g,886.0,907.7),BODY,True,"c",4); txt(c,"12 a 17 años",X+650,by+84,28,INK,fade(g,886.0,907.7)*0.8,BODY,False,"c")
+    txt(c,"Una cifra considerablemente superior",1060,400,40,INK,fade(g,893.4,907.7),HEAD)
+    rect(c,1060,520,760,70,INK,fade(g,896.4,907.7),4); txt(c,"JUEGOS CON APUESTAS EN GENERAL",1085,566,28,CREAM,fade(g,896.4,907.7),BODY,True,"l",2)
+    for i,(t,t0) in enumerate([("que usaran plataformas deportivas",899.7),("que la publicidad fuera la causa directa",903.8)]):
+        a=fade(g,t0,907.7,d=0.4); txt(c,"NO DEMUESTRAN",1060,690+i*120,22,RED,a,BODY,True,"l",4); txt(c,t,1060,736+i*120,36,INK,a,HEAD)
+_dr=random.Random(5); DOTS=[(_dr.random(),_dr.random()) for _ in range(420)]
+def data_flow(c,g):
+    bg(c,BLUE,0.4); cx,cy=560,560
+    circ(c,cx,cy,70,CREAM,fade(g,960.4,978.1)); txt(c,"UNA PERSONA",cx,cy+130,24,CREAM,fade(g,960.8,970.4),BODY,True,"c",4)
+    nodes=[("HORARIOS",963.1,-0.9),("TRANSACCIONES",964.1,-0.3),("PREFERENCIAS",965.1,0.3),("FRECUENCIA DE USO",966.5,0.9)]
+    for nm,t0,a_ in nodes:
+        p=pr(g,t0,t0+0.8); al=fade(g,t0,970.4,d=0.5)
+        ex=cx+360+180*abs(a_)*0; ey=cy+a_*230
+        line(c,cx+70,cy,cx+70+(1000-cx-70)*p+ (0),cy+(ey-cy)*p,STEEL,3,al*0.7)
+        rect(c,1000,ey-30,520,60,(0.12,0.15,0.2),al*p,8); txt(c,nm,1030,ey+9,28,CREAM,al*p,BODY,True,"l",3)
+    m=pr(g,970.4,974.0)
+    if m>0:
+        rect(c,0,0,W,H,BLUE,m*0.95)
+        n=int(len(DOTS)*pr(g,970.6,974.0))
+        for i in range(n): circ(c,200+DOTS[i][0]*1520,180+DOTS[i][1]*700,7,mix(STEEL,CREAM,0.3),m*0.9)
+        txt(c,"MILLONES DE USUARIOS",960,980,34,CREAM,fade(g,971.0,977.0),BODY,True,"c",6)
+    d=pr(g,977.4,978.0)
+    if d>0:
+        rect(c,0,0,W,H,BLUE,d*0.82); txt(c,"DATOS",960,640,240,CREAM,d,HEAD,True,"c",10); rule(c,860,690,200,d)
+def ukgc(c,g):
+    bg(c,COOL,0.15); X=170; Wf=1580
+    tag(c,"GRAN BRETAÑA · INVESTIGACIÓN DEL REGULADOR",X,170,fade(g,1039.2,1074.5),INK,22)
+    if g<1058.0:
+        a=fade(g,1042.9,1058.0); p=pr(g,1043.2,1046.8)
+        txt(c,"≈ "+fnum(15*p)+" millones",X,330,130,INK,a,HEAD); txt(c,"de cuentas activas durante 2024",X,390,40,INK,a*0.9,BODY,False)
+        rect(c,X,470,Wf*p,120,INK,a,4)
+        r=pr(g,1047.3,1050.0)
+        if r>0:
+            rect(c,X,470,Wf*0.043*r,120,RED,a,0)
+            line(c,X+Wf*0.0215,590,X+Wf*0.0215,690,RED,3,a*r)
+            txt(c,"más de 640 000",X,770,100,RED,a*r,HEAD); txt(c,"con algún tipo de restricción comercial",X,825,40,INK,a*r*0.9,BODY,False)
+    else:
+        a=fade(g,1058.0,1074.5)
+        txt(c,"CUENTAS CON GANANCIAS ACUMULADAS",X,260,26,INK,a,BODY,True,"l",4)
+        p1=pr(g,1059.6,1062.0); p2=pr(g,1066.3,1068.8)
+        for i in range(4): rect(c,X+i*130,360,110,110,RED if i==0 else (0.80,0.81,0.82),a*p1,6)
+        txt(c,"Una de cada cuatro",X,540,60,INK,a*p1,HEAD); txt(c,"entre todas las cuentas activas",X,590,32,INK,a*p1*0.85,BODY,False)
+        for i in range(2): rect(c,X+900+i*130,360,110,110,RED if i==0 else (0.80,0.81,0.82),a*p2,6)
+        txt(c,"Cerca de una de cada dos",X+900,540,60,INK,a*p2,HEAD); txt(c,"entre las cuentas restringidas",X+900,590,32,INK,a*p2*0.85,BODY,False)
+        k=pr(g,1072.1,1073.3); txt(c,"UNA DIFERENCIA CONSIDERABLE",960,860,64,INK,a*k,HEAD,True,"c")
+        txt(c,"ASOCIACIÓN OBSERVADA · NO ES UNA RELACIÓN CAUSAL",960,930,22,GREY,a*k,BODY,True,"c",4)
+def flutter(c,g):
+    bg(c,CARB,0.4); X=150; E=1136.8
+    tag(c,"INFORMACIÓN FINANCIERA PÚBLICA · 2025",X,170,fade(g,1114.3,E),STEEL)
+    txt(c,"FLUTTER ENTERTAINMENT",X,270,72,CREAM,fade(g,1114.8,E),HEAD,True)
+    v=1000*pr(g,1120.0,1125.2)
+    txt(c,"≈ "+fnum(v)+" M USD",X,560,230,CREAM,fade(g,1119.8,E),HEAD)
+    txt(c,"en gastos de tecnología, investigación y desarrollo",X,630,40,CREAM,fade(g,1122.0,E)*0.9,BODY,False)
+    txt(c,"Cifra del conjunto de sus actividades empresariales",X,760,36,CREAM,fade(g,1125.5,E)*0.85,BODY,False)
+    rect(c,X,810,820,70,RED,fade(g,1129.9,E),4); txt(c,"NO EXCLUSIVAMENTE APUESTAS DEPORTIVAS",X+24,856,26,CREAM,fade(g,1129.9,E),BODY,True,"l",2)
+    txt(c,"Nos permite comprender la dimensión tecnológica de este negocio",X,960,32,STEEL,fade(g,1132.6,E),BODY,False)
+def data_uses(c,g):
+    bg(c,BLUE,0.4); X=150
+    if g<1184.4:
+        a=fade(g,1159.0,1184.4)
+        items=[("TRANSACCIONES",1159.2),("PREFERENCIAS",1163.7),("HORARIOS DE CONEXIÓN",1169.2),("CAMBIOS EN SU ACTIVIDAD",1170.9)]
+        for i,(nm,t0) in enumerate(items):
+            al=fade(g,t0,1173.8,d=0.4); rect(c,X,230+i*110,760,76,(0.12,0.15,0.20),al,8); txt(c,nm,X+28,280+i*110,30,CREAM,al,BODY,True,"l",3)
+        dd=fade(g,1173.8,1177.0); circ(c,X+380,780,10,CREAM,dd); txt(c,"cada dato, por sí solo, parece insignificante",X,900,38,CREAM,dd*0.9,BODY,False)
+        m=pr(g,1177.2,1181.0)
+        if m>0:
+            rect(c,0,0,W,H,BLUE,m*0.95)
+            for i in range(len(DOTS)):
+                if i<len(DOTS)*m: circ(c,150+DOTS[i][0]*1620,150+DOTS[i][1]*720,6,mix(STEEL,CREAM,0.35),m*0.9)
+            txt(c,"MILLONES DE USUARIOS · MILLONES DE DATOS",960,1000,30,CREAM,fade(g,1177.5,1184.4),BODY,True,"c",5)
+        v=pr(g,1181.0,1182.2)
+        if v>0:
+            rect(c,0,0,W,H,BLUE,v*0.8); txt(c,"ENORME VALOR",960,520,150,CREAM,v,HEAD,True,"c"); txt(c,"COMERCIAL",960,670,150,RED,v,HEAD,True,"c")
+    else:
+        tag(c,"LOS MISMOS DATOS TAMBIÉN PUEDEN USARSE PARA",X,170,fade(g,1184.4,1201.2),STEEL,22)
+        for i,(nm,t0) in enumerate([("IDENTIFICAR POSIBLES FRAUDES",1184.8),("GESTIONAR RIESGOS",1187.8),("DETECTAR SEÑALES DE PROBLEMAS DE JUEGO",1189.6)]):
+            al=fade(g,t0,1201.2,d=0.45); rect(c,X,250+i*150,1620,110,(0.12,0.15,0.20),al,10); rule(c,X,250+i*150,12,al); 
+            txt(c,nm,X+50,325+i*150,48,CREAM,al,HEAD)
+        k=fade(g,1192.6,1201.2); txt(c,"ALGUNOS REGULADORES EXIGEN A LOS OPERADORES",X,780,34,CREAM,k*0.9,BODY,False)
+        txt(c,"mecanismos para identificar señales de riesgo y proteger al consumidor",X,830,34,CREAM,fade(g,1194.8,1201.2)*0.9,BODY,False)
+def motto(c,g):
+    bg(c,CARB,0.4); a=pr(g,1388.5,1389.3)
+    txt(c,"ESTO ES ARCHIVO NEXO",960,470,34,CREAM,a*0.9,BODY,True,"c",12)
+    rule(c,880,505,160,a)
+    b=pr(g,1389.4,1390.8); txt(c,"TODA HISTORIA TIENE",960,640,92,CREAM,b,HEAD,True,"c"); txt(c,"ALGO OCULTO",960,750,92,RED,b,HEAD,True,"c")
+    f=1-pr(g,1394.0,1394.7); 
+    if f<1: c.set_source_rgba(0,0,0,1-f); c.paint()
+SCENES={k:v for k,v in globals().items() if callable(v) and k in "us_tiles bars_us brazil encodat_intro coin_story overround risk_book ratio100 costs3 loss_chase enc_bars data_flow ukgc flutter data_uses motto".split()}
+def render(scene,t0,t1,out,fps=30):
+    n=int(round((t1-t0)*fps)); s=cairo.ImageSurface(cairo.FORMAT_ARGB32,W,H); c=cairo.Context(s)
+    c.set_antialias(cairo.ANTIALIAS_BEST)
+    p=subprocess.Popen(["ffmpeg","-v","error","-y","-f","rawvideo","-pix_fmt","bgra","-s",f"{W}x{H}","-r",str(fps),"-i","-","-an","-c:v","libx264","-preset","veryfast","-crf","14","-pix_fmt","yuv420p","-threads","2",out],stdin=subprocess.PIPE)
+    for k in range(n):
+        c.set_source_rgb(0,0,0); c.paint(); SCENES[scene](c,t0+k/fps); s.flush(); p.stdin.write(bytes(s.get_data()))
+    p.stdin.close(); p.wait()
+def still(scene,g,out):
+    s=cairo.ImageSurface(cairo.FORMAT_ARGB32,W,H); c=cairo.Context(s); SCENES[scene](c,g); s.write_to_png(out)
+# ------------------------------------------------------- overlays PNG
+def overlay(style,lines,out):
+    s=cairo.ImageSurface(cairo.FORMAT_ARGB32,W,H); c=cairo.Context(s)
+    if style in("cap","chap"):
+        p=cairo.LinearGradient(0,H*0.5,0,H); p.add_color_stop_rgba(0,0,0,0,0); p.add_color_stop_rgba(1,0.03,0.03,0.035,0.78); c.set_source(p); c.paint()
+        y=H-110-(len(lines)-1)*84
+        lab=lines[0] if style=="cap" else lines[0]
+        if style=="chap":
+            tag(c,lines[0],120,y-90,1,RED,26); 
+            for i,l in enumerate(lines[1:]): txt(c,l,120,y+i*84,72,CREAM,1,HEAD)
+            rule(c,124,y-62,200)
+        else:
+            tag(c,lines[0],120,y-70,1,RED,24)
+            for i,l in enumerate(lines[1:]): txt(c,l,120,y+i*72,60,CREAM,1,HEAD)
+    elif style=="big":
+        c.set_source_rgba(0.03,0.03,0.035,0.58); c.paint()
+        n=len(lines); y=H/2-(n-1)*70+30
+        for i,l in enumerate(lines): txt(c,l,W/2,y+i*140,92,CREAM if i%2==0 else RED,1,HEAD,True,"c")
+    elif style=="corner":
+        txt(c,lines[0],W-70,H-52,18,CREAM,0.78,BODY,True,"r",4)
+    elif style=="word":
+        p=cairo.LinearGradient(0,H*0.55,0,H); p.add_color_stop_rgba(0,0,0,0,0); p.add_color_stop_rgba(1,0.03,0.03,0.035,0.7); c.set_source(p); c.paint()
+        sz=150 if len(lines[0])<=12 else 96
+        txt(c,lines[0],120,H-120,sz,CREAM,1,HEAD); rule(c,126,H-90,220)
+        if len(lines)>1: txt(c,lines[1],120,H-48,30,CREAM,0.85,BODY,False)
+    s.write_to_png(out)
+if __name__=="__main__":
+    if sys.argv[1]=="still": still(sys.argv[2],float(sys.argv[3]),sys.argv[4])
+    else: render(sys.argv[1],float(sys.argv[2]),float(sys.argv[3]),sys.argv[4])
+import sys, math, random
+sys.path.insert(0,"/home/user/OpenMontage/projects/imperio-apuestas/work/full")
+import cairo
+from anim import *
+import anim
+lerp=lambda a,b,t:a+(b-a)*t
+def bez(p0,p1,p2,t): u=1-t; return (u*u*p0[0]+2*u*t*p1[0]+t*t*p2[0], u*u*p0[1]+2*u*t*p1[1]+t*t*p2[1])
+def limb(c,x1,y1,x2,y2,w,col,al=1.0):
+    c.set_source_rgba(col[0],col[1],col[2],al); c.set_line_width(w); c.set_line_cap(cairo.LINE_CAP_ROUND); c.move_to(x1,y1); c.line_to(x2,y2); c.stroke()
+def person2d(c,x,y,s=1.0,shirt=(.20,.42,.33),skin=(.86,.68,.55),hair=(.13,.09,.07),armL=0.0,armR=0.0,bob=0.0,suit=False,glass=False,al=1.0,look=0.0,smile=0.5,hl=None,hr=None):
+    yb=y+bob
+    rect(c,x-80*s,yb-190*s,160*s,230*s,shirt,al,36*s)
+    if suit:
+        c.set_source_rgba(.95,.93,.88,al); c.move_to(x-22*s,yb-190*s); c.line_to(x+22*s,yb-190*s); c.line_to(x,yb-120*s); c.close_path(); c.fill()
+        c.set_source_rgba(*RED,al); c.move_to(x-7*s,yb-186*s); c.line_to(x+7*s,yb-186*s); c.line_to(x+10*s,yb-130*s); c.line_to(x,yb-112*s); c.line_to(x-10*s,yb-130*s); c.close_path(); c.fill()
+    rect(c,x-16*s,yb-215*s,32*s,34*s,mix(skin,(0,0,0),.15),al)
+    circ(c,x,yb-250*s,46*s,skin,al)
+    c.set_source_rgba(hair[0],hair[1],hair[2],al); c.arc(x,yb-256*s,48*s,math.pi*1.0,math.pi*2.0); c.fill()
+    for dx in (-17,17): circ(c,x+dx*s+look*5*s,yb-246*s,4.5*s,(.10,.08,.07),al)
+    if glass:
+        c.set_source_rgba(.1,.08,.07,al); c.set_line_width(3*s)
+        for dx in (-17,17): c.arc(x+dx*s,yb-246*s,12*s,0,2*math.pi); c.stroke()
+    c.set_source_rgba(.28,.11,.09,al); c.set_line_width(3.6*s); c.arc(x,yb-236*s+ (1-smile)*6*s,13*s,math.pi*0.12,math.pi*0.88); c.stroke()
+    hands=[]
+    for side,arm,ov in ((-1,armL,hl),(1,armR,hr)):
+        sx=x+side*76*s; sy=yb-168*s
+        hx=lerp(x+side*112*s,x+side*128*s,arm); hy=lerp(yb-30*s,yb-300*s,arm)
+        if ov: hx,hy=ov
+        limb(c,sx,sy,hx,hy,30*s,shirt,al); circ(c,hx,hy,17*s,skin,al); hands.append((hx,hy))
+    return hands
+def sheet(c,x,y,w=150,h=70,val="100",col=(.16,.33,.25),al=1.0,rot=0.0):
+    c.save(); c.translate(x,y); c.rotate(rot)
+    rect(c,-w/2,-h/2+4,w,h,(0,0,0),al*0.18,8); rect(c,-w/2,-h/2,w,h,col,al,8)
+    c.set_source_rgba(.96,.93,.88,al*.5); c.set_line_width(max(1.5,w/70)); c.rectangle(-w/2+h*.12,-h/2+h*.12,w-h*.24,h-h*.24); c.stroke()
+    txt(c,val,0,h*0.2,h*0.56,CREAM,al,HEAD,True,"c"); c.restore()
+def coin_obj(c,x,y,r,spin,face,al=1.0):
+    sy=abs(math.cos(spin)); c.save(); c.translate(x,y); c.scale(1,max(0.06,sy))
+    circ(c,0,0,r,(.74,.58,.27),al); circ(c,0,0,r*.84,(.86,.72,.42),al,stroke=max(2,r/12)); c.restore()
+    if sy>0.55 and face: txt(c,face,x,y+r*0.17,r*0.42,(.36,.25,.08),al*sm((sy-.55)/.3),HEAD,True,"c",2)
+def table_scene(c,g=None):
+    # pared y piso
+    c.set_source_rgb(*PAPER); c.paint()
+    p=cairo.LinearGradient(0,0,0,H); p.add_color_stop_rgba(0,.93,.89,.82,1); p.add_color_stop_rgba(.62,.88,.83,.74,1); c.set_source(p); c.paint()
+    rect(c,0,860,W,220,(.30,.22,.17),1)
+def table_front(c,al=1.0):
+    c.set_source_rgba(.52,.36,.24,al); c.move_to(250,642); c.line_to(1670,642); c.line_to(1740,708); c.line_to(180,708); c.close_path(); c.fill()
+    rect(c,180,708,1560,40,(.36,.24,.16),al); rect(c,240,748,60,332,(.30,.20,.13),al); rect(c,1620,748,60,332,(.30,.20,.13),al)
+def inter_sign(c,txt_,a):
+    rect(c,700,210,520,84,INK,a,12); txt(c,txt_,960,266,34,CREAM,a,HEAD,True,"c",5)
+    line(c,780,150,780,210,GREY,4,a); line(c,1140,150,1140,210,GREY,4,a)
+ANA=(560,716); BETO=(1360,716); POT=(960,676); DESK=(960,604); TRAY=(960,690)
+def chars(c,g,win=None,celeb=None,show_i=True,sign="INTERMEDIARIO",lt=None):
+    en=pr(g,286.3,289.0); ax=lerp(-250,ANA[0],en); bx=lerp(2170,BETO[0],en)
+    bobw=math.sin(g*5)*3*(1-en) if en<1 else 0
+    # brazos
+    aA=0.0; bA=0.0
+    if g>=289.7: aA=0.7*pr(g,289.7,290.4)*(1-pr(g,292.0,292.4))
+    if g>=290.7: bA=0.7*pr(g,290.7,291.4)*(1-pr(g,292.0,292.4))
+    return ax,bx,aA,bA
+def pre_scene(c,g):
+    table_scene(c)
+    ax,bx,aA,bA=chars(c,g)
+    # intermediario (detrás del bote)
+    im=pr(g,310.4,312.2)
+    # manos que ofrecen billete
+    off=pr(g,292.2,292.7)*(1-pr(g,294.6,294.9))
+    aHand=(ax+100,ANA[1]-60-off*40) ; bHand=(bx-100,BETO[1]-60-off*40)
+    celeb=pr(g,305.0,305.6)*(1-pr(g,307.4,307.8))
+    ana_arm=aA+celeb*0.9
+    person2d(c,ax,ANA[1],1.0,(.20,.42,.33),armL=ana_arm,armR=0.0,bob=bobw_(g)+(-14*math.sin(min(1,max(0,(g-305.0)))*9)*celeb),smile=0.9 if celeb else 0.5,look=0.4)
+    person2d(c,bx,BETO[1],1.0,(.62,.20,.20),skin=(.78,.58,.46),hair=(.2,.14,.1),armR=bA,bob=bobw_(g+1),look=-0.4)
+    # etiquetas CARA / CRUZ
+    a1=pr(g,289.7,290.4)*(1-pr(g,298.0,298.4)); a2=pr(g,290.7,291.4)*(1-pr(g,298.0,298.4))
+    if a1>0: coin_obj(c,ax,ANA[1]-440,38,0,"C",a1); txt(c,"CARA",ax,ANA[1]-370,34,INK,a1,HEAD,True,"c",5)
+    if a2>0: coin_obj(c,bx,BETO[1]-440,38,math.pi*0.5*0.0,"X",a2); txt(c,"CRUZ",bx,BETO[1]-370,34,INK,a2,HEAD,True,"c",5)
+    if im>0:
+        person2d(c,960,DESK[1]+8,0.74,(.12,.12,.14),suit=True,glass=True,al=im,bob=(1-im)*-200,look=0)
+        inter_sign(c,sign_(g),im)
+    table_front(c)
+    if im>0: rect(c,790,DESK[1]-8,340,42,(.16,.12,.10),im,6)
+    # manos delanteras para billetes y objetos
+    # --- billetes
+    bills=[]
+    for k,(hand,side) in enumerate(((aHand,ANA),(bHand,BETO))):
+        sx=hand[0]; t1=pr(g,292.6,294.6)
+        if g>=292.3:
+            dst=(POT[0]+(k*2-1)*70,POT[1]-10-k*4)
+            pos=bez(hand,((hand[0]+dst[0])/2,hand[1]-130),dst,t1)
+            bills.append((pos,k))
+    pot_pos=[]
+    for pos,k in bills:
+        x,y=pos
+        if g>=305.0 and g<309.6:   # hacia Ana (hipótesis sin costo) y regreso
+            ta=pr(g,305.0,306.8) if g<307.8 else 1-pr(g,307.8,309.6)
+            dst=(ANA[0]+130,ANA[1]-210)
+            x,y=bez((POT[0]+(k*2-1)*70,POT[1]-10-k*4),((POT[0]+dst[0])/2,POT[1]-260),dst,ta)
+        if g>=313.0:
+            td=pr(g,313.0,315.4)
+            x,y=bez((POT[0]+(k*2-1)*70,POT[1]-10-k*4),((POT[0]+DESK[0])/2+(k*2-1)*120,POT[1]-170),(DESK[0]+(k*2-1)*80,DESK[1]-30),td)
+        if g<316.6: sheet(c,x,y,150,70,"100",al=pr(g,292.3,292.6),rot=(k*2-1)*0.05)
+    # moneda
+    if g>=294.8 and g<299.4: pass
+    # balanza (probabilidades equilibradas)
+    bal=pr(g,296.0,296.7)*(1-pr(g,303.0,303.4))
+    if bal>0.01:
+        pv=(960,300); th=0.30*math.exp(-(max(0,g-297.4))*1.6)*math.cos((g-297.4)*7) if g>=297.4 else 0.30*math.sin((g-296.0)*3)
+        line(c,960,300,960,470,INK,10,bal)
+        for sgn,nm,col in ((-1,"CARA",INK),(1,"CRUZ",INK)):
+            ex=960+sgn*250*math.cos(th); ey=300+sgn*250*math.sin(th)
+            line(c,960,300,ex,ey,INK,8,bal)
+            for d in (-60,60): line(c,ex,ey,ex+d,ey+120,GREY,3,bal)
+            rect(c,ex-85,ey+116,170,18,INK,bal,8); coin_obj(c,ex,ey+98,34,0,"C" if sgn<0 else "X",bal)
+            txt(c,"50 %",ex,ey+176,36,RED,bal*pr(g,298.2,299.0),HEAD,True,"c")
+        circ(c,960,300,16,RED,bal)
+    # ---- 20 hojas de $10 sobre el escritorio del intermediario
+    if g>=316.4:
+        k=pr(g,316.4,317.2); go=pr(g,317.9,319.8)
+        for i in range(20):
+            x=DESK[0]-190+i*20+0.0; y=DESK[1]-26
+            if i<19 and g>=317.9: x,y=bez((x,y),(x,y+170),(TRAY[0]-170+i*18,TRAY[1]-26+((i%3)*-2)),go)
+            if g>=325.3+0.4 and i<19: x,y=bez((TRAY[0]-170+i*18,TRAY[1]-26),(960,TRAY[1]+40),(ANA[0]+110+i*3,ANA[1]-215-i*2),pr(g,326.0,327.4)) if False else (x,y)
+            sheet(c,x,y,64,32,"10",col=((.60,.18,.18) if i==19 else (.16,.33,.25)),al=k)
+        if g>=317.9:
+            rect(c,TRAY[0]-200,TRAY[1]-8,400,16,(.25,.17,.11),go,6)
+            txt(c,"$190",TRAY[0],TRAY[1]+56,50,(.16,.33,.25),go,HEAD,True,"c")
+        txt(c,"$10",DESK[0]+190,DESK[1]+30,40,RED,pr(g,318.6,319.4),HEAD,True,"c")
+    pt=pr(g,295.0,296.2)*(1-pr(g,305.0,305.4))*(1-0)
+    if 294.8<=g<305.0: txt(c,"$"+str(int(200*pr(g,295.0,296.2))),POT[0],POT[1]-120,76,INK,pt if g<304.8 else 1,HEAD,True,"c")
+    # lanzamiento hipotético
+    if 303.4<=g<305.0:
+        t=lin(g,303.4,304.8); cy=POT[1]-60-300*math.sin(math.pi*t); coin_obj(c,POT[0],cy,40,t*22,"C" if t>0.9 else "")
+    if 305.0<=g<307.6: txt(c,"+$200",ANA[0]+130,ANA[1]-300,56,(.16,.40,.25),fade(g,305.2,307.4),HEAD,True,"c")
+    if 301.7<=g<310.0: txt(c,"SIN COSTO POR PARTICIPAR",960,70,30,RED,fade(g,301.7,310.0),BODY,True,"c",5)
+    if 315.4<=g<321.8: txt(c,"los mismos $200 · otra condición",960,950,36,INK,fade(g,315.6,321.6),BODY,False,"c")
+def bobw_(g): return 0
+def sign_(g):
+    return "GANADOR RECIBE $190" if g>=317.9 else "INTERMEDIARIO"
+# ---------------------------------------------------------------- resultado (tl=0 al caer la moneda)
+def result_scene(c,tl,winner,scale=1.0):
+    table_scene(c)
+    aw=(winner=="A"); cel=pr(tl,1.2,1.6)
+    person2d(c,ANA[0],ANA[1],1.0,(.20,.42,.33),armL=0.9*cel*aw,bob=-14*abs(math.sin(max(0,tl-1.2)*8))*cel*aw,smile=0.9 if aw else 0.2,look=0.4)
+    person2d(c,BETO[0],BETO[1],1.0,(.62,.20,.20),skin=(.78,.58,.46),hair=(.2,.14,.1),armR=0.9*cel*(not aw),bob=-14*abs(math.sin(max(0,tl-1.2)*8))*cel*(not aw),smile=0.9 if not aw else 0.2,look=-0.4)
+    person2d(c,960,DESK[1]+8,0.74,(.12,.12,.14),suit=True,glass=True)
+    inter_sign(c,"INTERMEDIARIO",1.0)
+    table_front(c); rect(c,790,DESK[1]-8,340,42,(.16,.12,.10),1,6)
+    # moneda cae
+    t=pr(tl,0.0,0.7)
+    if tl<2.2: coin_obj(c,POT[0],lerp(POT[1]-420,POT[1]-10,t) if tl<0.7 else POT[1]-10,38,(1-t)*14,"CARA" if aw else "CRUZ")
+    dest=ANA if aw else BETO; dx=dest[0]+(130 if aw else -130)
+    mv=pr(tl,0.8,2.0)
+    for i in range(19):
+        x,y=bez((TRAY[0]-170+i*18,TRAY[1]-26),(960,TRAY[1]+40),(dx+i*2,dest[1]-215-i*2),mv); sheet(c,x,y,64,32,"10")
+    rect(c,TRAY[0]-200,TRAY[1]-8,400,16,(.25,.17,.11),1-mv,6)
+    txt(c,"$190",dx,dest[1]-300,56,(.16,.40,.25),pr(tl,1.6,2.0),HEAD,True,"c")
+    dr=pr(tl,1.0,2.0); sheet(c,DESK[0]+190*0+170,lerp(DESK[1]-26,DESK[1]+10,dr),64,32,"10",col=(.60,.18,.18))
+    rect(c,DESK[0]+130,DESK[1]+4,120,46,(.45,.14,.14),1,6); txt(c,"$10",DESK[0]+190,DESK[1]+78,44,RED,pr(tl,1.7,2.2),HEAD,True,"c")
+def zoomed(c,fn,*a):
+    c.save(); c.translate(960,800); c.scale(1.22,1.22); c.translate(-960,-800); fn(c,*a); c.restore()
+def coin2(c,g):
+    if g<325.3: zoomed(c,pre_scene,g); return
+    if g<327.1: zoomed(c,result_scene,g-325.3,"A"); return
+    if g<333.0:
+        k=pr(g,327.1,328.1); c.set_source_rgb(*PAPER); c.paint()
+        for side,(ox,tl,w) in enumerate(((0,g-325.3,"A"),(960,g-327.6,"B"))):
+            if side==1 and tl<0: tl=0.0
+            c.save(); sx=lerp(1.0,0.5,k); c.translate(lerp(0,ox,k)+(0 if side==0 else (1-k)*960),lerp(0,270,k))
+            c.scale(sx,sx); c.rectangle(0,0,W,H); c.clip()
+            if side==0 or k>0.02: result_scene(c,tl,w)
+            c.restore()
+        txt(c,"SI SALE CARA",480,230,34,INK,k,HEAD,True,"c",5); txt(c,"SI SALE CRUZ",1440,230,34,INK,k,HEAD,True,"c",5)
+        e=pr(g,329.0,330.0); rect(c,0,830,W,250,INK,0.0)
+        txt(c,"EL INTERMEDIARIO CONSERVA $10",960,885,56,INK,e,HEAD,True,"c"); txt(c,"gane quien gane",960,940,34,RED,e,BODY,True,"c")
+        n=pr(g,330.5,331.2); txt(c,"NO NECESITÓ ADIVINAR NADA",960,1010,40,INK,n*fade(g,330.5,333.0),HEAD,True,"c")
+        return
+    # --- esquema del margen
+    c.set_source_rgb(*PAPER); c.paint(); bgv=cairo.RadialGradient(960,540,300,960,540,1100); bgv.add_color_stop_rgba(0,0,0,0,0); bgv.add_color_stop_rgba(1,0,0,0,.14); c.set_source(bgv); c.paint()
+    x0=160; w=72; gp=8
+    e1=pr(g,333.0,334.4)
+    txt(c,"$100 + $100 = $200",960,260,84,INK,e1*(1-pr(g,338.0,338.6)),HEAD,True,"c")
+    for i in range(20):
+        a=pr(g,333.4+i*0.04,334.0+i*0.04); y=430; xx=x0+i*(w+gp)
+        out=pr(g,335.2,336.6) if i<19 else 0
+        yy=y+(0 if i<19 else 0)+out*(+60 if i==19 else 0)
+        sh=(i==19)*pr(g,335.2,336.4)
+        sheet(c,xx+w/2,yy+(40*sh),w,56,"10",col=mix((.16,.33,.25),(.7,.15,.17),sh*1.0),al=a)
+    t190=pr(g,336.0,336.8); t10=pr(g,336.4,337.2)
+    txt(c,"$190",x0+19*(w+gp)/2,620,70,(.16,.33,.25),t190*(1-pr(g,338.0,338.6)),HEAD,True,"c"); txt(c,"+ $10",x0+19*(w+gp)+w/2,620,70,RED,t10*(1-pr(g,338.0,338.6)),HEAD,True,"c")
+    f=pr(g,337.8,339.2)
+    if f>0:
+        txt(c,"$10 ÷ $200",960,330,64,INK,f*(1-pr(g,345.0,345.5)),HEAD,True,"c")
+        txt(c,"5 %",960,880,300,RED,f*(1-pr(g,345.0,345.5)),HEAD,True,"c")
+    txt(c,"UNA DE LAS PIEZAS FUNDAMENTALES DEL NEGOCIO",960,990,26,INK,fade(g,341.1,345.3)*0.8,BODY,True,"c",4)
+    k=pr(g,345.3,346.0)
+    if k>0: rect(c,0,0,W,H,PAPER,k); txt(c,"EL MARGEN",960,640,200,INK,k,HEAD,True,"c"); rule(c,850,680,220,k)
+# =============================================================== PSICOLOGÍA: ilusión de control
+def ilusion(c,g):
+    c.set_source_rgb(*WARM); c.paint()
+    wl=cairo.LinearGradient(0,0,0,H); wl.add_color_stop_rgba(0,.20,.14,.10,1); wl.add_color_stop_rgba(1,.14,.10,.075,1); c.set_source(wl); c.paint()
+    rect(c,0,880,W,200,(.10,.075,.055),1)
+    E1=684.2
+    if g<E1:   # palanca desconectada
+        a=fade(g,676.6,E1,d=0.5); tag(c,"UN FENÓMENO ESTUDIADO DESDE HACE DÉCADAS",150,190,a,AMBER,22)
+        txt(c,"ILUSIÓN DE CONTROL",150,290,96,CREAM,pr(g,681.3,682.0)*a,HEAD,True)
+        lv=pr(g,679.0,680.0)*(1-pr(g,681.2,682.2)*0.0)
+        # panel con palancas
+        rect(c,260,470,620,330,(.22,.16,.12),a,18)
+        for i in range(3):
+            lx=380+i*190; pull=(0.0 if i!=1 else pr(g,679.4,680.4)*(1-pr(g,681.8,682.6)))
+            rect(c,lx-8,560,16,160,(.10,.075,.055),a,6); limb(c,lx,690-pull*0,lx+ (pull*80-40*0),600+pull*120,16,AMBER,a); circ(c,lx+pull*80,600+pull*120,22,RED,a)
+        # cables cortados hacia una bombilla
+        bx,by=1250,560; circ(c,bx,by,90,mix(WARM,AMBER,0.35+0.0*math.sin(g*3)),a)
+        for i in range(3):
+            lx=380+i*190; y0=720
+            c.set_source_rgba(.7,.6,.45,a); c.set_line_width(5); c.set_dash([14,10]); c.move_to(lx,y0); c.curve_to(lx,y0+120,bx-300,by+240,bx-130,by+100); c.stroke(); c.set_dash([])
+        cut=pr(g,680.8,681.6)
+        circ(c,1030,775,30,(0,0,0),0.0)
+        limb(c,990,760,1040,810,8,RED,a*cut); limb(c,1040,760,990,810,8,RED,a*cut)
+        txt(c,"la palanca se mueve, el resultado no depende de ella",150,990,34,CREAM,a*pr(g,682.0,683.0)*0.9,BODY,False)
+        return
+    # ---------- Ramón y su cuarto
+    rect(c,80,120,300,230,(.30,.22,.16),1,10)
+    yrs=int(20*pr(g,684.2,688.2))
+    for i in range(20):
+        r_,cc=divmod(i,5); on=i<yrs; circ(c,130+cc*54,170+r_*48,16,AMBER if on else (.40,.30,.22),1)
+    txt(c,"20 AÑOS",230,395,30,CREAM,pr(g,684.4,685.4),HEAD,True,"c",3)
+    # televisor
+    TVx,TVy=1150,110; rect(c,TVx,TVy,620,350,(.06,.06,.065),1,14); rect(c,TVx+16,TVy+16,588,318,(.16,.34,.20),1,8)
+    line(c,TVx+310,TVy+16,TVx+310,TVy+334,CREAM,3,0.6)
+    c.set_source_rgba(.95,.93,.88,.6); c.set_line_width(3); c.arc(TVx+310,TVy+175,40,0,2*math.pi); c.stroke()
+    rect(c,TVx+260,TVy+350,100,26,(.06,.06,.065),1); rect(c,TVx+210,TVy+374,200,14,(.06,.06,.065),1)
+    rr=random.Random(3)
+    for i in range(22):  # jugadores como puntos que se mueven
+        px=TVx+60+ (i%11)*50+ 18*math.sin(g*1.1+i); py=TVy+80+(i//11)*150+ 30*math.cos(g*0.9+i*1.7)
+        circ(c,px,py,8,(.95,.93,.88) if i<11 else (.86,.25,.22),0.95)
+    # Ramón en el sillón
+    rect(c,250,500,500,360,(.34,.22,.16),1,40); rect(c,210,640,140,240,(.30,.19,.13),1,30); rect(c,650,640,140,240,(.30,.19,.13),1,30)
+    look=0.8
+    ram=person2d(c,500,700,1.05,(.55,.45,.28),skin=(.80,.62,.48),hair=(.55,.52,.5),glass=True,al=1.0,look=look,smile=0.6,armR=0.0)
+    # libreta
+    nb=pr(g,688.7,689.5)
+    if nb>0:
+        rect(c,330,740,330,200,(.93,.89,.80),nb,10); line(c,495,745,495,935,(.6,.55,.45),3,nb)
+        pos=[(0,.5),(.25,.18),(.25,.5),(.25,.82),(.5,.2),(.5,.5),(.5,.8),(.78,.2),(.78,.5),(.78,.8),(1.0,.5)]
+        for k,(px,py) in enumerate(pos):
+            ta=pr(g,689.0+k*0.2,689.4+k*0.2); circ(c,345+px*140,770+py*160,10,RED if k==0 else (.2,.2,.2),nb*ta)
+        for k,(px,py) in enumerate(pos):
+            ta=pr(g,689.0+k*0.2,689.4+k*0.2); circ(c,520+ px*140,770+py*160,10,RED if k==0 else (.2,.2,.2),nb*ta*0.0)
+    # recuerdos: banderines que se iluminan
+    for i in range(8):
+        a=pr(g,691.8+i*0.35,692.2+i*0.35); x=80+i*38; c.set_source_rgba(*mix((.4,.3,.22),AMBER,a),1); c.move_to(x,420); c.line_to(x+30,420); c.line_to(x+15,452); c.close_path(); c.fill()
+    tr=pr(g,692.4,693.4); 
+    if tr>0: txt(c,"★",400,452,56,AMBER,tr*0.9,BODY,True,"c")
+    # fortalezas / debilidades
+    st=pr(g,695.7,696.6)
+    for i,(s_,col) in enumerate((("↑",(.35,.75,.45)),("↓",(.85,.3,.28)),("↑",(.35,.75,.45)))):
+        txt(c,s_,370+i*100,980,56,col,st*pr(g,695.7+i*0.4,696.2+i*0.4),HEAD,True,"c")
+    # medidores: conocimiento vs confianza vs capacidad real
+    gx=1150; gy=980; gh=300
+    ga=pr(g,698.0,698.8)*(1-pr(g,709.4,710.3))
+    if ga>0:
+        for i,(nm,col) in enumerate((("CONOCIMIENTO",(.45,.72,.50)),("CONFIANZA",AMBER))):
+            x=gx+i*210; rect(c,x,gy-gh,120,gh,(.10,.075,.055),ga,8)
+            h=gh*(0.62*pr(g,698.2,700.4) if i==0 else (0.62*pr(g,698.2,700.4)+0.30*pr(g,700.6,702.4)))
+            rect(c,x,gy-h,120,h,col,ga,8)
+            txt(c,nm,x+60,gy+36,20,CREAM,ga,BODY,True,"c",3)
+        line(c,gx-20,gy-gh*0.55,gx+480,gy-gh*0.55,RED,4,ga*pr(g,700.8,701.6),[12,8])
+        txt(c,"CAPACIDAD REAL",gx+350,gy-gh*0.55-4,22,RED,ga*pr(g,700.8,701.6),BODY,True,"l",3); txt(c,"DE ANTICIPAR",gx+350,gy-gh*0.55+24,22,RED,ga*pr(g,700.8,701.6),BODY,True,"l",3)
+        gp=pr(g,702.4,703.6)
+        if gp>0:
+            rect(c,gx+210,gy-gh*(0.92),120,gh*(0.92-0.55),RED,ga*gp*0.45,4); txt(c,"BRECHA",gx+350,gy-gh*0.80,24,RED,ga*gp,BODY,True,"l",4)
+    # final: el brazo de Ramón no controla el balón
+    fin=pr(g,704.6,705.4)*(1-pr(g,709.6,710.4))
+    if fin>0:
+        rect(c,0,0,W,H,WARM,fin*0.93)
+        # campo
+        rect(c,200,250,1520,560,(.14,.30,.18),fin,16); line(c,960,250,960,810,CREAM,3,fin*.5)
+        t=lin(g,704.8,709.4); bx=lerp(320,1500,sm(t)); by=540-math.sin(t*math.pi*2.2)*(150*(1-t)+40)
+        circ(c,bx,by+34,22,(0,0,0),fin*0.25); circ(c,bx,by,22,CREAM,fin)
+        # mano (Ramón) y línea de "control" que se corta
+        hx,hy=300,730+8*math.sin(g*6); circ(c,hx,hy,34,(.80,.62,.48),fin); limb(c,hx-100,hy+90,hx,hy,36,(.55,.45,.28),fin)
+        cut=pr(g,706.3,707.0)
+        c.set_source_rgba(*AMBER,fin*(1-cut)); c.set_line_width(4); c.set_dash([10,8]); c.move_to(hx,hy-30); c.line_to(lerp(hx,bx,.5),lerp(hy-30,by,.5)); c.stroke(); c.set_dash([])
+        txt(c,"✕",lerp(hx,bx,.5),lerp(hy,by,.5)+14,56,RED,fin*cut,BODY,True,"c")
+        txt(c,"CONOCER PROFUNDAMENTE UN DEPORTE",960,150,46,CREAM,fin*pr(g,705.0,705.8),HEAD,True,"c")
+        txt(c,"NO ES CONTROLAR LO QUE SUCEDE EN LA CANCHA",960,205,46,RED,fin*pr(g,707.2,708.0),HEAD,True,"c")
+# =============================================================== INVESTIGACIÓN BRITÁNICA
+COLS,ROWS=50,20; TS=32
+_rg=random.Random(42); IDX=list(range(COLS*ROWS)); _rg.shuffle(IDX)
+RESTR=set(IDX[:43]); RLIST=sorted(RESTR)
+_rg2=random.Random(9)
+GOLD_ALL=set(_rg2.sample(range(COLS*ROWS),250)); GOLD_R=set(_rg2.sample(RLIST,21))
+def tile_xy(i,s=1.0,ox=160,oy=250): r,cc=divmod(i,COLS); return ox+cc*TS*s,oy+r*TS*s
+SLATE=(0.095,0.11,0.135)
+def uk_board(c,g):
+    c.set_source_rgb(*SLATE); c.paint()
+    v=cairo.RadialGradient(960,540,350,960,540,1100); v.add_color_stop_rgba(0,0,0,0,0); v.add_color_stop_rgba(1,0,0,0,.4); c.set_source(v); c.paint()
+    X0=160; split=pr(g,1066.0,1067.6)
+    bs=lerp(1.0,0.55,split); bx0=lerp(160,150,split); by0=lerp(250,330,split)
+    tag(c,"GRAN BRETAÑA · INVESTIGACIÓN DEL REGULADOR",160,120,fade(g,1039.2,1084),STEEL,22)
+    txt(c,"≈ "+fnum(15*pr(g,1043.0,1046.8))+" millones de cuentas activas",160,185,60,CREAM,pr(g,1042.9,1043.6)*(1-split*0.0),HEAD)
+    txt(c,"cada cuadro ≈ 15 000 cuentas · durante 2024",160,226,24,GREY,pr(g,1043.6,1044.4),BODY,False)
+    if split>0.01: rect(c,1085,240,700,420,(.14,.16,.20),split*0.95,14); txt(c,"CUENTAS RESTRINGIDAS",1120,285,22,RED,split,BODY,True,"l",3)
+    # tablero
+    for i in range(COLS*ROWS):
+        r_,cc=divmod(i,COLS); t0=1043.0+ (cc+r_)*0.052; a=pr(g,t0,t0+0.4)
+        if a<=0: continue
+        x=bx0+cc*TS*bs; y=by0+r_*TS*bs; sz=(TS-4)*bs
+        col=(.20,.25,.32)
+        if i in RESTR:
+            f=pr(g,1047.6+RLIST.index(i)*0.06,1048.0+RLIST.index(i)*0.06); col=mix(col,RED,f)
+        dim=1.0-0.25*split*(0 if i in RESTR else 1)
+        if i in RESTR and split>0.01:
+            tx,ty=restr_pos(RLIST.index(i)); t=sm((split-0.0)); x=lerp(x,tx,t); y=lerp(y,ty,t); sz=lerp(sz,46,t)
+        rect(c,x,y,sz,sz,col,a*dim,3*bs)
+        if i in GOLD_ALL and i not in RESTR:
+            ga=pr(g,1059.8+ (i%97)*0.045,1060.3+(i%97)*0.045)
+            if ga>0: circ(c,x+sz/2,y+sz/2,sz*0.30,AMBER,a*ga*dim)
+    # lupa que barre el tablero
+    lz=pr(g,1047.0,1049.8)*(1-pr(g,1050.0,1050.6))
+    if lz>0:
+        lx=lerp(bx0+100,bx0+1500,pr(g,1047.0,1050.0)); ly=by0+300+60*math.sin(g*3)
+        c.set_source_rgba(*CREAM,lz); c.set_line_width(7); c.arc(lx,ly,70,0,2*math.pi); c.stroke(); limb(c,lx+50,ly+50,lx+120,ly+120,14,CREAM,lz)
+    # contador de restringidas
+    nres=int(43*pr(g,1047.6,1050.2))
+    if g>=1047.4 and g<1066.0:
+        txt(c,"más de "+fnum(640000*pr(g,1047.6,1050.4)*1.0 if pr(g,1047.6,1050.4)<1 else 640000)+" restringidas",160,935,56,RED,pr(g,1047.4,1048.0)*(1-pr(g,1057.0,1058.0)),HEAD)
+        txt(c,"con algún tipo de restricción comercial",160,982,26,CREAM,pr(g,1050.6,1051.4)*0.85*(1-pr(g,1057.0,1058.0)),BODY,False)
+    # pictogramas 1 de 4 / 1 de 2
+    p4=pr(g,1062.0,1063.2)
+    if g>=1059.6 and g<1066.0:
+        txt(c,"Una de cada cuatro",960,790,0,CREAM,0)
+        txt(c,"CUENTAS ACTIVAS CON GANANCIAS ACUMULADAS",160,935,26,AMBER,pr(g,1059.6,1060.4)*(1-split),BODY,True,"l",3)
+        for k in range(4): rect(c,160+k*70,950,56,56,AMBER if k==0 else (.2,.25,.32),pr(g,1062.0,1063.0)*(1-split),6)
+        txt(c,"una de cada cuatro",160+4*70+20,992,40,CREAM,pr(g,1062.4,1063.4)*(1-split),HEAD)
+    if split>0.01:
+        # panel derecho de restringidas
+        for j,i in enumerate(RLIST):
+            tx,ty=restr_pos(j); gold=(i in GOLD_R); ga=pr(g,1068.0+j*0.06,1068.5+j*0.06) if gold else 0
+            if ga>0: circ(c,tx+23,ty+23,14,AMBER,split*ga)
+        txt(c,"≈ la mitad con ganancias acumuladas",1120,630,26,CREAM,pr(g,1069.0,1070.0)*0.85,BODY,False)
+        rect(c,160,740,880,250,(.14,.16,.20),split*0.95,14); txt(c,"TODAS LAS CUENTAS ACTIVAS",190,785,22,STEEL,split,BODY,True,"l",3)
+        for k in range(4): rect(c,190+k*70,810,56,56,AMBER if k==0 else (.2,.25,.32),split,6)
+        txt(c,"1 de 4",190,930,64,CREAM,split,HEAD)
+        for k in range(2): rect(c,1120+k*70,690,0,0,AMBER,0)
+        txt(c,"1 de 2",1120,860,0,CREAM,0)
+        rect(c,1085,740,700,250,(.14,.16,.20),split*0.95,14); txt(c,"CUENTAS RESTRINGIDAS",1120,785,22,RED,split,BODY,True,"l",3)
+        for k in range(2): rect(c,1120+k*70,810,56,56,AMBER if k==0 else (.2,.25,.32),split*pr(g,1068.0,1069.0),6)
+        txt(c,"cerca de 1 de 2",1120,930,64,CREAM,split*pr(g,1068.4,1069.4),HEAD)
+        dd=pr(g,1072.1,1073.2)
+        if dd>0: txt(c,"≠",1060,905,100,RED,dd,HEAD,True,"c")
+    # medidas documentadas
+    mz=pr(g,1074.3,1075.0)
+    if g>=1074.3:
+        rect(c,0,0,W,H,SLATE,mz*0.97)
+        cx,cy=960,520
+        rect(c,cx-300,cy-190,600,360,(.16,.19,.24),mz,18); rect(c,cx-300,cy-190,600,14,RED,mz,0)
+        txt(c,"CUENTA",cx-260,cy-130,24,STEEL,mz,BODY,True,"l",5)
+        lim=1.0-0.78*pr(g,1075.6,1078.6); rect(c,cx-260,cy-30,520,34,(.10,.12,.16),mz,6); rect(c,cx-260,cy-30,520*lim,34,AMBER,mz,6)
+        txt(c,"IMPORTE MÁXIMO PERMITIDO",cx-260,cy-52,22,CREAM,mz*pr(g,1074.6,1075.4),BODY,True,"l",3)
+        cl=pr(g,1079.6,1080.4)
+        if cl>0:
+            rect(c,cx-300,cy-190,600,360,(.08,.09,.11),cl,18); txt(c,"CUENTA CERRADA",cx,cy+18,56,RED,cl,HEAD,True,"c"); txt(c,"por motivos comerciales",cx,cy+66,28,CREAM,cl*pr(g,1080.2,1081.0),BODY,False,"c")
+        txt(c,"REDUCCIÓN DE IMPORTES MÁXIMOS",960,820,40,CREAM,fade(g,1074.5,1079.2),HEAD,True,"c")
+        txt(c,"CIERRE DE CUENTAS",960,820,40,CREAM,fade(g,1079.4,1083.8),HEAD,True,"c")
+def restr_pos(j):
+    r_,cc=divmod(j,9); return 1120+cc*56, 330+r_*56*1.0
+anim.SCENES.update({"coin2":coin2,"ilusion":ilusion,"uk_board":uk_board})
+# Biblioteca V2.1: personajes editoriales (siluetas con luz de contorno, sombras, grano) y utilería
+import sys, math
+sys.path.insert(0,"/home/user/OpenMontage/projects/imperio-apuestas/work/full")
+import numpy as np, cairo
+import anim2
+from anim2 import *
+import anim
+RIM=(1.0,.80,.52); RIMC=(.55,.78,1.0)
+_G=[None]
+def _grain():
+    if _G[0] is None:
+        rng=np.random.default_rng(11); n=(rng.random((H+80,W+80))**2*255).astype(np.uint8)
+        _G[0]=cairo.ImageSurface.create_for_data(bytearray(n.tobytes()),cairo.FORMAT_A8,W+80,H+80,W+80)
+    return _G[0]
+def finish(c,g,vig=.40,gr=.07):
+    p=cairo.RadialGradient(W/2,H/2,H*.40,W/2,H/2,H*1.02); p.add_color_stop_rgba(0,0,0,0,0); p.add_color_stop_rgba(1,0,0,0,vig); c.set_source(p); c.paint()
+    k=int(g*30); ox=-((k*37)%80); oy=-((k*53)%80)
+    c.set_source_rgba(0,0,0,gr); c.mask_surface(_grain(),ox,oy)
+def stage(c,top,bot=None,floor=None,fcol=None):
+    bot=bot or mix(top,(0,0,0),.35)
+    p=cairo.LinearGradient(0,0,0,H); p.add_color_stop_rgb(0,*top); p.add_color_stop_rgb(1,*bot); c.set_source(p); c.paint()
+    if floor:
+        fc=fcol or mix(top,(0,0,0),.45); p=cairo.LinearGradient(0,floor,0,H); p.add_color_stop_rgb(0,*fc); p.add_color_stop_rgb(1,*mix(fc,(0,0,0),.5)); c.set_source(p); c.rectangle(0,floor,W,H-floor); c.fill()
+        p=cairo.LinearGradient(0,floor-3,0,floor+14); p.add_color_stop_rgba(0,1,1,1,.10); p.add_color_stop_rgba(1,1,1,1,0); c.set_source(p); c.rectangle(0,floor-3,W,17); c.fill()
+def glow(c,x,y,r,col,a=.5):
+    p=cairo.RadialGradient(x,y,0,x,y,r); p.add_color_stop_rgba(0,col[0],col[1],col[2],a); p.add_color_stop_rgba(1,col[0],col[1],col[2],0); c.set_source(p); c.arc(x,y,r,0,2*math.pi); c.fill()
+def shadow(c,x,y,w,h,a=.38):
+    c.save(); c.translate(x,y); c.scale(w,h); p=cairo.RadialGradient(0,0,0,0,0,1); p.add_color_stop_rgba(0,0,0,0,a); p.add_color_stop_rgba(1,0,0,0,0); c.set_source(p); c.arc(0,0,1,0,2*math.pi); c.fill(); c.restore()
+def ik(S,T,l1,l2,bend):
+    dx,dy=T[0]-S[0],T[1]-S[1]; L=math.hypot(dx,dy) or 1e-3; d=min(L,l1+l2-1e-3)
+    a=(l1*l1-l2*l2+d*d)/(2*d); h=math.sqrt(max(0,l1*l1-a*a)); ux,uy=dx/L,dy/L
+    return (S[0]+ux*a-uy*h*bend, S[1]+uy*a+ux*h*bend), (S[0]+ux*d,S[1]+uy*d)
+def taper(c,p,q,w1,w2):
+    dx,dy=q[0]-p[0],q[1]-p[1]; L=math.hypot(dx,dy) or 1; nx,ny=-dy/L,dx/L
+    c.move_to(p[0]+nx*w1/2,p[1]+ny*w1/2); c.line_to(q[0]+nx*w2/2,q[1]+ny*w2/2); c.line_to(q[0]-nx*w2/2,q[1]-ny*w2/2); c.line_to(p[0]-nx*w1/2,p[1]-ny*w1/2); c.close_path(); c.fill()
+    c.arc(p[0],p[1],w1/2,0,2*math.pi); c.fill(); c.arc(q[0],q[1],w2/2,0,2*math.pi); c.fill()
+def _lim(c,S,T,l1,l2,bend,w1,w2,w3):
+    E,T2=ik(S,T,l1,l2,bend); taper(c,S,E,w1,w2); taper(c,E,T2,w2,w3); return T2
+def _dark(col,k): return tuple(max(0,v*k) for v in col)
+def body(c,x,y,h=500,col=(.10,.10,.115),acc=None,skin=(.78,.60,.48),hair=(.06,.055,.055),hands=None,sit=False,walk=None,lean=0.0,glass=False,al=1.0,face=1,rim=RIM,rw=3.2,bob=0.0,wide=1.0,gray=False,sh=True,legcol=None,head=True):
+    """silueta editorial de cuerpo entero. y = suelo. face=+1 mira a la derecha. hands={'L':(x,y),'R':(x,y)}"""
+    legcol=legcol or _dark(col,.8)
+    if sh: shadow(c,x,y+4,h*.30,h*.035,.40*al)
+    y0=y+bob
+    hw=.125*h*wide; sy=y0-.80*h; hy=y0-(.30*h if sit else .50*h); hx=.075*h
+    lx=x+lean*h
+    sh_top=(lx,sy)
+    hands=hands or {}
+    def hang(side,ph): return (lx+side*.15*h+math.sin(ph)*.05*h*face, y0-.47*h+(abs(math.sin(ph)))*0.0)
+    ph=walk if walk is not None else 0
+    def arms(col_,pass_):
+        for side,key in ((-1,'L'),(1,'R')):
+            S=(lx+side*hw*.92,sy+.02*h)
+            T=hands.get(key) or ((lx+side*.16*h,y0-.45*h) if walk is None else (lx+side*.07*h+side*math.sin(ph)*.13*h*face, y0-.50*h))
+            if sit and key not in hands: T=(lx+face*.20*h,y0-.40*h)
+            bend=-side
+            c.set_source_rgba(*col_,al)
+            h_=_lim(c,S,T,.185*h,.175*h,bend,.062*h,.052*h,.040*h)
+            if pass_=="main":
+                c.set_source_rgba(*skin,al); c.arc(h_[0],h_[1],.034*h,0,2*math.pi); c.fill()
+            else:
+                c.set_source_rgba(*col_,al); c.arc(h_[0],h_[1],.034*h,0,2*math.pi); c.fill()
+    def legs(col_):
+        c.set_source_rgba(*col_,al)
+        for side in (-1,1):
+            Hh=(x+side*hx,hy)
+            if sit:
+                K=(x+face*.22*h+side*.0,hy+.01*h); F=(K[0]+.02*h*face,y0-.012*h)
+                taper(c,Hh,K,.095*h,.075*h); taper(c,K,F,.075*h,.055*h)
+                c.arc(F[0]+face*.03*h,F[1],.03*h,0,2*math.pi); c.fill()
+            else:
+                if walk is None: F=(x+side*.06*h,y0)
+                else:
+                    pp=ph+(0 if side<0 else math.pi); F=(x+math.sin(pp)*.17*h*face,y0-max(0,math.cos(pp))*.05*h)
+                K,F2=ik(Hh,F,.255*h,.245*h,-face)
+                taper(c,Hh,K,.095*h,.072*h); taper(c,K,F2,.072*h,.050*h); c.arc(F2[0]+face*.03*h,F2[1]-.01*h,.032*h,0,2*math.pi); c.fill()
+    def torso(fill):
+        top=sy; bot=hy+.02*h
+        c.move_to(lx-hw,top+.03*h); c.curve_to(lx-hw*1.05,top-.02*h,lx-hw*.45,top-.035*h,lx-.032*h,top-.03*h)
+        c.line_to(lx+.032*h,top-.03*h); c.curve_to(lx+hw*.45,top-.035*h,lx+hw*1.05,top-.02*h,lx+hw,top+.03*h)
+        c.curve_to(lx+hw*.95,top+.14*h,lx+hx*1.35,bot-.06*h,lx+hx*1.25,bot); c.line_to(x-hx*1.25,bot); c.curve_to(x-hx*1.35,bot-.06*h,lx-hw*.95,top+.14*h,lx-hw,top+.03*h); c.close_path()
+        c.set_source(fill); c.fill()
+    def headp(col_,pass_):
+        hr=.066*h; cx=lx+face*.008*h; cy=y0-.915*h
+        c.set_source_rgba(*(_dark(skin,.7) if pass_=="main" else col_),al); taper(c,(lx,sy-.03*h),(cx,cy+.03*h),.05*h,.045*h)
+        if pass_=="rim": c.set_source_rgba(*col_,al); c.save(); c.translate(cx,cy); c.scale(.86,1.06); c.arc(0,0,hr,0,2*math.pi); c.restore(); c.fill(); return
+        g=cairo.LinearGradient(cx-hr,0,cx+hr,0); g.add_color_stop_rgba(0,*skin,al); g.add_color_stop_rgba(.5,*_dark(skin,.55),al); g.add_color_stop_rgba(1,*_dark(skin,.28),al)
+        c.save(); c.translate(cx,cy); c.scale(.86,1.06); c.arc(0,0,hr,0,2*math.pi); c.restore(); c.set_source(g); c.fill()
+        hc=(.62,.60,.58) if gray else hair
+        c.set_source_rgba(*hc,al); c.save(); c.translate(cx,cy-.02*h); c.scale(.90,1.0); c.arc(0,0,hr*1.0,math.pi*1.06,math.pi*1.94); c.restore(); c.fill()
+        c.save(); c.translate(cx-face*hr*.55,cy-hr*.1); c.scale(.55,1); c.arc(0,0,hr*.95,0,2*math.pi); c.restore(); c.set_source_rgba(*hc,al*.9); c.fill()
+        if glass:
+            c.set_source_rgba(.92,.9,.85,al*.8); c.set_line_width(max(1.5,.004*h))
+            for dx in (-.026,.026): c.arc(cx+dx*h+face*.012*h,cy-.002*h,.021*h,0,2*math.pi); c.stroke()
+    # pasada de luz de contorno
+    c.save(); c.translate(-rw*face*-1,-rw*.45)
+    arms(rim,"rim"); legs(rim); torso(cairo.SolidPattern(*rim,al)) if False else None
+    c.restore()
+    # ropa
+    legs(legcol)
+    a=acc or col
+    g=cairo.LinearGradient(0,sy-.03*h,0,hy); g.add_color_stop_rgba(0,*mix(a,(1,1,1),.12),al); g.add_color_stop_rgba(1,*_dark(a,.62),al)
+    # contorno de luz del torso
+    c.save(); c.translate(-rw*face*-1,-rw*.45); torso(cairo.SolidPattern(*rim,al*.9)); c.restore()
+    torso(g)
+    arms(acc or col,"main")
+    if head: 
+        c.save(); c.translate(-rw*face*-1,-rw*.45); headp(rim,"rim"); c.restore(); headp(col,"main")
+    return {"head":(lx,y0-.915*h),"L":None}
+def _hand_pts(x,y,h,face): return {}
+# ------------------------------------------------------------- busto editorial (reemplaza al personaje plano)
+def person2d(c,x,y,s=1.0,shirt=(.20,.42,.33),skin=(.86,.68,.55),hair=(.13,.09,.07),armL=0.0,armR=0.0,bob=0.0,suit=False,glass=False,al=1.0,look=0.0,smile=0.5,hl=None,hr=None):
+    yb=y+bob
+    sh_=mix(shirt,(0,0,0),.25) if not suit else (.10,.10,.12)
+    def torso(fill,ox=0,oy=0):
+        c.save(); c.translate(ox,oy)
+        c.move_to(x-98*s,yb+70*s); c.curve_to(x-104*s,yb-40*s,x-96*s,yb-140*s,x-70*s,yb-172*s); c.curve_to(x-52*s,yb-190*s,x-30*s,yb-192*s,x-20*s,yb-198*s)
+        c.line_to(x+20*s,yb-198*s); c.curve_to(x+30*s,yb-192*s,x+52*s,yb-190*s,x+70*s,yb-172*s); c.curve_to(x+96*s,yb-140*s,x+104*s,yb-40*s,x+98*s,yb+70*s); c.close_path(); c.set_source(fill); c.fill(); c.restore()
+    torso(cairo.SolidPattern(*RIM,al*.85),-3,-2)
+    g=cairo.LinearGradient(0,yb-190*s,0,yb+60*s); g.add_color_stop_rgba(0,*mix(sh_,(1,1,1),.10),al); g.add_color_stop_rgba(1,*_dark(sh_,.55),al); torso(g)
+    if suit:
+        c.set_source_rgba(.93,.91,.86,al); c.move_to(x-24*s,yb-196*s); c.line_to(x+24*s,yb-196*s); c.line_to(x,yb-118*s); c.close_path(); c.fill()
+        c.set_source_rgba(*RED,al); c.move_to(x-7*s,yb-190*s); c.line_to(x+7*s,yb-190*s); c.line_to(x+10*s,yb-134*s); c.line_to(x,yb-114*s); c.line_to(x-10*s,yb-134*s); c.close_path(); c.fill()
+    # cuello y cabeza
+    c.set_source_rgba(*_dark(skin,.6),al); taper(c,(x,yb-205*s),(x,yb-228*s),38*s,34*s)
+    hr_=46*s; cx=x+look*3*s; cy=yb-262*s
+    c.save(); c.translate(cx-3,cy-2); c.scale(.88,1.06); c.arc(0,0,hr_,0,2*math.pi); c.restore(); c.set_source_rgba(*RIM,al*.85); c.fill()
+    gg=cairo.LinearGradient(cx-hr_,0,cx+hr_,0); gg.add_color_stop_rgba(0,*skin,al); gg.add_color_stop_rgba(.55,*_dark(skin,.58),al); gg.add_color_stop_rgba(1,*_dark(skin,.30),al)
+    c.save(); c.translate(cx,cy); c.scale(.88,1.06); c.arc(0,0,hr_,0,2*math.pi); c.restore(); c.set_source(gg); c.fill()
+    c.set_source_rgba(*hair,al); c.save(); c.translate(cx,cy-3*s); c.scale(.92,1.0); c.arc(0,0,hr_*1.06,math.pi*1.02,math.pi*1.98); c.restore(); c.fill()
+    c.save(); c.translate(cx-hr_*.5,cy-hr_*.1); c.scale(.5,1); c.arc(0,0,hr_*.95,0,2*math.pi); c.restore(); c.set_source_rgba(*hair,al*.9); c.fill()
+    if glass:
+        c.set_source_rgba(.92,.9,.85,al*.85); c.set_line_width(2.6*s)
+        for dx in (-17,17): c.arc(cx+dx*s+look*4*s,cy-2*s,12.5*s,0,2*math.pi); c.stroke()
+        line(c,cx-5*s+look*4*s,cy-4*s,cx+5*s+look*4*s,cy-4*s,(.92,.9,.85),2.4*s,al*.85)
+    if smile>0.7:
+        c.set_source_rgba(.20,.08,.06,al*.8); c.set_line_width(3*s); c.arc(cx+look*4*s,cy+10*s,12*s,math.pi*0.15,math.pi*0.85); c.stroke()
+    hands=[]
+    for side,arm,ov in ((-1,armL,hl),(1,armR,hr)):
+        S=(x+side*84*s,yb-160*s)
+        T=ov or (lerp(x+side*128*s,x+side*140*s,arm), lerp(yb-12*s,yb-300*s,arm))
+        c.set_source_rgba(*RIM,al*.8)
+        E,T2=ik((S[0]-2,S[1]-1),(T[0]-2,T[1]-1),104*s,100*s,-side); taper(c,(S[0]-2,S[1]-1),E,40*s,32*s); taper(c,E,T2,32*s,26*s)
+        c.set_source_rgba(*mix(sh_,(1,1,1),.04),al)
+        E,T2=ik(S,T,104*s,100*s,-side); taper(c,S,E,40*s,32*s); taper(c,E,T2,32*s,26*s)
+        c.set_source_rgba(*skin,al); c.arc(T2[0],T2[1],17*s,0,2*math.pi); c.fill(); hands.append(T2)
+    return hands
+anim2.person2d=person2d
+# ------------------------------------------------------------- utilería
+def card(c,x,y,w,h,col=CREAM,al=1.0,r=14,sh=True):
+    if sh: rect(c,x+6,y+12,w,h,(0,0,0),al*.28,r)
+    rect(c,x,y,w,h,col,al,r)
+def pill(c,s,x,y,col=INK,fg=CREAM,al=1.0,size=22,anchor="l",padx=22):
+    c.select_font_face(BODY,cairo.FONT_SLANT_NORMAL,cairo.FONT_WEIGHT_BOLD); c.set_font_size(size)
+    w=sum(c.text_extents(ch).x_advance+3 for ch in s)+padx*2
+    x0=x-w/2 if anchor=="c" else x
+    rect(c,x0,y-size-12,w,size+26,col,al,(size+26)/2); txt(c,s,x0+padx,y,size,fg,al,BODY,True,sp=3); return w
+def concept_tag(c,al=1.0,s="ILUSTRACIÓN CONCEPTUAL · NO ES UNA MEDICIÓN",y=H-44):
+    txt(c,s,W-70,y,18,CREAM,.75*al,BODY,True,"r",3)
+def phone(c,x,y,s=1.0,al=1.0,screen=(.10,.13,.18),on=1.0,rot=0.0,lines=0.0):
+    c.save(); c.translate(x,y); c.rotate(rot); c.scale(s,s)
+    rect(c,-95+10,-190+16,190,380,(0,0,0),al*.35,28); rect(c,-95,-190,190,380,(.05,.05,.06),al,28)
+    gg=cairo.LinearGradient(0,-176,0,176); gg.add_color_stop_rgba(0,*mix(screen,(1,1,1),.16*on),al); gg.add_color_stop_rgba(1,*screen,al); c.set_source(gg)
+    c.new_sub_path(); r=20; c.arc(80-r,-176+r,r,-math.pi/2,0); c.arc(80-r,176-r,r,0,math.pi/2); c.arc(-80+r,176-r,r,math.pi/2,math.pi); c.arc(-80+r,-176+r,r,math.pi,1.5*math.pi); c.close_path(); c.fill()
+    for i in range(5): rect(c,-58,-110+i*44,116*(.5+.5*((i*37)%7)/7)*(min(1,max(0,lines*5-i))),14,CREAM,al*.35*on,7)
+    rect(c,-26,-182,52,8,(.02,.02,.03),al,4); c.restore()
+def monitor(c,x,y,s=1.0,al=1.0,t=0.0,scr=(.09,.14,.12)):
+    c.save(); c.translate(x,y); c.scale(s,s)
+    rect(c,-190,-150,380,300,(.74,.70,.62),al,18); rect(c,-165,-126,330,230,scr,al,8)
+    glow(c,0,-10,230,(.5,.9,.7),.12*al)
+    for i in range(7):
+        w=(90+((i*53)%140)); rect(c,-145,-104+i*30,w*min(1,max(0,(t*1.6-i*.18))),9,(.45,.9,.65),al*.6,4)
+    rect(c,-40,150,80,30,(.62,.58,.50),al); rect(c,-130,178,260,18,(.55,.51,.44),al,6); rect(c,-170,205,340,26,(.70,.66,.58),al,8)
+    c.restore()
+def venue(c,x,y,s=1.0,al=1.0,warm=1.0,sign=""):
+    c.save(); c.translate(x,y); c.scale(s,s)
+    rect(c,-300,-380,600,380,(.17,.14,.12),al,6); rect(c,-300,-380,600,34,(.12,.10,.09),al)
+    rect(c,-250,-330,500,70,(.80,.76,.68),al*.92,6)
+    if sign: txt(c,sign,0,-282,34,INK,al,HEAD,True,"c",4)
+    for i in range(3):
+        rect(c,-240+i*180,-220,140,110,(.25,.19,.12),al,4); glow(c,-170+i*180,-165,120,(1,.78,.4),.35*warm*al)
+        rect(c,-236+i*180,-216,132,102,mix((.28,.22,.14),(.98,.80,.42),.55*warm),al,3)
+    rect(c,-52,-250+110,104,140,(.07,.06,.055),al,4); rect(c,-46,-138,92,134,mix((.1,.08,.06),(.95,.74,.36),.7*warm),al*.9,3)
+    for k in range(7): line(c,-300+k*100,-346,-300+k*100+40,-346+34,(.9,.2,.2),0,0)
+    c.restore()
+def globe(c,x,y,r,al=1.0,rot=0.0,col=CREAM,nodes=None):
+    c.set_source_rgba(col[0],col[1],col[2],.10*al); c.arc(x,y,r,0,2*math.pi); c.fill()
+    c.set_line_width(2); c.set_source_rgba(col[0],col[1],col[2],.55*al); c.arc(x,y,r,0,2*math.pi); c.stroke()
+    for k in range(4):
+        a=rot+k*math.pi/4; c.save(); c.translate(x,y); c.scale(abs(math.cos(a))*1.0+.02,1); c.set_source_rgba(col[0],col[1],col[2],.28*al); c.set_line_width(1.6); c.arc(0,0,r,0,2*math.pi); c.restore(); c.stroke()
+    for lat in (-.55,0,.55):
+        yy=y+lat*r; ww=r*math.sqrt(1-lat*lat); c.save(); c.translate(x,yy); c.scale(1,.18); c.set_source_rgba(col[0],col[1],col[2],.28*al); c.set_line_width(1.6); c.arc(0,0,ww,0,2*math.pi); c.restore(); c.stroke()
+    if nodes:
+        for i,(la,lo) in enumerate(nodes):
+            th=lo+rot; zz=math.cos(la)*math.cos(th)
+            if zz>-.1: circ(c,x+r*math.cos(la)*math.sin(th),y-r*math.sin(la),5+3*max(0,zz),RED,al*(.5+.5*max(0,zz)))
+NODES=[(.5,.2),(.3,1.4),(-.2,2.2),(.1,-.8),(.7,-1.6),(-.5,.7),(.2,3.0),(-.4,-2.0),(.55,2.6)]
+def pitch_top(c,x,y,w,h,al=1.0,col=(.10,.30,.20),ln=(.92,.92,.88)):
+    rect(c,x,y,w,h,col,al,10)
+    for i in range(8):
+        if i%2==0: rect(c,x+i*w/8,y,w/8,h,(1,1,1),al*.04)
+    c.set_source_rgba(*ln,al*.8); c.set_line_width(3); c.rectangle(x+14,y+14,w-28,h-28); c.stroke()
+    c.move_to(x+w/2,y+14); c.line_to(x+w/2,y+h-14); c.stroke(); c.arc(x+w/2,y+h/2,h*.13,0,2*math.pi); c.stroke()
+    for sd in (0,1):
+        bx=x+14 if sd==0 else x+w-14-w*.13; c.rectangle(bx,y+h*.28,w*.13,h*.44); c.stroke()
+def ball(c,x,y,r,al=1.0):
+    shadow(c,x,y+r*.9,r*1.1,r*.28,.35*al); circ(c,x,y,r,(.95,.94,.92),al); circ(c,x,y,r,(.15,.15,.15),al*.6,stroke=max(1.5,r/10))
+    for k in range(5):
+        a=k*2*math.pi/5-math.pi/2; circ(c,x+math.cos(a)*r*.55,y+math.sin(a)*r*.55,r*.2,(.12,.12,.13),al*.85)
+    circ(c,x,y,r*.22,(.12,.12,.13),al*.85)
+def adpanel(c,x,y,w,h,al=1.0,hot=0.0,col=(.9,.9,.88)):
+    rect(c,x+5,y+9,w,h,(0,0,0),al*.3,8); rect(c,x,y,w,h,(.08,.08,.09),al,8)
+    p=cairo.LinearGradient(x,y,x+w,y+h); p.add_color_stop_rgba(0,*mix((.22,.22,.24),RED,hot*.7),al); p.add_color_stop_rgba(1,*mix((.12,.12,.14),RED,hot*.4),al); c.set_source(p)
+    c.new_sub_path(); c.rectangle(x+8,y+8,w-16,h-16); c.fill()
+    for i in range(3): rect(c,x+w*.14,y+h*(.28+i*.2),w*(.72-i*.2),h*.07,col,al*.28,4)
+    if hot>0: glow(c,x+w/2,y+h/2,max(w,h)*.8,RED,.28*hot*al)
+def dots(c,x0,y0,cols,rows,sp,r,fn):
+    for i in range(cols*rows):
+        cc,rr=i%cols,i//cols; col,al=fn(i)
+        if al>0: circ(c,x0+cc*sp,y0+rr*sp,r,col,al)
+def arrow(c,x1,y1,x2,y2,col=CREAM,w=5,al=1.0,head=20,dash=None):
+    line(c,x1,y1,x2,y2,col,w,al,dash); a=math.atan2(y2-y1,x2-x1)
+    c.set_source_rgba(*col,al); c.move_to(x2,y2); c.line_to(x2-head*math.cos(a-.45),y2-head*math.sin(a-.45)); c.line_to(x2-head*math.cos(a+.45),y2-head*math.sin(a+.45)); c.close_path(); c.fill()
+def bill(c,x,y,w=120,h=58,val="",col=(.24,.46,.36),al=1.0,rot=0.0): sheet(c,x,y,w,h,val,col,al,rot)
+def clockface(c,x,y,r,t,al=1.0,col=CREAM,spin=1.0):
+    circ(c,x,y,r,col,al*.08); circ(c,x,y,r,col,al*.8,stroke=3)
+    for k in range(12):
+        a=k*math.pi/6; line(c,x+math.sin(a)*r*.86,y-math.cos(a)*r*.86,x+math.sin(a)*r*.96,y-math.cos(a)*r*.96,col,3,al*.8)
+    a=t*spin*2*math.pi; line(c,x,y,x+math.sin(a)*r*.78,y-math.cos(a)*r*.78,col,4,al); a2=a/12; line(c,x,y,x+math.sin(a2)*r*.5,y-math.cos(a2)*r*.5,RED,6,al); circ(c,x,y,7,col,al)
+SC={}
+def reg(f): SC[f.__name__]=f; anim.SCENES[f.__name__]=f; return f
+from anim3 import *
+INKC=(.09,.09,.10); GRN=(.20,.42,.33); BRK=(.62,.20,.20); NAVY=(.22,.30,.50)
+def light(c,a=(.94,.91,.85),b=(.85,.81,.73)): stage(c,a,b)
+@reg
+def era(c,g):
+    u=g-117.9
+    k=pr(u,9,15); top=mix((.13,.10,.085),(.06,.08,.115),k)
+    stage(c,top,mix(top,(0,0,0),.5),floor=800); glow(c,960,520,760,mix((1,.7,.4),(.4,.6,1),k),.10)
+    a=fade(u,0,6.2,d=.7)
+    if a>0:
+        clockface(c,960,420,200,.05*u+.012*u*u,a); txt(c,"CON EL PASO DE LAS DÉCADAS",960,720,32,CREAM,a*.9,BODY,True,"c",6)
+    a=fade(u,5.6,12.2,d=.9)
+    if a>0:
+        venue(c,960,800,1.0-.10*pr(u,9.5,11.8),a,1.0)
+        for i in range(5):
+            s0=6.0+i*.75; p=lin(u,s0,s0+3.4)
+            if 0<p<1:
+                x=lerp(-60,935,pr(p,0,1)); body(c,x,800,300,col=INKC,acc=[GRN,BRK,NAVY,(.45,.36,.2),(.3,.3,.34)][i],walk=u*6.5+i,al=a*(1-pr(p,.88,1)),rw=2.4)
+        txt(c,"ACUDIR A UN ESTABLECIMIENTO FÍSICO",960,870,28,CREAM,a*.85*pr(u,6.4,7.4),BODY,True,"c",5)
+    a=fade(u,10.4,15.6,d=.8)
+    if a>0:
+        monitor(c,960,470,1.55-.25*pr(u,13.6,15.2),a,t=u-10.6); txt(c,"COMPUTADORAS",960,870,28,CREAM,a*.85,BODY,True,"c",5)
+    a=fade(u,14.4,23.0,d=.8)
+    if a>0:
+        px=lerp(960,560,pr(u,20.0,21.4)); sc=lerp(1.55,1.05,pr(u,20.0,21.4)); py=470
+        for i in range(3):
+            r=((u*130+i*120)%360)+60; al_=a*(1-r/420)*.5; c.set_source_rgba(*CREAM,al_); c.set_line_width(3); c.arc(px,py,r*sc,0,2*math.pi); c.stroke()
+        phone(c,px,py,sc,a,lines=pr(u,15.2,18.0),on=1.0); txt(c,"NUESTRO TELÉFONO",px,870,28,CREAM,a*.85*pr(u,17,18),BODY,True,"c",5)
+    a=fade(u,20.0,23.0,d=1.0)
+    if a>0:
+        globe(c,1330,470,250*pr(u,20,21.6),a,rot=u*.5,nodes=NODES); txt(c,"LA TRANSFORMACIÓN NO OCURRIÓ ÚNICAMENTE EN MÉXICO",1330,870,24,CREAM,a*.9,BODY,True,"c",3)
+    # línea de tiempo
+    ys=948; xs=[260,740,1220,1700]; labs=["1947 · LEY FEDERAL","ESTABLECIMIENTO","COMPUTADORAS","TELÉFONO"]; ts=[0,6,10.5,14.5]
+    prog=lin(u,0,17); line(c,xs[0],ys,xs[3],ys,CREAM,3,.25*fade(u,0,99,d=.6)); line(c,xs[0],ys,lerp(xs[0],xs[3],prog),ys,RED,5,fade(u,0,99,d=.6))
+    for x,l,t in zip(xs,labs,ts):
+        on=pr(u,t,t+.6); circ(c,x,ys,9+5*on,mix(GREY,RED,on),1); txt(c,l,x,ys+44,22,CREAM,.35+.6*on,BODY,True,"c",3)
+    finish(c,g)
+@reg
+def teaser(c,g):
+    u=g-74.5
+    stage(c,(.12,.095,.08),None,floor=830); glow(c,960,380,820,(1,.7,.4),.11)
+    # barras tras vidrio esmerilado
+    for x,hh,l,lab in ((520,430,"A","ADOLESCENTES"),(1400,270,"B","ADULTOS")):
+        a=fade(u,.2,99,d=.6)
+        b=hh*pr(u,2.2,5.0)
+        rect(c,x-90,830-b,180,b,RED if l=="A" else mix(GREY,CREAM,.4),a*.95,6)
+        card(c,x-150,430,300,300,(.88,.85,.80),a*.82*(1-pr(u,5.6,6.2)*0),20); txt(c,"?",x,640,200,INKC,a*.85,HEAD,True,"c")
+        txt(c,lab,x,880,28,CREAM,a*.9,BODY,True,"c",6)
+    body(c,320,830,330,col=INKC,acc=(.30,.55,.40),al=fade(u,.4,99),sh=True); body(c,1650,830,470,col=INKC,acc=NAVY,al=fade(u,.4,99),face=-1,glass=True)
+    a=fade(u,5.0,99,d=.7)
+    if a>0:
+        pill(c,"VOLVEREMOS A ESTE DATO",960,170,RED,CREAM,a,34,"c",34)
+        # candado
+        cx,cy=960,560; rect(c,cx-52,cy-14,104,84,CREAM,a,12); c.set_source_rgba(*CREAM,a); c.set_line_width(12); c.arc(cx,cy-14,30,math.pi,2*math.pi); c.stroke(); circ(c,cx,cy+26,10,INKC,a)
+    finish(c,g)
+@reg
+def noncomp(c,g):
+    u=g-199.0
+    stage(c,(.075,.09,.085),None); glow(c,960,500,900,(.4,.7,.55),.08)
+    ca=fade(u,0,10.8,d=.7)
+    cards=[("ESTADOS UNIDOS","DÓLARES APOSTADOS EN EL AÑO",0),("BRASIL","PERSONAS REGISTRADAS EN PLATAFORMAS AUTORIZADAS",1),("MÉXICO","ENCUESTA NACIONAL: PROPORCIÓN QUE PARTICIPÓ",2)]
+    for i,(h,sub,k) in enumerate(cards):
+        x=190+i*550; a=ca*pr(u,.3+i*.7,1.2+i*.7); y=250+30*(1-pr(u,.3+i*.7,1.2+i*.7))
+        card(c,x,y,440,540,(.94,.91,.85),a,18); txt(c,h,x+30,y+60,32,INKC,a,HEAD); rule(c,x+32,y+82,90,a)
+        if k==0:
+            for j in range(6): rect(c,x+50+j*58,y+400-j*30*pr(u,1.4,3),44,j*30*pr(u,1.4,3)+14,GRN,a,5)
+        elif k==1: dots(c,x+70,y+170,6,5,56,15,lambda n:(mix(NAVY,RED,0.0) if n<27 else GREY,a*pr(u,1.8+n*.02,2.4+n*.02)))
+        else:
+            card(c,x+90,y+150,260,300,(.99,.97,.92),a,10,False)
+            for j in range(5): rect(c,x+120,y+190+j*52,24,24,INKC,a*.6,4); rect(c,x+160,y+198+j*52,150*(.5+.5*((j*37)%5)/5),9,INKC,a*.3,4); 
+            c.set_source_rgba(*RED,a); c.set_line_width(5); c.move_to(x+123,y+244); c.line_to(x+132,y+254); c.line_to(x+144,y+232); c.stroke()
+        c.select_font_face(BODY,0,1)
+        words=sub.split(); l1=" ".join(words[:len(words)//2+1]); l2=" ".join(words[len(words)//2+1:])
+        txt(c,l1,x+30,y+488,17,INKC,a*.8,BODY,True,sp=1); txt(c,l2,x+30,y+512,17,INKC,a*.8,BODY,True,sp=1)
+    for j,xx in enumerate((685,1235)): txt(c,"≠",xx,520,86,RED,ca*pr(u,3.0+j*.5,3.8+j*.5),HEAD,True,"c")
+    for j,t in enumerate(["MERCADOS","POBLACIONES","REGULACIONES","MANERAS DE MEDIR"]): 
+        pill(c,t,360+j*400,920,INKC if False else (.16,.16,.18),CREAM,ca*pr(u,4.0+j*1.3,4.8+j*1.3),22,"c",20)
+    a=fade(u,10.5,99,d=.9)
+    if a>0:
+        globe(c,960,500,300*pr(u,10.8,12.6),a,rot=u*.55,nodes=NODES)
+        for i in range(6): 
+            r=((u*110+i*90)%500)+300; c.set_source_rgba(*CREAM,a*(1-(r-300)/520)*.25); c.set_line_width(2); c.arc(960,500,r,0,2*math.pi); c.stroke()
+        txt(c,"LA ESCALA INTERNACIONAL",960,920,32,CREAM,a*.9*pr(u,11.4,12.4),BODY,True,"c",8)
+    finish(c,g)
+@reg
+def parallel(c,g):
+    u=g-221.1
+    stage(c,(.075,.10,.085),None,floor=860,fcol=(.10,.09,.08)); glow(c,420,520,640,(1,.7,.4),.10); glow(c,1450,520,700,(.5,.7,1),.09)
+    line(c,960,150,960,980,CREAM,2,.18)
+    a=fade(u,0,99,d=.7)
+    tag(c,"UNA PERSONA · UN PARTIDO",110,150,a,RED,22); tag(c,"LA EMPRESA · MUCHOS PARTIDOS A LA VEZ",1030,150,a*pr(u,2.0,3.0),RED,22)
+    # sofá + aficionado + tele
+    rect(c,120,690,420,180,(.18,.14,.11),a,26); rect(c,100,640,70,230,(.15,.11,.09),a,26); 
+    body(c,330,860,380,col=INKC,acc=(.28,.5,.38),sit=True,al=a,rw=2.6)
+    rect(c,590,420,300,200,(.04,.04,.05),a,10); pitch_top(c,598,428,284,184,a)
+    bx=740+80*math.sin(u*1.7); by=520+40*math.sin(u*2.9+1); ball(c,bx,by,9,a); glow(c,740,520,260,(.6,.8,1),.16*a)
+    rect(c,720,620,40,40,(.1,.1,.1),a)
+    # reloj de 90 minutos
+    cl=lin(u,.5,23); clockface(c,330,330,70,cl*0.9,a*.9,spin=1.0); txt(c,"90 MIN",330,440,20,CREAM,a*.8,BODY,True,"c",4)
+    # burbuja
+    b=fade(u,8.4,15.0,d=.5)
+    if b>0:
+        card(c,150,150+30,300,100,CREAM,b,26,False); txt(c,"¿QUIÉN GANARÁ?",300,240,26,INKC,b,HEAD,True,"c")
+    # cuadrícula derecha
+    for n in range(12):
+        cx,cy=n%4,n//4; x=1010+cx*220; y=250+cy*170; t0=3.0+n*.35; aa=a*pr(u,t0,t0+.6)
+        if aa<=0: continue
+        pitch_top(c,x,y,196,120,aa)
+        ph=n*1.3; ball(c,x+98+60*math.sin(u*1.4+ph),y+60+30*math.sin(u*2.3+ph),6,aa)
+        if u>11.5+n*.1: 
+            cc=RED if n%3==0 else (.8,.8,.75); rect(c,x,y+128,196*(.3+.6*abs(math.sin(u*.6+n))),8,cc,aa*pr(u,11.5+n*.1,12.5+n*.1)*.9,3)
+    b=fade(u,9.5,99,d=.6)
+    for j,t in enumerate(["PROBABILIDADES","OBLIGACIONES ECONÓMICAS","MILES DE DECISIONES SIMULTÁNEAS"]):
+        pill(c,t,1030,830+j*0,(.16,.16,.18),CREAM,0,18) if False else None
+    if u>10.0:
+        for j,t in enumerate(["PROBABILIDADES","OBLIGACIONES","DECISIONES SIMULTÁNEAS"]):
+            pill(c,t,1010+j*260 if j<2 else 1010+520,880,(.16,.16,.18),CREAM,pr(u,10+j*1.3,10.9+j*1.3)*a,18,"l",16)
+    # cierre
+    d=fade(u,19.0,99,d=.7)
+    if d>0:
+        arrow(c,560,300,560,230,RED,6,d); circ(c,560,200,34,RED,d,stroke=6); circ(c,560,200,16,RED,d,stroke=5); circ(c,560,200,4,RED,d)
+        txt(c,"ACERTAR UN RESULTADO",330,160,22,CREAM,d,BODY,True,"c",3) if False else None
+        card(c,1010,930,800,64,CREAM,d,32,False); txt(c,"UNA OPERACIÓN SOSTENIBLE ALREDEDOR DE LA INCERTIDUMBRE",1410,970,19,INKC,d,BODY,True,"c",2)
+    finish(c,g)
+@reg
+def momio(c,g):
+    u=g-266.1
+    k=pr(u,3.0,4.0)
+    stage(c,mix((.12,.11,.10),(.90,.86,.78),k),None); 
+    a1=1-pr(u,2.6,3.6)
+    ball(c,960,520,140*(1+.04*math.sin(u*3)),a1); txt(c,"?",960,570,150,INKC,a1*pr(u,.5,1.4),HEAD,True,"c")
+    txt(c,"MOMIOS",960,820,64,CREAM,a1*pr(u,.2,1.0),HEAD,True,"c",10)
+    a=pr(u,3.2,4.4)*(1-pr(u,5.9,6.6))
+    if a>0:
+        c.save(); c.translate(960,480); c.rotate(-.08); card(c,-300,-130,600,260,(.99,.97,.92),a,28); circ(c,-250,0,16,(.80,.76,.68),a); 
+        txt(c,"EL PRECIO",30,-12,66,INKC,a,HEAD,True,"c"); txt(c,"DE LA INCERTIDUMBRE",30,70,40,RED,a,HEAD,True,"c"); c.restore()
+    b=pr(u,5.6,6.4)
+    if b>0: coin_obj(c,960,480,150*b,u*14,"",b); 
+    finish(c,g)
+@reg
+def reality(c,g):
+    u=g-346.7
+    stage(c,(.945,.92,.865),(.86,.82,.74)); a=fade(u,0,99,d=.6)
+    cx,cy,R=560,520,250
+    n3=pr(u,4.2,5.6); uneq=pr(u,8.3,9.6)
+    # sectores
+    if n3<.01: angs=[0,math.pi,2*math.pi]
+    else:
+        base=[0,math.pi,2*math.pi]
+        three=[0,2*math.pi*(1/3),2*math.pi*(2/3),2*math.pi]
+        s3=[0,2*math.pi*.42,2*math.pi*.42+2*math.pi*.17,2*math.pi]; target=[three[i]*(1-uneq)+s3[i]*uneq for i in range(4)]
+        angs=[0,(math.pi*(1-n3)+target[1]*n3),(2*math.pi-0)*0+ (2*math.pi*(1-n3)+target[2]*n3) ,2*math.pi]
+        angs=[0,target[1]*n3+math.pi*(1-n3),target[2]*n3+2*math.pi*(1-n3),2*math.pi]
+    cols=[GRN,(.62,.60,.56),BRK]; labs=["LOCAL","EMPATE","VISITANTE"] if n3>.5 else ["CARA","CRUZ"]
+    segs=[(angs[0],angs[1]),(angs[1],angs[2]),(angs[2],angs[3])]
+    for i,(s0,s1) in enumerate(segs):
+        if s1-s0<.01: continue
+        grow=pr(u,.2+i*.2,1.0+i*.2)
+        c.set_source_rgba(*cols[i if n3>.2 else (0 if i==0 else 2)],a*grow); c.move_to(cx,cy); c.arc(cx,cy,R*grow,s0-math.pi/2,s1-math.pi/2); c.close_path(); c.fill()
+        m=(s0+s1)/2-math.pi/2; 
+        if n3>.5 or i<2: txt(c,(["LOCAL","EMPATE","VISITANTE"] if n3>.5 else ["CARA","CRUZ"])[min(i,2)] if (n3>.5 or i<2) else "",cx+math.cos(m)*R*.62,cy+math.sin(m)*R*.62+8,22,CREAM,a*grow,BODY,True,"c",3)
+    circ(c,cx,cy,R,INKC,a*.9,stroke=4); 
+    # complejidad: enjambre de fichas en la primera frase
+    sw=1-pr(u,3.2,4.4)
+    for i in range(26):
+        t=pr(u,.4+i*.12,1.4+i*.12)*sw; 
+        if t>0: ang=i*2.4; r=R+70+40*math.sin(i); circ(c,cx+math.cos(ang+u*.4)*r,cy+math.sin(ang+u*.4)*r,9,mix(GRN,RED,(i%3)/2),a*t*.7)
+    # pilas de dinero desiguales
+    pil=pr(u,10.5,12.0)*(1-pr(u,20.8,21.6))
+    if pil>0:
+        hs=[7,3,5]
+        for i,hh in enumerate(hs):
+            for j in range(hh):
+                t=pr(u,10.8+i*.3+j*.15,11.5+i*.3+j*.15)
+                if t>0: rect(c,1040+i*190,820-j*34-(1-t)*80,150,26,cols[i],a*t,6)
+            txt(c,["LOCAL","EMPATE","VISITANTE"][i],1115+i*190,870,18,INKC,a*pil,BODY,True,"c",2)
+        txt(c,"NO SIEMPRE HAY LA MISMA CANTIDAD DE DINERO EN CADA RESULTADO",1330,330,20,INKC,a*pil,BODY,True,"c",1)
+    # predicción vs precio
+    pp=fade(u,15.4,21.6,d=.7)
+    if pp>0:
+        card(c,1020,170,420,130,(.99,.97,.92),pp*pr(u,15.6,16.4),22); txt(c,"PREDICCIÓN",1230,248,40,INKC,pp*pr(u,15.6,16.4),HEAD,True,"c")
+        kk=pr(u,17.8,19.2); card(c,1020+kk*200,330,420,130,RED,pp*pr(u,17.0,17.8),22); txt(c,"PRECIO",1230+kk*200,408,40,CREAM,pp*pr(u,17.0,17.8),HEAD,True,"c")
+        txt(c,"UNA CUOTA ES TAMBIÉN UN PRECIO",1330,560,24,INKC,pp*pr(u,19.0,20.0),BODY,True,"c",3)
+    # relación riesgo-pago
+    rr=fade(u,21.6,99,d=.7)
+    if rr>0:
+        for j in range(3): rect(c,1030+j*0,820-j*30,150,24,GRN,rr*pr(u,21.8+j*.2,22.5+j*.2),5)
+        for j in range(7): rect(c,1400,820-j*30,150,24,RED,rr*pr(u,23+j*.18,23.6+j*.18),5)
+        txt(c,"DINERO ARRIESGADO",1105,870,18,INKC,rr,BODY,True,"c",2); txt(c,"POSIBLE PAGO",1475,870,18,INKC,rr,BODY,True,"c",2)
+        arrow(c,1200,700,1380,640,INKC,4,rr*pr(u,23.5,24.5))
+    if n3>.5 and pil<.05: pass
+    finish(c,g,.25,.05)
+from anim4 import *
+def prn(i): return ((i*7919+104729)%10007)/10007.0
+def tank(c,x,y,w,h,a=1.0,col=INKC):
+    c.set_source_rgba(*col,a*.85); c.set_line_width(4); c.move_to(x,y-20); c.line_to(x,y+h); c.line_to(x+w,y+h); c.line_to(x+w,y-20); c.stroke()
+    rect(c,x,y,w,h,(1,1,1),a*.28)
+@reg
+def overround2(c,g):
+    u=g-376.5; light(c); a=fade(u,0,99,d=.6)
+    txt(c,"OVERROUND",120,130,56,INKC,a,HEAD,True); rule(c,124,152,200,a); txt(c,"EJEMPLO ILUSTRATIVO · TRES RESULTADOS POSIBLES",120,196,20,GREY,a,BODY,True,sp=3)
+    y0=840; pc=5.0  # px por 1 %
+    def fill(x,vals,t0,labs,cols,overflow=False,ta=1.0):
+        tank(c,x,y0-540,300,540,a*ta); acc=0
+        for i,(v,l,cl) in enumerate(zip(vals,labs,cols)):
+            k=pr(u,t0+i*1.7,t0+i*1.7+1.5)*ta; hh=v*pc*k
+            if hh>0:
+                top=y0-acc*pc-hh
+                if overflow and i==2:
+                    ok=max(0,min(hh,(y0-540)-(top)*(1) ))  # exceso sobre línea 100
+                    rect(c,x+6,top,288,hh,cl,a,0)
+                    ex=max(0,(y0-100*pc)-top)
+                    if ex>0: rect(c,x+6,top,288,ex,RED,a,0); 
+                else: rect(c,x+6,top,288,hh,cl,a,0)
+                txt(c,f"{l} · {fnum(v)} %",x+150,top+hh/2+8,24,CREAM,a*k,BODY,True,"c")
+            acc+=v*k
+        return acc
+    # línea de 100 %
+    line(c,250,y0-100*pc,1450,y0-100*pc,INKC,3,a*.7,[10,8]); txt(c,"100 %",212,y0-100*pc+8,22,INKC,a,BODY,True,"r")
+    fill(330,[50,30,25],4.0,["LOCAL","EMPATE","VISITANTE"],[INKC,(.45,.43,.40),(.65,.62,.57)],True)
+    txt(c,"PROBABILIDADES IMPLÍCITAS EN LAS CUOTAS",480,y0+60,20,INKC,a*pr(u,4.5,5.5),BODY,True,"c",2)
+    s1=pr(u,10.5,11.5)
+    txt(c,"suma: 105 %",480,y0-575,34,RED,a*s1,HEAD,True,"c")
+    ta=pr(u,12.8,13.8)
+    if ta>0:
+        fill(1120,[50,30,20],14.0,["LOCAL","EMPATE","VISITANTE"],[INKC,(.45,.43,.40),(.65,.62,.57)],False,ta)
+        txt(c,"PROBABILIDADES REALES",1270,y0+60,20,INKC,a*ta,BODY,True,"c",2); txt(c,"suma: exactamente 100 %",1270,y0-570,30,INKC,a*pr(u,19.0,20.0),HEAD,True,"c")
+    m=pr(u,22.0,23.5)
+    if m>0:
+        pul=.5+.5*math.sin(u*5)
+        c.set_source_rgba(*RED,a*m*.9); c.set_line_width(4); c.rectangle(330,y0-105*pc,300,5*pc); c.stroke(); arrow(c,700,y0-102*pc-70,640,y0-102*pc-10,RED,5,a*m)
+        card(c,680,y0-102*pc-130,330,80,RED,a*m,16,False); txt(c,"MARGEN INCORPORADO",845,y0-102*pc-80,24,CREAM,a*m,HEAD,True,"c",2)
+    k=pr(u,31.5,33.0)
+    if k>0:
+        card(c,1520,300,340,300,(.99,.97,.92),a*k,18); txt(c,"GANANCIA",1690,390,32,INKC,a*k,HEAD,True,"c"); txt(c,"FINAL",1690,430,32,INKC,a*k,HEAD,True,"c"); txt(c,"?",1690,540,110,RED,a*k,HEAD,True,"c")
+        txt(c,"≠",1490,470,90,RED,a*k,HEAD,True,"c"); line(c,1440,y0-103*pc,1500,y0-103*pc-80,RED,4,a*k*.6,[8,8])
+        txt(c,"MARGEN TEÓRICO ≠ GANANCIAS FINALES",1690,660,19,INKC,a*pr(u,34,35),BODY,True,"c",2)
+    finish(c,g,.25,.05)
+@reg
+def upset(c,g):
+    u=g-415.7; stage(c,(.06,.095,.075),None); a=fade(u,0,99,d=.6)
+    px,py,pw,ph=260,170,1400,620; pitch_top(c,px,py,pw,ph,a,(.09,.26,.18))
+    # jugadores
+    home=[(.12,.5),(.28,.22),(.28,.5),(.28,.78),(.45,.3),(.45,.7)]; away=[(.88,.5),(.72,.22),(.72,.5),(.72,.78),(.55,.3),(.55,.7)]
+    inj=pr(u,2.4,3.2); red_=pr(u,7.0,7.8)
+    for i,(fx,fy) in enumerate(home):
+        x=px+fx*pw+14*math.sin(u*1.1+i); y=py+fy*ph+10*math.cos(u*.9+i*2)
+        if i==2: x+=0; col=mix((.3,.5,.9),(.4,.4,.42),inj); circ(c,x,y,20,col,a); 
+        else: circ(c,x,y,20,(.3,.5,.9),a)
+        if i==2 and inj>0:
+            line(c,x-14,y-14,x+14,y+14,RED,7,a*inj); line(c,x+14,y-14,x-14,y+14,RED,7,a*inj)
+            if inj>.5: txt(c,"LESIÓN",x,y-44,20,CREAM,a,BODY,True,"c",3)
+    for i,(fx,fy) in enumerate(away):
+        x=px+fx*pw+14*math.sin(u*1.3+i*1.7); y=py+fy*ph+10*math.cos(u*1.0+i)
+        al=a*(1-red_) if i==3 else a
+        circ(c,x,y,20,(.85,.25,.25),al)
+        if i==3 and red_>0: rect(c,x-12,y-60-30*red_,24,34,RED,a*red_,3); txt(c,"EXPULSIÓN",x,y-100,20,CREAM,a*red_,BODY,True,"c",3)
+    # error defensivo y gol
+    e=pr(u,9.0,11.2)
+    if e>0:
+        bx=lerp(px+pw*.5,px+pw*.93,e); by=lerp(py+ph*.5,py+ph*.5-30,e)
+        ball(c,bx,by,13,a); 
+        if u>9.0: txt(c,"ERROR DEFENSIVO",px+pw*.62,py+ph*.2,20,CREAM,a*(1-pr(u,10.5,11)),BODY,True,"c",3)
+    # reloj minuto
+    mnt=int(lerp(60,90,lin(u,0,11.4))); txt(c,f"{mnt}'",px+pw-30,py-26,36,CREAM,a,HEAD,True,"r")
+    if u>11.4: txt(c,"GOL",px+pw*.5,py+ph*.5+10,120,CREAM,pr(u,11.4,12.0)*a*(1-pr(u,13.6,14.4)),HEAD,True,"c",6)
+    # barra de expectativa
+    fav=lerp(.78,.22,pr(u,11.3,12.6)) if u>10.5 else .78-.34*inj*(u>2) - .12*red_*(u>7)*0 + (.14*pr(u,7,7.8) if False else 0)
+    fav=.78-.22*inj+(.06*red_)-.0 if u<10.5 else lerp(.62,.18,pr(u,11.3,12.6))
+    bx0,by0,bw=px,py+ph+60,pw
+    rect(c,bx0,by0,bw,26,(.2,.2,.22),a,13); rect(c,bx0,by0,bw*fav,26,(.3,.5,.9),a,13); rect(c,bx0+bw*fav,by0,bw*(1-fav),26,(.85,.25,.25),a*.9,13)
+    txt(c,"LO QUE PARECÍA DECIDIDO",bx0,by0+64,22,CREAM,a*.8,BODY,True,sp=3); txt(c,"EXPECTATIVA DEL RESULTADO · ILUSTRATIVA",bx0+bw,by0+64,18,CREAM,a*.6,BODY,True,"r",3)
+    finish(c,g)
+@reg
+def risk2(c,g):
+    u=g-437.4; light(c,(.12,.13,.16),(.06,.07,.09)); a=fade(u,0,99,d=.6)
+    txt(c,"LA GESTIÓN DEL RIESGO",110,120,50,CREAM,a,HEAD); rule(c,114,142,220,a)
+    # tablero de obligaciones
+    bx,by,bw,bh=140,200,1000,600
+    card(c,bx,by,bw,bh,(.10,.115,.14),a,18,False); txt(c,"OBLIGACIONES ECONÓMICAS POR RESULTADO · ILUSTRATIVO",bx+30,by+44,20,GREY,a,BODY,True,sp=2)
+    lim=bh*.52; ly=by+bh-60-lim
+    line(c,bx+30,ly,bx+bw-30,ly,RED,3,a*pr(u,9,10),[10,8]); txt(c,"LÍMITE PRUDENTE",bx+bw-30,ly-12,18,RED,a*pr(u,9,10),BODY,True,"r",3)
+    base=[.55,.30,.40]; cols=[(.35,.55,.85),(.6,.6,.62),(.85,.35,.35)]
+    for i,l in enumerate(["LOCAL","EMPATE","VISITANTE"]):
+        x=bx+130+i*290; vis=pr(u,5.0+i*1.4,6.4+i*1.4)
+        h_=bh*.8*base[i]*vis
+        # entrada de apuestas: fichas que caen
+        if 5<u<22:
+            for j in range(4):
+                tt=((u*1.2+i*.37+j*.25)%1.0); 
+                if tt<.9: circ(c,x+60,by+60+tt*(bh-120-h_*.9),9,cols[i],a*.8*vis)
+        # reequilibrio: la columna visitante crece y luego se compensa
+        ex=0
+        if i==2: ex=.5*pr(u,7.4,9.0)*(1-pr(u,11.5,13.2))
+        if i==0: ex=-.1*pr(u,11.5,13.2)
+        h2=bh*.8*(base[i]+ex)*vis
+        warn=h2>lim
+        rect(c,x,by+bh-60-h2,120,h2,mix(cols[i],RED,.8*warn),a,6); txt(c,l,x+60,by+bh-28,18,CREAM,a*.8,BODY,True,"c",2)
+        if warn: txt(c,"!",x+60,by+bh-60-h2-14,40,RED,a,HEAD,True,"c")
+    for j,(t,s_) in enumerate([("ESTIMAR PROBABILIDADES",5.6),("VIGILAR OBLIGACIONES",9.6),("ADMINISTRAR CONSECUENCIAS",13.0)]):
+        k=pr(u,s_,s_+.8); pill(c,t,1200,300+j*90,(.2,.22,.27) if k<.99 else RED,CREAM,a*k,22,"l",20)
+    # una apuesta vs miles
+    kk=pr(u,22.8,24.2)
+    if kk>0:
+        card(c,1200,540,640,300,(.10,.115,.14),a*kk,18,False); n=int(lin(u,23.0,30)*160)
+        line(c,1230,690,1810,690,GREY,2,a*kk*.5,[6,6]); pts=[]; s_=0
+        for i in range(1,n+1):
+            s_+= (1 if prn(i)>.5 else -1); pts.append((1230+i*3.6, 690-s_/i*130*(1 if i<2 else 1)))
+        if pts:
+            c.set_source_rgba(*CREAM,a*kk); c.set_line_width(3); c.move_to(*pts[0])
+            for p in pts[1:]: c.line_to(*p)
+            c.stroke()
+        txt(c,"UNA APUESTA: MUY INCIERTA  →  MILES: EL CONJUNTO SE ESTABILIZA",1520,880,17,CREAM,a*kk*.85,BODY,True,"c",1)
+    txt(c,"NO CONTROLAN EL RESULTADO · ORGANIZAN LA OPERACIÓN",1200,200,20,CREAM,a*pr(u,15,16),BODY,True,sp=2)
+    finish(c,g)
+@reg
+def funnel2(c,g):
+    u=g-472.2; light(c); a=fade(u,0,99,d=.6)
+    gx0,gy0,sz,gp=220,250,34,7
+    A=1-pr(u,19.2,20.2)
+    if A>0:
+        tag(c,"ESTADOS UNIDOS · 2025 · APUESTAS DEPORTIVAS",120,180,a*A,RED,22)
+        mv=pr(u,12.0,16.5)
+        for n in range(100):
+            r_,c_=divmod(n,10); x=gx0+c_*(sz+gp); y=gy0+r_*(sz+gp)
+            appear=pr(u,.4+n*.05,1.0+n*.05)
+            red_=(r_==9); 
+            if red_:
+                hl=pr(u,7.5,9.0); col=mix(INKC,RED,hl); x+=mv*620
+            else: col=INKC; x-=0
+            if appear>0: rect(c,x,y,sz,sz,col,a*A*appear,5)
+        txt(c,"100 USD",gx0+190,gy0-20,36,INKC,a*A*pr(u,1,2),HEAD,True,"c"); txt(c,"APOSTADOS",gx0+190,gy0+520,22,INKC,a*A*pr(u,5,6),BODY,True,"c",4)
+        txt(c,"≈ 10 USD",gx0+620+190,gy0+170-60,64,RED,a*A*pr(u,13,14),HEAD,True,"c"); txt(c,"INGRESOS BRUTOS",gx0+620+190,gy0+170-14,24,RED,a*A*pr(u,13.5,14.5),BODY,True,"c",4)
+        txt(c,"≈ 90 USD PAGADOS EN PREMIOS (EN EL CONJUNTO)",gx0+190,gy0+560,19,GREY,a*A*pr(u,15,16),BODY,True,"c",2)
+    B=fade(u,19.4,27.6,d=.7)
+    if B>0:
+        outs=[("+",GRN),("−",RED),("+",GRN),("−",RED),("−",RED),("+",GRN),("−",RED),("+",GRN)]
+        for i in range(8):
+            x=260+i*200; t=pr(u,20+i*.25,21+i*.25)
+            body(c,x,560,250,col=INKC,acc=[GRN,NAVY,BRK,(.5,.4,.2)][i%4],al=B*t,face=1 if i%2 else -1,sh=True,rw=2)
+            circ(c,x,250,30,outs[i][1],B*t*pr(u,21.5,22.2)); txt(c,outs[i][0],x,262,36,CREAM,B*t*pr(u,21.5,22.2),HEAD,True,"c")
+        txt(c,"NO TODOS LOS CLIENTES PIERDEN LO MISMO",960,660,34,INKC,B*pr(u,20,21),HEAD,True,"c")
+        for i in range(4):
+            x=330+i*330; hh=[110,60,150,85][i]*pr(u,23.8+i*.3,25+i*.3); rect(c,x,820-hh,160,hh,RED,B,5); rect(c,x,820,160,6,INKC,B*.6)
+        txt(c,"NI TODAS LAS EMPRESAS OBTIENEN LA MISMA PROPORCIÓN",960,900,26,INKC,B*pr(u,23.8,24.8),BODY,True,"c",2)
+    C=fade(u,27.4,43.0,d=.7)
+    if C>0:
+        rect(c,260,250,1400,110,RED,a*C,12); txt(c,"INGRESOS BRUTOS",960,318,38,CREAM,a*C,HEAD,True,"c",6)
+        costs=["EMPLEADOS","LICENCIAS","INFRAESTRUCTURA","IMPUESTOS","PUBLICIDAD","SERVICIOS FINANCIEROS","OTROS COSTOS"]; wd=[150,120,230,180,210,250,160]
+        for i,(nm,w_) in enumerate(zip(costs,wd)):
+            t=pr(u,28.4+i*1.4,29.4+i*1.4)
+            x=260+sum(wd[:i])*0+ (i%4)*350; y=480+(i//4)*180
+            rect(c,x,y+(1-t)*-120,330,110,(.99,.97,.92),a*C*t,14); rect(c,x,y+(1-t)*-120,w_*(330/250),110,mix(GREY,RED,.3),a*C*t*.55,14)
+            txt(c,nm,x+165,y+(1-t)*-120+66,22,INKC,a*C*t,BODY,True,"c",1)
+        t=pr(u,39.0,40.4); card(c,1300+0,660,360,110,(.99,.97,.92),a*C*t,14,False); txt(c,"GANANCIA FINAL: ?",1480,728,26,RED,a*C*t,HEAD,True,"c"); txt(c,"SIN CIFRAS REALES DE OPERADORES",960,940,18,GREY,a*C,BODY,True,"c",3)
+    D=fade(u,42.8,99,d=.7)
+    if D>0:
+        for i,(l,h_) in enumerate([("TOTAL APOSTADO",520),("INGRESOS BRUTOS",56),("GANANCIAS FINALES",30)]):
+            x=420+i*420; k=pr(u,43.2+i*1.6,44.4+i*1.6); hh=h_*k
+            rect(c,x,820-hh,260,hh,[INKC,RED,GRN][i],a*D,6); txt(c,l,x+130,870,24,INKC,a*D*k,BODY,True,"c",2)
+            if i==2: txt(c,"?",x+130,780,70,GRN,a*D*k,HEAD,True,"c")
+        txt(c,"TRES COSAS DIFERENTES",960,170,48,INKC,a*D,HEAD,True,"c")
+    finish(c,g,.25,.05)
+from anim5 import *
+@reg
+def attention(c,g):
+    u=g-530.6; stage(c,(.07,.085,.11),None,floor=960); a=fade(u,0,99,d=.6)
+    glow(c,960,520,900,(.5,.6,1),.08); c.save(); c.translate(0,90)
+    # empresa y flujo hacia paneles
+    A=1-pr(u,10.0,10.8)
+    if A>0:
+        rect(c,160,520,280,300,(.16,.17,.21),a*A,12); rect(c,180,540,240,60,(.9,.9,.85),a*A*.15,6); txt(c,"VENTAJA",300,670,28,CREAM,a*A,HEAD,True,"c",4); txt(c,"POTENCIAL",300,710,28,CREAM,a*A,HEAD,True,"c",4)
+        panels=[(1000,200),(1380,330),(1000,520),(1380,650)]
+        for i,(x,y) in enumerate(panels):
+            t=pr(u,1.0+i*.9,1.8+i*.9); adpanel(c,x,y,300,170,a*A*t,hot=.6*math.sin(u*3+i)**2)
+            for j in range(6):
+                tt=((u*.55+j/6+i*.13)%1.0); 
+                if t>.8: circ(c,lerp(440,x,tt),lerp(640,y+85,tt)-90*math.sin(tt*math.pi),9,(.9,.72,.38),a*A*.85)
+        for q in range(3): txt(c,"¿POR QUÉ?",640+q*10,300,40+q*0,RED,a*A*pr(u,4.6,5.6)*(.4+.3*math.sin(u*4+q)),HEAD,True,"c")
+        txt(c,"TANTA INVERSIÓN EN PUBLICIDAD",960,950,26,CREAM,a*A*pr(u,3,4),BODY,True,"c",6)
+    B=fade(u,9.6,16.6,d=.7)
+    if B>0:
+        rect(c,560,230,800,470,(.04,.04,.05),a*B,14); pitch_top(c,580,250,760,430,a*B,(.09,.26,.18))
+        ball(c,960+240*math.sin(u*1.6),465+110*math.sin(u*2.4),12,a*B)
+        k=pr(u,11.0,12.2); rect(c,580,612-0,760,68,(.12,.12,.14),a*B*k,0); rect(c,610,628,500,12,CREAM,a*B*k*.35,6); rect(c,610,650,320,12,CREAM,a*B*k*.25,6); txt(c,"DURANTE LOS PARTIDOS",960,760,28,CREAM,a*B*k,BODY,True,"c",6)
+        # competidores
+        for i in range(4):
+            t=pr(u,12.6+i*.5,13.4+i*.5); ang=i*math.pi/2+.4; x=960+math.cos(ang)*520*(1-.0); y=470+math.sin(ang)*210
+            if t>0:
+                rect(c,x-60,y-34,120,68,(.16,.17,.21),a*B*t,10); arrow(c,lerp(x,960+(x-960)*.45,t),lerp(y,470+(y-470)*.45,t),960+(x-960)*.45,470+(y-470)*.45,(.9,.72,.38),4,a*B*t,14)
+        txt(c,"COMPITEN POR ATRAER NUEVOS CLIENTES",960,850,26,CREAM,a*B*pr(u,13.2,14.2),BODY,True,"c",4)
+    C=fade(u,16.0,21.8,d=.7)
+    if C>0:
+        phone(c,960,470,1.5,a*C,lines=1,on=1); txt(c,"0",960,520,120,CREAM,a*C*.9,HEAD,True,"c"); txt(c,"USUARIOS",960,566,22,CREAM,a*C*.7,BODY,True,"c",6)
+        for i in range(8):
+            t=pr(u,17+i*.1,17.6+i*.1); x=450+(i%4)*0+ (i<4)*0
+        txt(c,"UNA VENTAJA POTENCIAL NO SIRVE SI NADIE USA EL PRODUCTO",960,880,28,CREAM,a*C*pr(u,17.2,18.4),BODY,True,"c",3)
+        glow(c,960,470,380,RED,.08*a*C)
+    D=fade(u,21.2,99,d=.6)
+    if D>0:
+        # VOLUMEN: figuras entran al embudo
+        x0=330; txt(c,"VOLUMEN",x0,220,34,CREAM,a*D*pr(u,21.4,22.2),HEAD,True,"c",6)
+        c.set_source_rgba(.9,.72,.38,.35*a*D); c.move_to(x0-170,270); c.line_to(x0+170,270); c.line_to(x0+40,520); c.line_to(x0-40,520); c.close_path(); c.fill()
+        for i in range(9):
+            tt=((u*.5+i/9)%1.0); xx=x0-150+(i%3)*150+ (1-tt)*0; circ(c,x0-120+ (i*53)%240*1+0, lerp(150,520,tt)+40,10,CREAM,a*D*pr(u,21.6,22.4)*(.9-.5*tt))
+        # FRECUENCIA: bucle
+        x1=960; txt(c,"FRECUENCIA",x1,220,34,CREAM,a*D*pr(u,23.8,24.6),HEAD,True,"c",6)
+        for k in range(5):
+            ang=u*2.0+k*1.256; circ(c,x1+math.cos(ang)*110,420+math.sin(ang)*110,12,RED,a*D*pr(u,24,25))
+        c.set_source_rgba(*CREAM,.3*a*D*pr(u,24,25)); c.set_line_width(3); c.arc(x1,420,110,0,2*math.pi); c.stroke()
+        # REGRESO
+        x2=1590; txt(c,"REGRESO",x2,220,34,CREAM,a*D*pr(u,26.2,27.0),HEAD,True,"c",6)
+        tt=((u-26.2)*.35)%1.0
+        if u>26.2:
+            body(c,x2-150+260*math.sin(min(1,tt*1.1)*math.pi/1.0)*0,520,200,col=(.07,.07,.08),acc=(.4,.55,.85),al=a*D,sh=False)
+            c.set_source_rgba(*CREAM,.6*a*D); c.set_line_width(5); c.arc(x2,380,110,math.pi*.9,math.pi*2.15); c.stroke(); arrow(c,x2+98,330,x2+120,380,CREAM,5,a*D,16)
+    c.restore(); finish(c,g)
+@reg
+def dopa(c,g):
+    u=g-634.0; stage(c,(.14,.095,.075),None); glow(c,960,520,800,(1,.6,.3),.10); a=fade(u,0,99,d=.6)
+    A=1-pr(u,4.0,4.8)
+    if A>0:
+        circ(c,960,470,170,(.95,.8,.45),a*A); 
+        circ(c,905,430,16,INKC,a*A); circ(c,1015,430,16,INKC,a*A); c.set_source_rgba(*INKC,a*A); c.set_line_width(10); c.arc(960,490,90,.25,math.pi-.25); c.stroke()
+        k=pr(u,1.8,2.6); line(c,780,290,1140,650,RED,22,a*A*k); line(c,1140,290,780,650,RED,22,a*A*k)
+        txt(c,"NO ES UN INTERRUPTOR DE FELICIDAD",960,800,36,CREAM,a*A*pr(u,1.0,2.0),HEAD,True,"c")
+    B=fade(u,4.2,11.2,d=.7)
+    if B>0:
+        y0=700; x0=300; x1=1620
+        line(c,x0,y0,x1,y0,CREAM,3,a*B*.4)
+        for x,l in ((x0+80,"SEÑAL"),(x0+560,"ESPERA"),(x0+1040,"RESULTADO")): txt(c,l,x,y0+54,24,CREAM,a*B,BODY,True,"c",5)
+        # expectativa
+        E=lambda t: 420 if t<7.6 else lerp(420,330,pr(t,8.2,9.0))
+        ey=E(u); line(c,x0+380,ey,x0+700,ey,AMBER,5,a*B,[12,8]); txt(c,"LO ESPERADO",x0+540,ey-24,22,AMBER,a*B,BODY,True,"c",3)
+        # onda de anticipación
+        c.set_source_rgba(*AMBER,a*B*.8); c.set_line_width(4); c.move_to(x0+380,y0-120)
+        for i in range(0,321,8): c.line_to(x0+380+i,y0-120-ey*0+(-40*math.sin(i*.06-u*5))*math.sin(i/320*math.pi))
+        c.stroke()
+        # resultado
+        r_=pr(u,6.0,6.9); target=250 if u<7.8 else 520
+        ry=lerp(110,target,pr(u,5.4,6.4)) if u<7.8 else lerp(110,520,pr(u,7.9,8.6))
+        circ(c,x0+1040,ry+ (0 if u<7.8 else 0),30,RED,a*B*pr(u,5.2,5.8)); 
+        d=(target-ey) if u<7.8 else 520-330
+        if u>6.2: arrow(c,x0+900,ey,x0+900,ry,RED,6,a*B*pr(u,6.4,7.0)); txt(c,"DIFERENCIA",x0+850,(ey+ry)/2,20,RED,a*B*pr(u,6.6,7.2),BODY,True,"r",3)
+        if u>8.2: txt(c,"LA EXPECTATIVA SE AJUSTA",x0+540,ey+60,22,CREAM,a*B*pr(u,8.8,9.6),BODY,True,"c",3)
+    C=fade(u,10.8,99,d=.7)
+    if C>0:
+        circ(c,960,500,110+16*math.sin(u*3),AMBER,a*C*.25); circ(c,960,500,60,AMBER,a*C*.8)
+        for i in range(26):
+            ang=i*2.4+u*.2; r=140+((i*53)%230); circ(c,960+math.cos(ang)*r*1.5,500+math.sin(ang)*r*.65,16,mix(RED,CREAM,(i%4)/6),a*C*.38)
+        txt(c,"CON INCERTIDUMBRE, LAS EXPECTATIVAS PESAN MÁS",960,800,32,CREAM,a*C*pr(u,12.4,13.6),HEAD,True,"c")
+    concept_tag(c,a); finish(c,g)
+@reg
+def live(c,g):
+    u=g-651.3; stage(c,(.12,.095,.08),None); a=fade(u,0,99,d=.6)
+    line(c,960,130,960,960,CREAM,2,a*.2)
+    ev=[.12,.33,.5,.74,.9]
+    def wave(x0,w,y,amp,now):
+        c.set_source_rgba(*CREAM,a*.9); c.set_line_width(4); first=True
+        for i in range(0,int(w)+1,6):
+            t=i/w
+            if t>now: break
+            yy=y-amp*(math.sin(t*19)*.5+math.sin(t*37+1)*.3)*(1+sum(math.exp(-((t-e)/.04)**2) for e in ev)*1.4)
+            if first: c.move_to(x0+i,yy); first=False
+            else: c.line_to(x0+i,yy)
+        c.stroke()
+    # izq: conocido
+    tag(c,"CONOCES EL RESULTADO",130,170,a*pr(u,.2,1),RED,22); tag(c,"LO VES EN DIRECTO",1020,170,a*pr(u,2.0,3),RED,22)
+    for e in ev:
+        x=130+e*740; line(c,x,300,x,700,CREAM,2,a*.25*pr(u,3.5,4.5),[4,6]); circ(c,x,300,10,CREAM,a*pr(u,3.5,4.5)); 
+        x=1020+e*740; line(c,x,300,x,700,CREAM,2,a*.25*pr(u,3.5,4.5),[4,6]); circ(c,x,300,10,CREAM,a*pr(u,3.5,4.5))
+    txt(c,"LOS ACONTECIMIENTOS SON LOS MISMOS",960,880,30,CREAM,a*pr(u,5.0,6.2)*(1-pr(u,10.5,11.5)),HEAD,True,"c")
+    now=lin(u,2.0,21.0)
+    amp_l=40; amp_r=60+ (110*pr(u,18.7,21.0))
+    wave(130,740,520,amp_l,1.0*pr(u,2.5,10)); wave(1020,740,520,amp_r,now)
+    rect(c,130,640,740,10,(.3,.5,.35),a*.5,5); rect(c,130,640,740*pr(u,4,12),10,(.4,.65,.45),a*.9,5)
+    txt(c,"EN UNO, SABES LO QUE SUCEDERÁ",500,750,26,CREAM,a*pr(u,11.6,12.8),BODY,True,"c",2)
+    # futuro nebuloso a la derecha
+    x=1020+now*740
+    for i in range(14):
+        yy=520+ (i-7)*34; circ(c,x+ 40+((i*37)%90)+ math.sin(u*2+i)*6,yy,12+((i*5)%12),CREAM,a*.18*pr(u,13,14.5))
+    txt(c,"EN EL OTRO, AÚN PUEDE OCURRIR ALGO INESPERADO",1390,750,26,CREAM,a*pr(u,13.8,15),BODY,True,"c",2)
+    # dinero
+    m=pr(u,18.7,19.6)
+    if m>0:
+        for i in range(10):
+            tt=((u*.9+i*.31)%1.0); coin_obj(c,1060+i*66,200+tt*300,22,u*8+i,"$",a*m*(1-tt*.4))
+        pill(c,"+ DINERO",1390,260,RED,CREAM,a*m,30,"c",30)
+    concept_tag(c,a); finish(c,g)
+@reg
+def chase2(c,g):
+    u=g-714.7; lo=pr(u,13.0,15.0)
+    stage(c,mix((.13,.10,.085),(.12,.05,.05),lo),None,floor=860); glow(c,500,520,640,mix((1,.7,.4),(1,.3,.25),lo),.10); a=fade(u,0,99,d=.6)
+    # sofá + persona
+    rect(c,150,720,520,160,(.17,.13,.10),a,24); rect(c,130,670,80,210,(.14,.10,.08),a,24)
+    body(c,380,860,400,col=INKC,acc=mix((.3,.5,.4),(.5,.2,.2),lo),sit=True,hands={'L':(470,610),'R':(500,640)},al=a)
+    phone(c,500,590,.34,a,screen=mix((.1,.2,.14),(.25,.08,.08),lo),rot=-.3)
+    # frasco
+    jx,jy=1050,300; a0=a; a=a0*(1-pr(u,30.6,31.4))
+    c.set_source_rgba(*CREAM,a*.8); c.set_line_width(5); c.move_to(jx,jy); c.line_to(jx,jy+300); c.line_to(jx+240,jy+300); c.line_to(jx+240,jy); c.stroke()
+    rect(c,jx,jy,240,300,(1,1,1),a*.07)
+    n=20 if u<8.3 else max(0,20-int((u-8.3)*4.8))
+    for i in range(20):
+        if i<n: col_,r_=divmod(i,5); coin_obj(c,jx+34+col_*0+(i%5)*43,jy+270-(i//5)*40,19,0,"",a)
+    txt(c,"$200",jx+120,jy+360,48,CREAM,a*pr(u,.3,1.2),HEAD,True,"c"); txt(c,"PARA ENTRETENERSE",jx+120,jy+400,22,CREAM,a*pr(u,.8,1.8),BODY,True,"c",4)
+    for i in range(20):
+        t0=8.3+i*.18; tt=lin(u,t0,t0+.9)
+        if 0<tt<1: coin_obj(c,lerp(jx+34+(i%5)*43,520,tt),lerp(jy+270-(i//5)*40,600,tt)-120*math.sin(tt*math.pi),19,u*10,"",a*(1-tt*.5))
+    a=a0
+    # emoción sobre la cabeza
+    ic=a*pr(u,3,4)
+    if lo<.5: 
+        card(c,260,200,240,120,(.85,.92,.85),ic*(1-lo*2),26,False); txt(c,"OCIO",380,278,40,GRN,ic*(1-lo*2),HEAD,True,"c",4)
+    else:
+        card(c,260,200,320,120,(.95,.80,.78),a*(lo*2-1),26,False); txt(c,"¿RECUPERARLO?",420,278,34,RED,a*(lo*2-1),HEAD,True,"c")
+        c.set_source_rgba(*RED,a*(lo*2-1)); c.set_line_width(6); c.arc(620,260,36,math.pi*.2,math.pi*1.75); c.stroke(); arrow(c,600,224,574,226,RED,5,a*(lo*2-1),14)
+    # decisiones: partir de cero vs condicionada
+    D=fade(u,17.0,31.2,d=.7)
+    if D>0:
+        y1=760; y2=860
+        line(c,760,y1,1760,y1,CREAM,2,a*D*.4); line(c,760,y2,1760,y2,CREAM,2,a*D*.4)
+        txt(c,"UNA DECISIÓN NUEVA",760,y1-34,20,CREAM,a*D*.8,BODY,True,sp=3); txt(c,"DESPUÉS DE UNA PÉRDIDA",760,y2-34,20,RED,a*D*.9,BODY,True,sp=3)
+        p=lin(u,18,24); circ(c,760+p*500,y1,16,CREAM,a*D)
+        circ(c,760+p*500,y2,16,RED,a*D); c.set_source_rgba(*RED,a*D*.9); c.set_line_width(4); c.move_to(760+p*500-14,y2); c.curve_to(760+p*500-80,y2+50,760+p*500-120,y2+20,760+p*500-180,y2+36); c.stroke(); circ(c,760+p*500-190,y2+40,26,(.4,.12,.12),a*D); txt(c,"−200",760+p*500-190,y2+48,20,CREAM,a*D,BODY,True,"c")
+    E_=fade(u,25.0,31.4,d=.7)
+    if E_>0:
+        cx,cy=1400,560
+        for k in range(3):
+            r=60+k*45; c.set_source_rgba(*RED,a*E_*(.8-k*.2)); c.set_line_width(5); c.arc(cx,cy,r,u*(1.2-k*.3),u*(1.2-k*.3)+4.4); c.stroke()
+        circ(c,cx,cy,14,RED,a*E_); txt(c,"PERSECUCIÓN DE PÉRDIDAS",cx,cy+240,28,CREAM,a*E_*pr(u,25.4,26.4),HEAD,True,"c")
+    F=fade(u,31.0,99,d=.7)
+    if F>0:
+        for i in range(30):
+            ang=(i%10)/10*6.28; x=1100+(i%10)*55; y=380+(i//10)*80; sp=(i in (3,17))
+            circ(c,x,y,15,RED if sp else mix(CREAM,GREY,.3),a*F*pr(u,31.4+i*.03,32+i*.03))
+        txt(c,"NO TODAS LAS PERSONAS EXPERIMENTAN ESTA SITUACIÓN",1380,560,24,CREAM,a*F*pr(u,33.5,34.6),BODY,True,"c",2)
+        txt(c,"UNA ACTIVIDAD RECREATIVA PUEDE TRANSFORMARSE",1380,880,26,CREAM,a*F*pr(u,36,37),HEAD,True,"c")
+    finish(c,g)
+from anim6 import *
+def tok(c,x,y,r,s,col=AMBER,al=1.0):
+    circ(c,x+3,y+6,r,(0,0,0),al*.3); circ(c,x,y,r,col,al); circ(c,x,y,r*.82,mix(col,(1,1,1),.25),al,stroke=2.5); txt(c,s,x,y+r*.14,r*.34,INKC,al,HEAD,True,"c",1)
+@reg
+def access(c,g):
+    u=g-760.8; stage(c,(.075,.09,.12),None,floor=900); glow(c,960,480,900,(.5,.6,1),.08); a=fade(u,0,99,d=.6)
+    A=fade(u,.6,10.4,d=.7)
+    if A>0:
+        venue(c,1500,800,.55,a*A,.8); circ(c,300,740,0,CREAM,0)
+        rect(c,150,640,160,160,(.16,.12,.1),a*A,8); c.set_source_rgba(.16,.12,.1,a*A); c.move_to(130,640); c.line_to(230,560); c.line_to(330,640); c.close_path(); c.fill()
+        line(c,330,820,1200,820,CREAM,3,a*A*.5,[4,10])
+        p=lin(u,3.2,9.4); body(c,lerp(280,1180,p),820,240,col=INKC,acc=GRN,walk=u*5,al=a*A,rw=2)
+        clockface(c,960,350,80,lin(u,3.2,9.4)*1.4,a*A*.9); txt(c,"ACUDIR A UN ESTABLECIMIENTO",960,500,24,CREAM,a*A,BODY,True,"c",5); txt(c,"HACE ALGUNAS DÉCADAS",960,160,34,CREAM,a*A*pr(u,1,2),HEAD,True,"c")
+    B=fade(u,9.8,15.6,d=.7)
+    if B>0:
+        phone(c,700,500,1.6,a*B,lines=1); body(c,1200,880,520,col=INKC,acc=GRN,hands={'L':(1050,620),'R':(850,640)},face=-1,al=a*B)
+        for k in range(24):
+            ang=k/24*2*math.pi-math.pi/2; on=lin(u,10.5,15.0)>k/24
+            c.set_source_rgba(*(RED if on else CREAM),a*B*(.9 if on else .2)); c.set_line_width(14); c.arc(1600,380,110,ang-.1,ang+.1); c.stroke()
+        txt(c,"24 H",1600,392,40,CREAM,a*B,HEAD,True,"c"); txt(c,"HOY, A TODAS PARTES",960,160,34,CREAM,a*B*pr(u,10.2,11.2),HEAD,True,"c")
+    C=fade(u,15.4,22.8,d=.7)
+    if C>0:
+        x0,x1,y=260,1660,520; rect(c,x0,y,x1-x0,16,(.2,.3,.25),a*C,8); rect(c,x0,y,(x1-x0)*lin(u,16,22),16,(.4,.7,.5),a*C,8)
+        for m in (0,45,90): txt(c,f"{m}'",lerp(x0,x1,m/90),y+60,24,CREAM,a*C*.8,BODY,True,"c")
+        circ(c,x0+30,y-70,16,RED,a*C); txt(c,"ANTES DEL PARTIDO",x0+30,y-110,20,CREAM,a*C*.9,BODY,True,"c",3)
+        for i in range(9):
+            t=pr(u,16.6+i*.55,17.1+i*.55); xx=lerp(x0+200,x1-60,i/8); circ(c,xx,y-70-18*(i%2),16,RED,a*C*t); line(c,xx,y-54,xx,y,RED,2,a*C*t*.6)
+        txt(c,"EN DIRECTO: NUEVAS DECISIONES DURANTE EL PARTIDO",960,170,32,CREAM,a*C*pr(u,15.8,16.8),HEAD,True,"c")
+        ball(c,lerp(x0,x1,lin(u,16,22)),y+8,14,a*C)
+    D=fade(u,22.4,30.8,d=.7)
+    if D>0:
+        card(c,300,330,540,260,(.14,.16,.2),a*D,18,False); txt(c,"APUESTAS EN DIRECTO",570,470,32,CREAM,a*D,HEAD,True,"c")
+        card(c,1080,330,540,260,(.14,.16,.2),a*D,18,False); txt(c,"PROBLEMAS DE JUEGO",1350,470,32,CREAM,a*D,HEAD,True,"c")
+        line(c,840,460,1080,460,AMBER,5,a*D*pr(u,23.4,24.6),[12,10]); txt(c,"ASOCIACIÓN",960,430,24,AMBER,a*D*pr(u,23.8,24.8),BODY,True,"c",4)
+        txt(c,"≠ CAUSALIDAD",960,680,64,RED,a*D*pr(u,25.5,26.6),HEAD,True,"c"); txt(c,"LA INVESTIGACIÓN HA ENCONTRADO ASOCIACIONES",960,160,30,CREAM,a*D*pr(u,22.8,23.8),HEAD,True,"c")
+    E_=fade(u,30.6,99,d=.7)
+    if E_>0:
+        for i,(l,k) in enumerate((("VELOCIDAD",0),("DISPONIBILIDAD",1),("FRECUENCIA",2))):
+            x=420+i*540; t=pr(u,31+i*1.4,32+i*1.4); card(c,x-200,330,400,380,(.14,.16,.2),a*E_*t,18,False)
+            if k==0:
+                c.set_source_rgba(*CREAM,a*E_*t*.5); c.set_line_width(10); c.arc(x,560,120,math.pi,2*math.pi); c.stroke(); an=math.pi+math.pi*(.3+.6*pr(u,31.6,35.6)); line(c,x,560,x+math.cos(an)*110,560+math.sin(an)*110,RED,8,a*E_*t)
+            elif k==1:
+                for q in range(24): c.set_source_rgba(*(RED if q/24<lin(u,33,36) else CREAM),a*E_*t*(.9 if q/24<lin(u,33,36) else .25)); c.set_line_width(12); c.arc(x,500,110,q/24*6.28-.1,q/24*6.28+.1); c.stroke()
+            else:
+                for q in range(12): rect(c,x-150+q*26,640-(30+25*abs(math.sin(q*1.7)))*pr(u,34.2+q*.05,34.8+q*.05),16,(30+25*abs(math.sin(q*1.7)))*pr(u,34.2+q*.05,34.8+q*.05),RED if q%3==0 else CREAM,a*E_*t*.9,3)
+            txt(c,l,x,690,26,CREAM,a*E_*t,HEAD,True,"c",3)
+        txt(c,"LA VELOCIDAD, LA DISPONIBILIDAD Y LA FRECUENCIA TAMBIÉN IMPORTAN",960,200,28,CREAM,a*E_*pr(u,30.8,31.8),BODY,True,"c",2)
+    finish(c,g)
+@reg
+def bonus(c,g):
+    u=g-797.1; stage(c,(.08,.085,.10),None); glow(c,960,500,900,(.9,.7,.4),.07); a=fade(u,0,99,d=.6)
+    A=fade(u,4.4,12.0,d=.7)
+    if A>0:
+        txt(c,"BONOS · PROMOCIONES",960,150,44,CREAM,a*A*pr(u,4.6,5.6),HEAD,True,"c",6)
+        for i,(x,l) in enumerate(((360,"ANUNCIOS"),(960,"APLICACIONES"),(1560,"TRANSMISIONES"))):
+            t=pr(u,6.4+i*1.5,7.4+i*1.5)
+            if i==0: adpanel(c,x-150,330,300,190,a*A*t)
+            elif i==1: phone(c,x,430,1.0,a*A*t,lines=1)
+            else: rect(c,x-170,330,340,200,(.04,.04,.05),a*A*t,10); rect(c,x-154,346,308,150,(.1,.28,.2),a*A*t,6); rect(c,x-60,530,120,20,(.08,.08,.08),a*A*t)
+            tok(c,x+90,330,44,"BONO",AMBER,a*A*pr(u,7.2+i*1.5,8.2+i*1.5)); txt(c,l,x,640,24,CREAM,a*A*t,BODY,True,"c",5)
+    B=fade(u,11.6,19.4,d=.7)
+    if B>0:
+        tok(c,700,470,130,"GRATIS",AMBER,a*B); 
+        txt(c,"RIESGO PERCIBIDO",1260,330,24,CREAM,a*B,BODY,True,"c",4); rect(c,1060,360,400,26,(.2,.2,.24),a*B,13); rect(c,1060,360,400*(1-.65*pr(u,13.5,16.5)),26,AMBER,a*B,13)
+        txt(c,"RIESGO REAL",1260,520,24,CREAM,a*B,BODY,True,"c",4); rect(c,1060,550,400,26,(.2,.2,.24),a*B,13); rect(c,1060,550,400,26,RED,a*B,13)
+        txt(c,"UNA CANTIDAD PRESENTADA COMO BENEFICIO GRATUITO PUEDE DAR LA IMPRESIÓN DE MENOS RIESGO",960,860,22,CREAM,a*B*pr(u,12.4,13.4),BODY,True,"c",1)
+    C=fade(u,18.6,27.2,d=.7)
+    if C>0:
+        t=pr(u,19.4,21.0)
+        tok(c,700,470,130,"BONO",AMBER,a*C)
+        for k in range(3):
+            ang=k*2.1+.4; x=700+math.cos(ang)*190*t; y=470+math.sin(ang)*190*t; c.set_source_rgba(*CREAM,a*C*.7); c.set_line_width(8); c.arc(x,y,34,0,6.28); c.stroke(); line(c,x,y,700+math.cos(ang)*100,470+math.sin(ang)*100,CREAM,5,a*C*.6)
+            txt(c,"CONDICIÓN",x+math.cos(ang)*100,y+math.sin(ang)*60+(10),18,CREAM,a*C*t,BODY,True,"c",2)
+        txt(c,"VALOR APARENTE",1260,330,24,CREAM,a*C,BODY,True,"c",4); rect(c,1060,360,400,26,AMBER,a*C,13)
+        txt(c,"VALOR REAL",1260,520,24,CREAM,a*C,BODY,True,"c",4); rect(c,1060,550,400,26,(.2,.2,.24),a*C,13); rect(c,1060,550,400*(1-.7*pr(u,21.4,24.4)),26,RED,a*C,13)
+        txt(c,"LAS CONDICIONES PUEDEN MODIFICAR CONSIDERABLEMENTE SU VALOR",960,860,22,CREAM,a*C*pr(u,19.2,20.2),BODY,True,"c",1)
+    D=fade(u,26.6,99,d=.7)
+    if D>0:
+        card(c,300,300,480,300,(.14,.16,.2),a*D,18,False); tok(c,540,420,70,"SALDO",AMBER,a*D*.9); txt(c,"SALDO PROMOCIONAL",540,540,24,CREAM,a*D,BODY,True,"c",3)
+        rect(c,300,300,480,300,(.9,.92,.95),a*D*.15*(.6+.4*math.sin(u*2)),18)
+        card(c,1140,300,480,300,(.14,.16,.2),a*D,18,False); coin_obj(c,1380,420,60,0,"$",a*D); txt(c,"DINERO RETIRABLE",1380,540,24,CREAM,a*D,BODY,True,"c",3)
+        txt(c,"≠",960,470,100,RED,a*D*pr(u,27.4,28.4),HEAD,True,"c")
+        arrow(c,1160,690,1160+0,690,RED,0,0); 
+        for i in range(3):
+            x=420+i*540; t=pr(u,30.6+i*.6,31.4+i*.6); n=[1,3,5][i]
+            tok(c,x-60,800,44,"OFERTA",AMBER,a*D*t)
+            for k in range(n): circ(c,x+10+k*36,800,10,CREAM,a*D*t*.8)
+        txt(c,"NO TODAS LAS OFERTAS TIENEN LAS MISMAS CONDICIONES",960,930,24,CREAM,a*D*pr(u,30.6,31.8),BODY,True,"c",2)
+    finish(c,g)
+@reg
+def ukrules(c,g):
+    u=g-831.5; light(c); a=fade(u,0,99,d=.6)
+    tag(c,"GRAN BRETAÑA · ENERO DE 2026",120,150,a,RED,26); txt(c,"NUEVAS RESTRICCIONES A INCENTIVOS COMERCIALES",120,230,42,INKC,a*pr(u,.8,1.8),HEAD)
+    A=fade(u,1,8.6,d=.7)
+    if A>0:
+        card(c,160,330,520,540,(.99,.97,.92),a*A,18); rect(c,160,330,520,110,RED,a*A,18); txt(c,"ENERO",420,408,56,CREAM,a*A,HEAD,True,"c",6); txt(c,"2026",420,640,150,INKC,a*A*pr(u,2.2,3.2),HEAD,True,"c")
+        for i in range(3):
+            t=pr(u,3.6+i*.6,4.4+i*.6); card(c,760+i*330,480,290,200,(.99,.97,.92),a*A*t,14); rect(c,790+i*330,520,170,16,INKC,a*A*t*.5,6); rect(c,790+i*330,560,220,12,INKC,a*A*t*.25,6); rect(c,790+i*330,590,190,12,INKC,a*A*t*.25,6)
+        txt(c,"INCENTIVOS COMERCIALES",1250,780,26,INKC,a*A*pr(u,4.4,5.4),BODY,True,"c",4)
+    B=fade(u,8.4,14.8,d=.7)
+    if B>0:
+        txt(c,"REQUISITOS ASOCIADOS A LAS PROMOCIONES",960,360,30,INKC,a*B,HEAD,True,"c")
+        w=lerp(1300,700,pr(u,10.6,12.6)); rect(c,300,450,1300,60,(.8,.76,.68),a*B*.5,10); rect(c,300,450,w,60,RED,a*B,10)
+        capx=300+700; line(c,capx,420,capx,540,INKC,6,a*B*pr(u,9.4,10.4)); txt(c,"LÍMITE",capx,590,24,INKC,a*B*pr(u,9.6,10.6),BODY,True,"c",4)
+        txt(c,"EL REGULADOR LIMITÓ CIERTOS REQUISITOS",960,720,28,INKC,a*B*pr(u,12.8,13.8),BODY,True,"c",2)
+    C=fade(u,14.2,20.2,d=.7)
+    if C>0:
+        sp=pr(u,16.4,18.2)
+        for i,(l,col) in enumerate((("JUEGO · TIPO 1",GRN),("JUEGO · TIPO 2",NAVY),("JUEGO · TIPO 3",BRK))):
+            x=420+i*420+(i-1)*sp*80; card(c,x-170,430+ (0),340,160,col,a*C*pr(u,14.6+i*.4,15.4+i*.4),16); txt(c,l,x,525,24,CREAM,a*C,BODY,True,"c",3)
+        for i in range(2):
+            x=630+i*420+(i*2-1)*0; line(c,x,400,x,640,RED,8,a*C*sp); 
+        c.set_source_rgba(*RED,a*C*sp); 
+        pill(c,"PROHIBIDO COMBINAR EN UN MISMO INCENTIVO",960,760,RED,CREAM,a*C*pr(u,17,18),26,"c",26)
+        txt(c,"DIFERENTES TIPOS DE JUEGOS",960,360,32,INKC,a*C*pr(u,14.6,15.6),HEAD,True,"c")
+    D=fade(u,19.6,99,d=.7)
+    if D>0:
+        c.set_source_rgba(*INKC,a*D); c.set_line_width(5); c.move_to(300,560)
+        for i in range(0,1321,10): 
+            k=pr(u,20.5,23.4); yy=560+60*math.sin(i*.05+3)*math.sin(i*.013)*(1-k); c.line_to(300+i,yy)
+        c.stroke(); txt(c,"MENOS COMPLEJIDAD · MENOS RIESGOS PARA LOS CONSUMIDORES",960,760,30,INKC,a*D*pr(u,21,22),HEAD,True,"c")
+    finish(c,g,.25,.05)
+from anim7 import *
+import random as _r
+def _rank(seed):
+    L=list(range(1000)); _r.Random(seed).shuffle(L); return L
+RK_A=_rank(3); RK_T=_rank(5)
+@reg
+def demo(c,g):
+    u=g-860.8; stage(c,(.055,.12,.09),None,floor=900,fcol=(.05,.09,.07)); glow(c,960,480,900,(.4,.8,.55),.08); a=fade(u,0,99,d=.6)
+    A=fade(u,0,17.4,d=.7)
+    if A>0:
+        tag(c,"MÉXICO · ENCUESTA NACIONAL · 2025",120,150,a*A,RED,24)
+        n=int(4_000_000*pr(u,1.0,6.5)); txt(c,"≈ "+fnum(round(n,-3)),960,300,96,CREAM,a*A*pr(u,.6,1.4),HEAD,True,"c"); txt(c,"PERSONAS DE 12 A 65 AÑOS PARTICIPARON EN JUEGOS CON APUESTAS EN LOS ÚLTIMOS 12 MESES",960,360,24,CREAM,a*A*pr(u,5,6),BODY,True,"c",1)
+        sp=pr(u,11.2,15.8)
+        for i in range(36):
+            row,col=divmod(i,12); adult=(i%4!=0); x=200+col*135+ (sp*(-170 if adult else 170)*0)
+            xx=lerp(x,(300+ (i*37)%700) if adult else (1300+(i*53)%420),sp)
+            hh=lerp(230,250 if adult else 170,sp); yy=lerp(660+row*115,880,sp)
+            body(c,xx,yy+ (0 if sp>.5 else 0)- (0 if sp>.5 else 0),hh*(.8 if sp<.5 else 1),col=INKC,acc=[GRN,NAVY,BRK,(.5,.4,.2)][i%4],al=a*A*pr(u,1.5+i*.05,2.2+i*.05),sh=False,rw=2) if row==0 or sp>0 or True else None
+        if u>11.2: txt(c,"ADULTOS · 18 A 65",520,960,22,CREAM,a*A*sp,BODY,True,"c",3); txt(c,"ADOLESCENTES · 12 A 17",1500,960,22,CREAM,a*A*sp,BODY,True,"c",3)
+    B=fade(u,16.6,36.0,d=.7)
+    if B>0:
+        for side,(x0,rk,n,lab,tgt,t0) in enumerate(((330,RK_A,39,"ADULTOS · 18 A 65 AÑOS","3,9 %",17.4),(1130,RK_T,69,"ADOLESCENTES · 12 A 17 AÑOS","6,9 %",26.4))):
+            hl=set(rk[:int(n*pr(u,t0+1,t0+6))]); tt=pr(u,t0,t0+1)
+            for i in range(1000):
+                cc,rr=i%25,i//25; hot=i in hl
+                circ(c,x0+cc*22,260+rr*14,(5.4 if hot else 3.6),RED if hot else CREAM,a*B*tt*(1 if hot else .35))
+            txt(c,lab,x0+264,200,22,CREAM,a*B*tt,BODY,True,"c",3)
+            k=int(lin(u,t0+1,t0+6)*n); val=n/10*pr(u,t0+1,t0+6)
+            txt(c,f"{fnum(val,1)} %",x0+264,900,92,RED if side else CREAM,a*B*tt,HEAD,True,"c")
+        txt(c,"CADA PUNTO = 1 DE CADA 1 000 PERSONAS",960,980,18,CREAM,a*B*.7,BODY,True,"c",3)
+        k=pr(u,32.2,33.4)
+        if k>0: pill(c,"≈ 1,8 VECES MÁS · CONSIDERABLEMENTE SUPERIOR",960,120,RED,CREAM,a*B*k*(1-pr(u,35.2,36)),26,"c",30)
+    C=fade(u,35.2,47.8,d=.7)
+    if C>0:
+        pill(c,"JUEGOS CON APUESTAS EN GENERAL",960,200,(.16,.2,.18),CREAM,a*C,28,"c",30)
+        for i,(t,s) in enumerate((("QUE TODOS ESOS ADOLESCENTES UTILIZARAN PLATAFORMAS DEPORTIVAS",37.2),("QUE LA PUBLICIDAD FUERA LA CAUSA DIRECTA DE SU PARTICIPACIÓN",41.2))):
+            y=420+i*200; k=pr(u,s,s+.9); card(c,260,y,1400,130,(.14,.2,.17),a*C*k,16,False); txt(c,"NO DEMUESTRA",300,y+50,22,RED,a*C*k,BODY,True,sp=4); txt(c,t,300,y+96,30,CREAM,a*C*k,HEAD)
+    D=fade(u,47.4,99,d=.7)
+    if D>0:
+        rect(c,1100,380,380,24,(.12,.1,.09),a*D); 
+        body(c,540,860,420,col=INKC,acc=NAVY,sit=True,al=a*D); body(c,800,860,260,col=INKC,acc=GRN,al=a*D,sit=False); body(c,900,860,350,col=INKC,acc=BRK,al=a*D,face=-1)
+        rect(c,1200,420,420,260,(.03,.03,.04),a*D,12); pitch_top(c,1214,434,392,232,a*D)
+        for i,(x,y) in enumerate(((1100,360),(1680,360),(1100,720),(1680,720))): adpanel(c,x,y,170,100,a*D*pr(u,50.6+i*.6,51.4+i*.6),hot=.5)
+        txt(c,"¿QUÉ OCURRE CUANDO LAS NUEVAS GENERACIONES CRECEN",960,150,32,CREAM,a*D*pr(u,50,51),HEAD,True,"c"); txt(c,"OBSERVANDO LAS APUESTAS COMO PARTE HABITUAL DEL ENTRETENIMIENTO?",960,196,32,CREAM,a*D*pr(u,52.4,53.4),HEAD,True,"c")
+    finish(c,g)
+@reg
+def culture(c,g):
+    u=g-917.4; stage(c,(.06,.115,.09),None,floor=900); glow(c,960,480,900,(.4,.8,.5),.08); a=fade(u,0,99,d=.6)
+    A=fade(u,0,11.0,d=.7)
+    if A>0:
+        tag(c,"ORGANIZACIÓN MUNDIAL DE LA SALUD",120,150,a*A,RED,24); txt(c,"LA PROMOCIÓN INTENSIVA DEL JUEGO A TRAVÉS DEL DEPORTE E INTERNET",120,210,34,CREAM,a*A*pr(u,.8,1.8),HEAD)
+        rect(c,300,300,820,470,(.03,.03,.04),a*A,14); pitch_top(c,320,320,780,430,a*A)
+        ball(c,710+260*math.sin(u*1.5),535+110*math.sin(u*2.2),12,a*A)
+        n=int(pr(u,1.5,9.0)*8)
+        for i in range(8):
+            x=[330,880,330,880,590,330,880,590][i]; y=[330,330,640,640,330,490,490,640][i]
+            if i<n: adpanel(c,x,y,200,100,a*A*pr(u,1.6+i*.9,2.3+i*.9),hot=.4)
+        body(c,1450,860,330,col=INKC,acc=(.45,.6,.8),al=a*A,face=-1); rect(c,1220,560,10,0,CREAM,0)
+        txt(c,"NORMALIZACIÓN",1450,300,24,CREAM,a*A*pr(u,2,3),BODY,True,"c",4); rect(c,1250,330,400,24,(.15,.2,.18),a*A,12); rect(c,1250,330,400*pr(u,2.5,10),24,RED,a*A,12); txt(c,"ENTRE NIÑOS Y ADOLESCENTES · CONCEPTUAL",1450,390,16,CREAM,a*A*.7,BODY,True,"c",2)
+    B=fade(u,10.4,18.0,d=.7)
+    if B>0:
+        txt(c,"SOCIEDADES DONDE EL FÚTBOL TIENE UNA ENORME IMPORTANCIA CULTURAL",960,170,34,CREAM,a*B,HEAD,True,"c")
+        for r_ in range(2):
+            for i in range(14):
+                x=180+i*115+(r_*50); y=700+r_*110; t=pr(u,11+i*.1,11.8+i*.1)
+                body(c,x,y,230-r_*20,col=INKC,acc=[GRN,(.9,.9,.88),BRK][(i+r_)%3],hands={'L':(x-30,y-250+ (math.sin(u*5+i)*20)),'R':(x+30,y-250-(math.sin(u*5+i)*20))},al=a*B*t,sh=False,rw=2)
+    C=fade(u,17.4,99,d=.7)
+    if C>0:
+        rect(c,360,690,1200,180,(.17,.13,.10),a*C,28)
+        for x,hh,ac,gr in ((560,340,(.5,.5,.55),True),(780,380,GRN,False),(1000,300,BRK,False),(1220,220,NAVY,False)):
+            body(c,x,860,hh,col=INKC,acc=ac,sit=True,gray=gr,glass=gr,al=a*C*pr(u,18,19))
+        for i,(l,x,y) in enumerate((("TRADICIÓN FAMILIAR",560,300),("AMIGOS",960,240),("IDENTIDAD",1360,300))):
+            t=pr(u,19.4+i*1.4,20.4+i*1.4)*(1-pr(u,26,27)); pill(c,l,x,y,(.14,.2,.17),CREAM,a*C*t,26,"c",28); line(c,x,y+20,x,y+110,CREAM,2,a*C*t*.5,[4,6])
+    D=fade(u,26.0,99,d=.7)
+    if D>0:
+        pill(c,"CONVIVE CON UNA INDUSTRIA COMERCIAL QUE BUSCA ATRAER CONSUMIDORES",960,170,RED,CREAM,a*D*pr(u,27,28),26,"c",30)
+        for i,(x,y) in enumerate(((140,300),(1580,300),(140,520),(1580,520),(150,740),(1570,740))):
+            s_=pr(u,27+i*.8,28.4+i*.8); adpanel(c,lerp(x-400*(1 if x<900 else -1),x,s_),y,200,110,a*D*s_,hot=.5)
+    finish(c,g)
+@reg
+def twodata(c,g):
+    u=g-978.1; stage(c,(.07,.09,.13),None,floor=920); glow(c,960,480,900,(.5,.6,1),.08); a=fade(u,0,99,d=.6)
+    txt(c,"DATOS",960,150,64,CREAM,a*pr(u,0,1),HEAD,True,"c",12)
+    A=fade(u,.8,99,d=.6)
+    tag(c,"ANTES: ACONTECIMIENTOS DEPORTIVOS",140,250,a*A,RED,22); pitch_top(c,140,290,420,260,a*A); ball(c,350+120*math.sin(u*1.5),420+60*math.sin(u*2.1),10,a*A)
+    arrow(c,580,420,700,420,CREAM,5,a*A*pr(u,2.5,3.5)); 
+    for i,h in enumerate((90,170,130)): rect(c,730+i*70,550-h*pr(u,3.5+i*.4,4.5+i*.4),50,h*pr(u,3.5+i*.4,4.5+i*.4),(.5,.65,.9),a*A,5)
+    txt(c,"PROBABILIDADES",800,590,20,CREAM,a*A*pr(u,4,5),BODY,True,"c",3)
+    B=fade(u,6.6,99,d=.6)
+    if B>0:
+        tag(c,"HOY, TAMBIÉN: COMPORTAMIENTO DE USUARIOS",1020,250,a*B,RED,22)
+        body(c,1150,860,360,col=INKC,acc=(.45,.6,.8),hands={'L':(1100,640),'R':(1190,610)},face=1,al=a*B); phone(c,1195,610,.3,a*B,lines=1)
+        for i in range(36):
+            tt=((u*.5+i*.07)%1.0); x=lerp(1230,1760,tt); y=620-80*math.sin(tt*math.pi)*(1+(i%3)*.5)+ (i%5-2)*12; circ(c,x,y,5,AMBER,a*B*(1-tt)*.9)
+        for j,l in enumerate(("HORARIOS","TRANSACCIONES","PATRONES")):
+            pill(c,l,1500,330+j*60,(.15,.18,.26),CREAM,a*B*pr(u,8+j*1.2,8.8+j*1.2),18,"l",16)
+    finish(c,g)
+@reg
+def clientrisk(c,g):
+    u=g-999.0; stage(c,(.07,.09,.13),None,floor=900); glow(c,960,480,900,(.5,.6,1),.07); a=fade(u,0,99,d=.6)
+    A=1-pr(u,6.0,7.0); tilt=lerp(-1,1,pr(u,1.8,4.6))*.22
+    cx,cy=960,560; line(c,cx,cy,cx,860,CREAM,8,a*A); rect(c,cx-150,860,300,20,(.3,.3,.34),a*A,6)
+    for sd in (-1,1):
+        ex=cx+sd*420*math.cos(tilt); ey=cy+sd*420*math.sin(tilt)*-1*-1
+    line(c,cx-420*math.cos(tilt),cy+420*math.sin(tilt),cx+420*math.cos(tilt),cy-420*math.sin(tilt),CREAM,8,a*A)
+    lx,ly=cx-420*math.cos(tilt),cy+420*math.sin(tilt); rx,ry=cx+420*math.cos(tilt),cy-420*math.sin(tilt)
+    for (x,y,l,col) in ((lx,ly,"OPORTUNIDAD COMERCIAL",GRN),(rx,ry,"RIESGO PARA EL NEGOCIO",BRK)):
+        line(c,x,y,x,y+90,CREAM,3,a*A); card(c,x-190,y+90,380,150,col,a*A,16); txt(c,l,x,y+175,24,CREAM,a*A,HEAD,True,"c",2)
+    for i in range(4): tok(c,lx-110+i*70,ly+70,26,"$",AMBER,a*A*(1-pr(u,2.2+i*.2,3.6)))
+    body(c,cx,540,300,col=INKC,acc=mix(GRN,BRK,pr(u,3,4.6)),al=a*A,sh=False)
+    txt(c,"¿QUÉ SUCEDE CUANDO EL CLIENTE DEJA DE SER UNA OPORTUNIDAD?",960,150,32,CREAM,a*A*pr(u,.2,1.2),HEAD,True,"c")
+    B=fade(u,6.4,99,d=.8)
+    if B>0:
+        k=pr(u,6.6,8.0); card(c,560,260+(1-k)*200,800,520,(.94,.91,.85),a*B,10); tag(c,"GRAN BRETAÑA · 2025",620,330+(1-k)*200,a*B,RED,24); txt(c,"INVESTIGACIÓN PUBLICADA",620,400+(1-k)*200,46,INKC,a*B,HEAD)
+        for j in range(6): rect(c,620,450+(1-k)*200+j*40,[600,520,560,420,580,300][j],14,INKC,a*B*.2,6)
+        mx=lerp(1200,900,pr(u,8.6,10.4)); my=lerp(700,600,pr(u,8.6,10.4)); c.set_source_rgba(*RED,a*B); c.set_line_width(9); c.arc(mx,my,70,0,6.28); c.stroke(); line(c,mx+50,my+50,mx+110,my+110,RED,12,a*B)
+    finish(c,g)
+@reg
+def ukintro(c,g):
+    u=g-1015.1; light(c); a=fade(u,0,99,d=.6)
+    k=pr(u,.2,1.4); card(c,160,250+(1-k)*-60,300,340,(.99,.97,.92),a*k,14); rect(c,160,250+(1-k)*-60,300,80,RED,a*k,14); txt(c,"JULIO",310,308,40,CREAM,a*k,HEAD,True,"c",5); txt(c,"23",310,480,150,INKC,a*k,HEAD,True,"c"); txt(c,"2025",310,560,38,INKC,a*k,HEAD,True,"c")
+    kk=pr(u,2.2,3.4); bx,by=960,430
+    c.set_source_rgba(*INKC,a*kk); c.move_to(bx-280,by+150); c.line_to(bx,by-70); c.line_to(bx+280,by+150); c.close_path(); c.fill(); rect(c,bx-260,by+150,520,30,INKC,a*kk)
+    for i in range(5): rect(c,bx-220+i*92,by+50,40,100,mix(INKC,CREAM,.3),a*kk,3)
+    txt(c,"REGULADOR",bx,by+240,28,INKC,a*kk,HEAD,True,"c",6); txt(c,"APUESTAS EN GRAN BRETAÑA",bx,by+275,18,GREY,a*kk,BODY,True,"c",3)
+    B=pr(u,9.6,10.6)
+    if B>0:
+        for i in range(5):
+            y=240+i*115; t=pr(u,9.8+i*.45,10.6+i*.45); card(c,1500,y,300,84,(.99,.97,.92),a*t,12); txt(c,"OPERADOR",1650,y+52,22,INKC,a*t,BODY,True,"c",3)
+            for q in range(3):
+                tt=((u-10-i*.3)*.7+q*.33)%1.0
+                if u>10.6: rect(c,lerp(1480,1250,tt)-18,y+30,36,26,AMBER,a*t*(1-tt)*.0+a*t*.9,4)
+        txt(c,"INFORMACIÓN SOLICITADA A VARIOS DE LOS PRINCIPALES OPERADORES",1100,160,24,INKC,a*pr(u,9.8,10.8),HEAD,True,"c")
+    C=pr(u,14.2,15.2)*(1-pr(u,19.0,19.8))
+    if C>0:
+        card(c,300,740,640,110,(.99,.97,.92),a*C,14); txt(c,"¿CUÁNTO DINERO GENERARON?",620,808,28,INKC,a*C,HEAD,True,"c"); line(c,320,796,920,796,RED,7,a*C*pr(u,16.4,17.6))
+    D=pr(u,19.8,21.0)
+    if D>0:
+        card(c,120,700,1280,170,INKC,a*D,16); txt(c,"¿QUÉ SUCEDÍA CON DETERMINADAS CUENTAS DE SUS CLIENTES?",760,800,36,CREAM,a*D,HEAD,True,"c")
+        for i in range(6): rect(c,140+i*66,640,50,34,AMBER,a*D*pr(u,21+i*.3,21.6+i*.3),5)
+    finish(c,g,.25,.05)
+from anim8 import *
+@reg
+def ukcaveat(c,g):
+    u=g-1083.8; stage(c,(.08,.08,.095),None); glow(c,960,500,900,(.8,.6,.4),.07); a=fade(u,0,99,d=.6)
+    A=1-pr(u,15.8,16.8)
+    if A>0:
+        # 43 baldosas restringidas con interrogante
+        txt(c,"NO DEMUESTRA UNA CAUSA ÚNICA",120,150,36,CREAM,a*A*pr(u,.3,1.3),HEAD); tag(c,"CUENTAS COMERCIALMENTE RESTRINGIDAS",120,215,a*A*pr(u,.8,1.8),RED,20)
+        for i in range(43):
+            cc,rr=i%9,i//9; x=140+cc*74; y=300+rr*74; t=pr(u,.8+i*.03,1.4+i*.03); rect(c,x,y,62,62,RED,a*A*t,8)
+            txt(c,"?",x+31,y+44,36,CREAM,a*A*t*pr(u,2+i*.05,3+i*.05),HEAD,True,"c")
+        txt(c,"¿PORQUE GANABAN?",420,820,30,AMBER,a*A*pr(u,3.2,4.2),HEAD,True,"c"); txt(c,"NO NECESARIAMENTE TODAS",420,866,24,CREAM,a*A*pr(u,4,5),BODY,True,"c",3)
+        # 1 000 baldosas pequeñas; 250 doradas; 21 con restricción
+        gx,gy=1120,260; GOLD=set(RK_A[:250]); RES=set(list(GOLD)[:0]) | set(sorted(GOLD)[::12][:21])
+        for i in range(1000):
+            cc,rr=i%40,i//40; x=gx+cc*17; y=gy+rr*17; gold=(i in GOLD); res=(i in RES)
+            t=pr(u,6.5+i*.002,7+i*.002)
+            rect(c,x,y,13,13,AMBER if gold else (.35,.35,.38),a*A*t*(1 if gold else .5),2)
+            if res and gold: rect(c,x-2,y-2,17,17,RED,a*A*pr(u,10,11),2)
+        txt(c,"TAMPOCO SIGNIFICA QUE QUIEN GANA SERÁ RESTRINGIDO",gx+330,236,19,CREAM,a*A*pr(u,7.3,8.3),HEAD,True,"c")
+        txt(c,"ESQUEMA PROPORCIONAL · LA MAYORÍA DE LAS CUENTAS CON GANANCIAS NO ESTABA RESTRINGIDA",gx+330,gy+740,17,CREAM,a*A*pr(u,10.5,11.5),BODY,True,"c",1)
+    B=fade(u,15.8,99,d=.8)
+    if B>0:
+        txt(c,"UNA PLATAFORMA PUEDE ADMINISTRAR DOS RIESGOS",960,150,38,CREAM,a*B*pr(u,16,17),HEAD,True,"c")
+        for k,(x,l,sub,col) in enumerate(((520,"ACONTECIMIENTOS DEPORTIVOS","EL RIESGO DE LOS RESULTADOS",(.3,.5,.9)),(1400,"RIESGO COMERCIAL","ASOCIADO A LOS CLIENTES",RED))):
+            t=pr(u,16.6+k*5.0,17.8+k*5.0); card(c,x-300,260,600,560,(.12,.13,.17),a*B*t,20,False)
+            c.set_source_rgba(*CREAM,a*B*t*.4); c.set_line_width(16); c.arc(x,560,150,math.pi,2*math.pi); c.stroke()
+            an=math.pi+math.pi*(.25+.55*pr(u,17.6+k*5,21+k*5)); line(c,x,560,x+math.cos(an)*130,560+math.sin(an)*130,col,10,a*B*t); circ(c,x,560,16,col,a*B*t)
+            if k==0: ball(c,x,430,24,a*B*t)
+            else: body(c,x,455,140,col=INKC,acc=BRK,al=a*B*t,sh=False)
+            txt(c,l,x,690,28,CREAM,a*B*t,HEAD,True,"c",2); txt(c,sub,x,730,18,CREAM,a*B*t*.8,BODY,True,"c",3)
+        txt(c,"+",960,560,90,CREAM,a*B*pr(u,21.4,22.4),HEAD,True,"c")
+    finish(c,g)
+@reg
+def techflow(c,g):
+    u=g-1141.5; stage(c,(.065,.085,.13),None,floor=940); glow(c,960,480,950,(.4,.6,1),.09); a=fade(u,0,99,d=.6)
+    body(c,260,940,400,col=INKC,acc=(.45,.6,.8),hands={'L':(210,690),'R':(300,660)},al=a); phone(c,310,660,.3,a,lines=1)
+    # servidores
+    for i,x in enumerate((760,880,1000)):
+        t=pr(u,.2+i*.3,1+i*.3); rect(c,x-48,350,96,520,(.12,.14,.18),a*t,6)
+        for j in range(8): rect(c,x-36,370+j*58,72,36,(.07,.08,.1),a*t,4); circ(c,x+24,388+j*58,4,(.4,.9,.6) if (int(u*3)+i+j)%3 else RED,a*t)
+    txt(c,"SERVIDORES · MODELOS MATEMÁTICOS",880,320,20,CREAM,a*pr(u,.6,1.6),BODY,True,"c",3)
+    gl=pr(u,3.2,5.0); globe(c,1560,480,230*gl,a*gl,rot=u*.5,nodes=NODES)
+    for i,(la,lo) in enumerate(NODES):
+        th=lo+u*.5; z=math.cos(la)*math.cos(th)
+        if z>0 and gl>.5:
+            x=1560+230*math.cos(la)*math.sin(th); y=480-230*math.sin(la)
+            for q in range(3):
+                tt=((u*.6+i*.17+q*.33)%1.0); circ(c,lerp(x,1010,tt),lerp(y,600,tt),5,AMBER,a*(1-tt)*.8*gl)
+    for q in range(4):
+        tt=((u*.7+q*.25)%1.0); circ(c,lerp(1010,330,tt),lerp(560,600,tt),6,(.5,.8,1),a*(1-tt)*.8*pr(u,5.4,6.4))
+    txt(c,"ACONTECIMIENTOS DEPORTIVOS DE DIFERENTES PARTES DEL MUNDO",1560,780,18,CREAM,a*pr(u,5,6),BODY,True,"c",3)
+    d=pr(u,14.6,15.8)
+    if d>0:
+        for i,l in enumerate(("TRANSACCIONES","PREFERENCIAS","PATRONES")):
+            pill(c,l,700+i*260,180,(.15,.18,.26),CREAM,a*d*pr(u,14.8+i*.4,15.6+i*.4),20,"l",16)
+        txt(c,"LOS DATOS NO TERMINAN EN LA CANCHA",960,120,34,CREAM,a*d,HEAD,True,"c")
+    finish(c,g)
+@reg
+def datauses2(c,g):
+    u=g-1159.0; stage(c,(.07,.09,.13),None,floor=940); glow(c,960,480,950,(.4,.6,1),.08); a=fade(u,0,99,d=.6)
+    A=fade(u,0,23.0,d=.7)
+    if A>0:
+        body(c,300,940,440,col=INKC,acc=(.45,.6,.8),hands={'L':(250,670),'R':(350,640)},al=a*A); phone(c,350,640,.3,a*A,lines=1)
+        for j,(l,t0) in enumerate((("TRANSACCIONES",.5),("PREFERENCIAS",2.2),("FRECUENCIA DE USO",7.2),("HORARIOS DE CONEXIÓN",9.4),("CAMBIOS EN SU ACTIVIDAD",11.6))):
+            y=250+j*100; t=pr(u,t0,t0+.8); pill(c,l,900,y,(.15,.18,.26),CREAM,a*A*t,22,"l",18); line(c,420,640,880,y-10,(.4,.6,1),2,a*A*t*.5)
+            for q in range(3): tt=((u*.5+q*.33+j*.1)%1.0); circ(c,lerp(420,880,tt),lerp(640,y-10,tt),5,AMBER,a*A*t*(1-tt))
+        sh=pr(u,15,17.5)
+        if sh>0:
+            circ(c,1500,520,10,AMBER,a*A*(1-pr(u,16,17)))
+            for i in range(240):
+                ang=i*2.4; r=((i*37)%260)*sh; circ(c,1500+math.cos(ang)*r*1.1,520+math.sin(ang)*r*.8,6,AMBER,a*A*.55*pr(u,16,19))
+            txt(c,"INDIVIDUALMENTE, UN DATO PARECE INSIGNIFICANTE",1500,880,20,CREAM,a*A*pr(u,15,16),BODY,True,"c",2)
+            txt(c,"MILLONES DE USUARIOS → ENORME VALOR COMERCIAL",1500,920,24,AMBER,a*A*pr(u,19,20.4),HEAD,True,"c")
+    B=fade(u,22.6,33.4,d=.7)
+    if B>0:
+        glow(c,960,330,300,AMBER,.2*a*B); txt(c,"DATOS",960,350,64,AMBER,a*B,HEAD,True,"c",10)
+        for i,(x,l,s0) in enumerate(((380,"FRAUDES",25.0),(960,"GESTIÓN DE RIESGOS",27.0),(1540,"SEÑALES DE PROBLEMAS DE JUEGO",29.4))):
+            t=pr(u,s0,s0+1); card(c,x-250,560,500,300,(.12,.14,.19),a*B*t,18,False); arrow(c,960+(x-960)*.3,400,x,550,AMBER,4,a*B*t,14)
+            if i==0:
+                c.set_source_rgba(*CREAM,a*B*t); c.set_line_width(10); c.arc(x-20,690,50,0,6.28); c.stroke(); line(c,x+16,726,x+70,780,CREAM,12,a*B*t)
+            elif i==1:
+                c.set_source_rgba(*CREAM,a*B*t*.5); c.set_line_width(12); c.arc(x,740,90,math.pi,2*math.pi); c.stroke(); an=math.pi+math.pi*.55; line(c,x,740,x+math.cos(an)*80,740+math.sin(an)*80,RED,8,a*B*t)
+            else:
+                c.set_source_rgba(*RED,a*B*t); c.set_line_width(8); c.move_to(x-120,720)
+                for q in range(0,241,6): c.line_to(x-120+q,720-(40*math.sin(q*.12))*(1 if 90<q<150 else .15))
+                c.stroke()
+            txt(c,l,x,830,22,CREAM,a*B*t,HEAD,True,"c",1)
+    C=fade(u,33.0,99,d=.7)
+    if C>0:
+        x=560; c.set_source_rgba(*CREAM,a*C); c.move_to(x-230,500); c.line_to(x,330); c.line_to(x+230,500); c.close_path(); c.fill(); rect(c,x-215,500,430,24,CREAM,a*C)
+        for i in range(4): rect(c,x-180+i*100,420,36,80,mix(CREAM,INKC,.4),a*C,2)
+        txt(c,"ALGUNOS REGULADORES EXIGEN",x,600,26,CREAM,a*C*pr(u,34,35),HEAD,True,"c"); txt(c,"MECANISMOS PARA IDENTIFICAR SEÑALES DE RIESGO",x,640,20,CREAM,a*C*pr(u,35,36),BODY,True,"c",2)
+        arrow(c,820,470,1180,470,AMBER,6,a*C*pr(u,36,37)); body(c,1330,860,360,col=INKC,acc=(.45,.6,.8),al=a*C)
+        c.set_source_rgba(.4,.8,.6,a*C*pr(u,37,39)); c.set_line_width(10); x2=1330; c.move_to(x2,430); c.curve_to(x2+160,440,x2+170,540,x2,640); c.curve_to(x2-170,540,x2-160,440,x2,430); c.stroke()
+        txt(c,"PROTEGER A SUS CONSUMIDORES",1330,930,22,CREAM,a*C*pr(u,38,39),HEAD,True,"c",2)
+    finish(c,g)
+@reg
+def blackbox(c,g):
+    u=g-1201.8; stage(c,(.12,.16,.22),(.03,.05,.09)); a=fade(u,0,99,d=.6)
+    wl=470; rect(c,0,wl,W,H-wl,(.05,.09,.15),a*.7)
+    line(c,0,wl,W,wl,(.5,.7,1),3,a*.8)
+    phone(c,960,wl-150,.55,a,lines=pr(u,.5,2)); txt(c,"LA APLICACIÓN QUE VEMOS",960,wl-345,20,CREAM,a*pr(u,.6,1.6),BODY,True,"c",4) if False else None
+    k=pr(u,3.4,6.0)
+    # parte visible bajo el agua
+    c.set_source_rgba(.55,.7,.95,a*.22*k); c.move_to(760,wl); c.line_to(1160,wl); c.line_to(1500*k+960*(1-k),wl+420*k); c.line_to(420*k+960*(1-k),wl+420*k); c.close_path(); c.fill()
+    for i,(l,t0) in enumerate((("¿CÓMO SE UTILIZA?",4.4),("¿CON QUÉ PROPÓSITO?",6.2),("¿BAJO QUÉ SUPERVISIÓN?",8.0))):
+        pill(c,l,960,200+i*70,(.15,.2,.3) if True else None,CREAM,a*pr(u,t0,t0+.8),26,"c",26)
+    # núcleo oscuro
+    h_=pr(u,9.8,12.4)
+    if h_>0:
+        c.set_source_rgba(.02,.03,.05,a*h_*.92); c.move_to(660,wl+190); c.line_to(1260,wl+190); c.line_to(1380,wl+410); c.line_to(540,wl+410); c.close_path(); c.fill()
+        c.save(); c.rectangle(540,wl+190,840,230); c.clip()
+        for i in range(-10,40): line(c,540+i*40,wl+420,540+i*40+160,wl+190,(.3,.4,.6),2,a*h_*.35)
+        c.restore(); txt(c,"?",960,wl+350,120,(.6,.7,.9),a*h_*.8,HEAD,True,"c"); txt(c,"ALGORITMOS INTERNOS: NO LOS CONOCEMOS",960,wl+450,24,CREAM,a*h_,HEAD,True,"c",3)
+    d=pr(u,14.6,16.6)
+    if d>0:
+        for i in range(4):
+            x=700+i*170; y=wl+90+ (i%2)*30; card(c,x-60,y-40,120,150,(.92,.9,.84),a*d*pr(u,14.8+i*.4,15.6+i*.4),8,False)
+            for j in range(4): rect(c,x-44,y-20+j*24,88,8,INKC,a*d*.3,3)
+        txt(c,"DOCUMENTOS PÚBLICOS",960,wl+10-20,22,(.85,.95,1),a*d,BODY,True,"c",4) if False else txt(c,"DOCUMENTOS PÚBLICOS",960,wl+240+210,1,CREAM,0)
+        txt(c,"SUS DOCUMENTOS PÚBLICOS PERMITEN OBSERVAR UNA INDUSTRIA MUCHO MÁS COMPLEJA",960,1000,26,CREAM,a*d,HEAD,True,"c")
+    txt(c,"LA TECNOLOGÍA, POR SÍ MISMA, NO ES NECESARIAMENTE EL PROBLEMA",960,120,34,CREAM,a*(1-pr(u,3.6,4.6)),HEAD,True,"c")
+    finish(c,g)
+@reg
+def mxreg(c,g):
+    u=g-1228.5; light(c); a=fade(u,0,99,d=.6)
+    A=fade(u,0,12.8,d=.7)
+    if A>0:
+        y=620; line(c,160,y,1760,y,INKC,4,a*A)
+        card(c,180,380,260,200,(.99,.97,.92),a*A*pr(u,.4,1.4),12); txt(c,"1947",310,500,70,INKC,a*A*pr(u,.8,1.8),HEAD,True,"c"); txt(c,"LEY FEDERAL DE JUEGOS Y SORTEOS",310,650,20,INKC,a*A*pr(u,1.4,2.4),BODY,True,"c",1)
+        k=lin(u,2.6,6.0); arrow(c,460,y,lerp(460,1180,k),y,RED,8,a*A*pr(u,2.6,3.0)); txt(c,"DÉCADAS",820,y-30,34,RED,a*A*pr(u,3.4,4.4),HEAD,True,"c",8)
+        for i,(l,x) in enumerate((("TELÉFONOS INTELIGENTES",1280),("REDES SOCIALES",1480),("INTELIGENCIA ARTIFICIAL",1680))):
+            t=pr(u,6.0+i*1.8,6.9+i*1.8)
+            if i==0: phone(c,x,430-(1-t)*60,.45,a*A*t,screen=(.12,.18,.3),lines=1)
+            elif i==1: card(c,x-70,340-(1-t)*60,140,120,NAVY,a*A*t,30); circ(c,x-30,520-(1-t)*60,0,INKC,0)
+            else: rect(c,x-60,350-(1-t)*60,120,120,INKC,a*A*t,10); rect(c,x-30,380-(1-t)*60,60,60,RED,a*A*t,6)
+            circ(c,x,y,10,RED,a*A*t); txt(c,l,x,y+60+ (i%2)*34,16,INKC,a*A*t,BODY,True,"c",1)
+    B=fade(u,12.2,23.0,d=.7)
+    if B>0:
+        clockface(c,560,500,170,lin(u,12.6,22)*2,a*B,INKC); txt(c,"CUALQUIER MOMENTO DEL DÍA",560,740,24,INKC,a*B*pr(u,14,15),HEAD,True,"c")
+        globe(c,1300,500,200*pr(u,16,17.4),a*B*pr(u,16,17),rot=u*.5,col=INKC,nodes=NODES); txt(c,"UN ENTORNO CADA VEZ MÁS INTERNACIONAL",1300,740,24,INKC,a*B*pr(u,18,19),HEAD,True,"c")
+        txt(c,"SUPERVISAR UNA ACTIVIDAD QUE PUEDE DESARROLLARSE DIGITALMENTE",960,170,34,INKC,a*B*pr(u,12.8,13.8),HEAD,True,"c")
+    C=fade(u,22.4,32.8,d=.7)
+    if C>0:
+        bx,by=960,330; k=pr(u,22.8,24.0)
+        c.set_source_rgba(*INKC,a*C*k); c.move_to(bx-220,by+120); c.line_to(bx,by-40); c.line_to(bx+220,by+120); c.close_path(); c.fill(); rect(c,bx-200,by+120,400,24,INKC,a*C*k)
+        for i in range(4): rect(c,bx-150+i*100,by+40,34,80,mix(INKC,CREAM,.3),a*C*k,2)
+        txt(c,"SUPERVISIÓN",bx,by+190,24,INKC,a*C*k,HEAD,True,"c",6)
+        for i,(x,l,s0) in enumerate(((360,"¿CÓMO SE PROTEGE AL CONSUMIDOR?",23.6),(960,"¿CÓMO SE LIMITA EL ACCESO DE LOS MENORES?",26.4),(1560,"¿CÓMO SE GARANTIZA LA TRANSPARENCIA DE LAS CONDICIONES?",29.4))):
+            t=pr(u,s0,s0+1); arrow(c,bx+(x-bx)*.3,by+170,x,640,RED,4,a*C*t,14); card(c,x-250,650,500,170,(.99,.97,.92),a*C*t,16)
+            words=l.split(); mid=len(words)//2+1; txt(c,"  ".join([" ".join(words[:mid])]),x,720,24,INKC,a*C*t,HEAD,True,"c"); txt(c," ".join(words[mid:]),x,760,24,INKC,a*C*t,HEAD,True,"c")
+            if i==0: body(c,x,640,150,col=INKC,acc=GRN,al=a*C*t,sh=False)
+            elif i==1: body(c,x-30,640,100,col=INKC,acc=BRK,al=a*C*t,sh=False); rect(c,x+20,540,12,100,RED,a*C*t,4)
+            else: card(c,x-50,500,100,130,(.92,.9,.84),a*C*t,6,False); c.set_source_rgba(*RED,a*C*t); c.set_line_width(7); c.arc(x+8,566,26,0,6.28); c.stroke()
+    D=fade(u,31.6,99,d=.8)
+    if D>0:
+        globe(c,960,480,260*pr(u,32,33.6),a*D,rot=u*.4,col=INKC,nodes=NODES); circ(c,960,480,16,RED,a*D*pr(u,33,34))
+        txt(c,"PREGUNTAS QUE MÉXICO COMPARTE CON NUMEROSOS PAÍSES",960,860,32,INKC,a*D*pr(u,33,34),HEAD,True,"c")
+    finish(c,g,.25,.05)
+@reg
+def notalways(c,g):
+    u=g-1268.6; stage(c,(.075,.075,.085),None); glow(c,960,500,950,(.8,.6,.4),.06); a=fade(u,0,99,d=.6)
+    A=fade(u,2.8,7.6,d=.6)
+    if A>0:
+        txt(c,"EL NEGOCIO QUE SIEMPRE GANA",960,480,84,CREAM,a*A,HEAD,True,"c"); txt(c,"NO EXISTE LITERALMENTE",960,600,84,RED,a*A*pr(u,4.4,5.4),HEAD,True,"c")
+        line(c,360,466,1560,466,RED,10,a*A*pr(u,5.4,6.4))
+    B=fade(u,6.4,24.8,d=.8)
+    if B>0:
+        cx,cy,cw,chh=200,250,1500,560
+        card(c,cx,cy,cw,chh,(.11,.115,.14),a*B,18,False); txt(c,"RESULTADO DE UNA CASA DE APUESTAS · PARTIDO A PARTIDO · ILUSTRATIVO",cx+30,cy+44,18,GREY,a*B,BODY,True,sp=2)
+        zero=cy+300; line(c,cx+30,zero,cx+cw-30,zero,CREAM,2,a*B*.4)
+        cost=cy+250; line(c,cx+30,cost,cx+cw-30,cost,AMBER,3,a*B*pr(u,12.4,13.4),[12,8]); txt(c,"GASTOS",cx+cw-40,cost-12,18,AMBER,a*B*pr(u,12.6,13.6),BODY,True,"r",3)
+        n=int(lin(u,7.4,22)*60)
+        for i in range(n):
+            v=(prn(i)-.42)*2.0; hh=v*140; col=RED if hh<0 else (.45,.75,.55); x=cx+50+i*23
+            rect(c,x,zero-max(0,hh),16,abs(hh),col,a*B*.95,2) if hh>=0 else rect(c,x,zero,16,abs(hh),col,a*B*.95,2)
+        txt(c,"PUEDEN PERDER DINERO",cx+330,cy+520,22,RED,a*B*pr(u,8.6,9.6),HEAD,True,"c"); txt(c,"ERRORES · RESULTADOS DESFAVORABLES · INGRESOS INSUFICIENTES",cx+900,cy+520,20,CREAM,a*B*pr(u,10.6,11.6),BODY,True,"c",1)
+    C=fade(u,15.0,99,d=.8)
+    if C>0:
+        ball(c,520,520,120,a*C); line(c,440,440,600,600,RED,14,a*C*pr(u,16.2,17.2)); line(c,600,440,440,600,RED,14,a*C*pr(u,16.2,17.2))
+        txt(c,"SU VENTAJA NO CONSISTE EN CONOCER EL FUTURO",520,720,26,CREAM,a*C*pr(u,16.4,17.4),HEAD,True,"c")
+        k=pr(u,19.6,22.4); 
+        c.set_source_rgba(*(.5,.8,.6),a*C*k); c.set_line_width(7); c.move_to(900,640)
+        for i in range(0,901,12): c.line_to(900+i,640-i*.18-30*math.sin(i*.05)*(1-k*.8)*(i/900))
+        c.stroke(); txt(c,"UN MODELO ECONÓMICO ALREDEDOR DE LA INCERTIDUMBRE",1350,720,26,CREAM,a*C*pr(u,19.8,20.8),HEAD,True,"c")
+    finish(c,g)
+from anim9 import *
+@reg
+def anticip(c,g):
+    u=g-616.3; stage(c,(.13,.095,.07),None,floor=900); glow(c,960,420,800,(1,.65,.3),.12); a=fade(u,0,99,d=.6)
+    t=lin(u,0,9.9); h=300*math.sin(min(1,t*1.0)*math.pi*2.2)**2*(1-.3*t)
+    # mano abierta
+    c.set_source_rgba(.5,.36,.28,a); c.save(); c.translate(960,820); c.scale(1,.28); c.arc(0,0,170,0,2*math.pi); c.restore(); c.fill(); rect(c,860,820,200,200,(.5,.36,.28),a)
+    shadow(c,960,812,120*(1-h/700),22,.4*a)
+    coin_obj(c,960,720-h-40,90,u*9,"",a)
+    for i,(l,s0) in enumerate((("ANTICIPACIÓN",4.0),("INCERTIDUMBRE",6.0),("RECOMPENSA",8.2))):
+        k=pr(u,s0,s0+.8); txt(c,l,300+i*660,200+ (i%2)*0,42,CREAM if i<2 else AMBER,a*k,HEAD,True,"c",6) if False else None
+    for i,(l,s0) in enumerate((("ANTICIPACIÓN",4.0),("INCERTIDUMBRE",6.0),("RECOMPENSA",8.2))):
+        k=pr(u,s0,s0+.8); txt(c,l,960,180+i*70,46 if i==2 else 36,AMBER if i==2 else CREAM,a*k,HEAD,True,"c",8)
+    r=pr(u,8.4,9.6)
+    if r>0:
+        rect(c,1360,700,200,150,(.4,.3,.2),a*r,10); rect(c,1350,680-60*r,220,40,(.55,.4,.25),a*r,8); glow(c,1460,690,260,AMBER,.4*a*r)
+    finish(c,g)
+@reg
+def recap3(c,g):
+    u=g-1338.3; stage(c,(.07,.075,.09),None); glow(c,960,500,900,(.6,.7,1),.06); a=fade(u,0,99,d=.5)
+    for i,(x,s0) in enumerate(((340,0.0),(960,2.7),(1580,5.7))):
+        k=pr(u,s0,s0+.7); card(c,x-290,260,580,560,(.11,.12,.15),a*k,20,False)
+        if i==0:
+            circ(c,x-130,470,70,AMBER,a*k); txt(c,"GANAR",x-130,480,26,INKC,a*k,HEAD,True,"c"); arrow(c,x-50,470,x+50,470,CREAM,5,a*k*pr(u,.5,1.2),16,[10,8]); circ(c,x+130,470,70,(.25,.27,.32),a*k*pr(u,1,1.6)); txt(c,"?",x+130,495,80,CREAM,a*k*pr(u,1,1.6),HEAD,True,"c")
+            txt(c,"UNA VICTORIA NO GARANTIZA LA SIGUIENTE",x,720,22,CREAM,a*k,HEAD,True,"c")
+        elif i==1:
+            circ(c,x-130,470,70,RED,a*k); txt(c,"PERDER",x-130,480,24,CREAM,a*k,HEAD,True,"c"); arrow(c,x-50,470,x+50,470,CREAM,5,a*k*pr(u,3,3.8),16,[10,8]); rect(c,x+60,400,140,140,(.25,.27,.32),a*k,12); txt(c,"RECUPERAR",x+130,480,18,CREAM,a*k,BODY,True,"c",1)
+            x1=pr(u,3.8,4.6); line(c,x-30,430,x+30,510,RED,12,a*k*x1); line(c,x+30,430,x-30,510,RED,12,a*k*x1)
+            txt(c,"UNA PÉRDIDA NO OBLIGA A RECUPERARLA",x,720,22,CREAM,a*k,HEAD,True,"c")
+        else:
+            rect(c,x-230,400,200,140,(.9,.88,.82),a*k,8); txt(c,"CONOCER",x-130,490,26,INKC,a*k,HEAD,True,"c",2); txt(c,"≠",x+20,500,70,RED,a*k*pr(u,7,8),HEAD,True,"c")
+            pitch_top(c,x+80,420,170,100,a*k); ball(c,x+165+40*math.sin(u*2),470,8,a*k); txt(c,"FUTURO",x+165,560,18,CREAM,a*k,BODY,True,"c",3)
+            txt(c,"CONOCER UN DEPORTE NO ES CONOCER SU FUTURO",x,720,20,CREAM,a*k,HEAD,True,"c")
+    finish(c,g)
+@reg
+def miles(c,g):
+    u=g-1349.2; stage(c,(.065,.08,.11),None); glow(c,960,500,900,(.5,.6,1),.07); a=fade(u,0,99,d=.5)
+    cl=pr(u,4.2,6.4)
+    for i in range(260):
+        ang=i*2.399; r=math.sqrt(i)*30; x0=700+math.cos(ang)*r; y0=520+math.sin(ang)*r*.75
+        gx=(i%5)*0; k=(i%7); cx_=[330,700,1070,1440,1700,520,880][k]; cy_=[360,700,360,700,500,820,820][k]
+        rr=math.sqrt(i//7+1)*13; x=lerp(x0,cx_+math.cos(i*2.399)*rr,cl); y=lerp(y0,cy_+math.sin(i*2.399)*rr*.85,cl)
+        circ(c,x,y,7,mix(CREAM,AMBER,(i%5)/8),a*pr(u,.1+i*.004,.7+i*.004)*.85)
+        if i%9==0 and cl<.5: txt(c,"?",x,y-10,18,CREAM,a*(.4+.4*math.sin(u*3+i)),HEAD,True,"c")
+    txt(c,"MILLONES DE AFICIONADOS INTENTAN DESCUBRIR QUIÉN GANARÁ",960,150,32,CREAM,a*pr(u,.3,1.3)*(1-pr(u,4,4.8)),HEAD,True,"c")
+    txt(c,"LAS EMPRESAS ADMINISTRAN EL RIESGO ECONÓMICO DE MILES DE ELLOS",960,150,32,AMBER,a*pr(u,4.6,5.6),HEAD,True,"c")
+    for k in range(7):
+        cx_=[330,700,1070,1440,1700,520,880][k]; cy_=[360,700,360,700,500,820,820][k]; c.set_source_rgba(*AMBER,a*cl*.5); c.set_line_width(3); c.arc(cx_,cy_,78,0,6.28); c.stroke()
+    finish(c,g)

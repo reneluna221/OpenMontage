@@ -40,6 +40,22 @@ sh=[dict(id="a%d"%i,t0=i*3.0,t1=i*3.0+3,chapter="c",type="photo",motion="zoom_pa
 json.dump({"profile":"documentary","beats":[],"shots":sh},open(sys.argv[1]+"/e.json","w"))
 PY
 o=$(python3 cloud-x/qa/nexo_creative_lint.py $d/e.json); rc=$?; [ $rc = 1 ] && echo "$o" | grep -q "FOTOS CONSECUTIVAS" && echo "$o" | grep -q "SUSTITUCI" && echo "$o" | grep -q "PENDIENTE" && ! echo "$o" | grep -qi "aprobado."' 
-t "Studio 3.0 compuerta efectiva: nexo_assemble bloquea sin transformaciones/motores, --waive queda registrado; CLAUDE/CODEX/AGENTS/AGENT_GUIDE y los 18 comandos citan creative-gate.md" bash -c 'for f in CLAUDE.md CODEX.md AGENTS.md AGENT_GUIDE.md; do grep -q creative-gate.md $f || exit 1; done; for f in .claude/skills/nexo-*/SKILL.md; do grep -q creative-gate.md $f || exit 1; done; d=$(mktemp -d); cd $d; ffmpeg -v error -y -f lavfi -i testsrc=s=320x180:d=3:r=10 p.mp4 && ffmpeg -v error -y -f lavfi -i sine=f=300:d=3 n.wav && echo "{\"profile\":\"documentary\",\"narration\":\"n.wav\",\"output\":\"o.mp4\",\"clips\":[{\"src\":\"p.mp4\",\"start\":0,\"type\":\"photo\",\"motion\":\"zoom_pan\",\"engine_planned\":\"manim\",\"engine_used\":\"ffmpeg\"}]}" > e.json && ! python3 $OLDPWD/cloud-x/tools/nexo_assemble.py e.json >/dev/null 2>&1 && python3 $OLDPWD/cloud-x/tools/nexo_assemble.py e.json --waive prueba >/dev/null 2>&1 && grep -q "prueba" o.mp4.json && grep -q PENDIENTE o.mp4.json'
+t "Studio 3.0 compuerta efectiva: bloquea beats vacíos, motor no verificable y exención del agente; solo exime con autorización del usuario y alcance; QC marca NO APROBADO sin revisión; CLAUDE/CODEX/AGENTS/AGENT_GUIDE y 18 comandos citan creative-gate.md" bash -c 'R=$PWD; for f in CLAUDE.md CODEX.md AGENTS.md AGENT_GUIDE.md; do grep -q creative-gate.md $f || exit 1; done; for f in .claude/skills/nexo-*/SKILL.md; do grep -q creative-gate.md $f || exit 1; done; d=$(mktemp -d); cd $d; ffmpeg -v error -y -f lavfi -i testsrc=s=320x180:d=3:r=10 p.mp4 && ffmpeg -v error -y -f lavfi -i sine=f=300:d=3 n.wav || exit 1
+A="python3 $R/cloud-x/tools/nexo_assemble.py"
+mk(){ python3 - "$1" "$2" <<PY
+import json,sys
+b=[] if sys.argv[1]=="nobeats" else [{"id":"b1","kind":"abstract","engine_planned":"ffmpeg"}]
+c={"src":"p.mp4","start":0,"beat":"b1","chapter":"c","type":"photo","motion":"zoom_pan","engine_planned":"ffmpeg"}
+if sys.argv[2]=="used": c["engine_used"]="ffmpeg"
+json.dump({"profile":"documentary","narration":"n.wav","output":"o.mp4","beats":b,"clips":[c]},open("e.json","w"))
+PY
+}
+mk nobeats used; ! $A e.json >/dev/null 2>&1 || exit 2
+mk beats none; echo "{\"autorizado_por\":\"usuario\",\"mensaje_literal\":\"Autorizo esta excepción puntual para la prueba\",\"fecha\":\"2026-12-08\",\"alcance\":[\"FOTO\",\"ZOOM\",\"SIN TRANSFORMACI\",\"MOTOR NO\"],\"motivo\":\"prueba\"}" > w.json; ! $A e.json --waive-auth w.json >/dev/null 2>&1 || exit 3
+mk beats used; ! $A e.json >/dev/null 2>&1 || exit 4
+echo "{\"autorizado_por\":\"agente\",\"mensaje_literal\":\"me autorizo a mi mismo la excepcion\",\"fecha\":\"x\",\"alcance\":[\"FOTO\"],\"motivo\":\"m\"}" > a.json; ! $A e.json --waive-auth a.json >/dev/null 2>&1 || exit 5
+echo "{\"autorizado_por\":\"usuario\",\"mensaje_literal\":\"Autorizo esta excepción puntual para la prueba\",\"fecha\":\"2026-12-08\",\"alcance\":[\"FOTO\",\"ZOOM\",\"SIN TRANSFORMACI\"],\"motivo\":\"prueba\"}" > w.json; $A e.json --waive-auth w.json >/dev/null 2>&1 || exit 6
+grep -q "NO APROBADO" o.mp4.json && grep -q "usuario" o.mp4.json || exit 7
+python3 $R/cloud-x/qa/nexo_qc.py o.mp4 documentary 2>&1 | grep -q "NO APROBADO"'
 [ "$1" = "--doctor" ] && t "nexo_doctor: sin herramientas BLOQUEADAS" bash cloud-x/nexo_doctor.sh
 echo "== $ok PASS · $bad FAIL · $na NO DISPONIBLE (opcional, declarado arriba)"; echo "Nota: la lista de comandos de Claude Code se carga al iniciar una sesión; aquí se verifica la estructura (frontmatter y rutas)."; [ $bad -eq 0 ]

@@ -1,0 +1,7 @@
+file '/home/user/OpenMontage/projects/imperio-apuestas/work/full/reel/s0.mp4'
+file '/home/user/OpenMontage/projects/imperio-apuestas/work/full/reel/s1.mp4'
+file '/home/user/OpenMontage/projects/imperio-apuestas/work/full/reel/s2.mp4'
+file '/home/user/OpenMontage/projects/imperio-apuestas/work/full/reel/s3.mp4'
+file '/home/user/OpenMontage/projects/imperio-apuestas/work/full/reel/s4.mp4'
+file '/home/user/OpenMontage/projects/imperio-apuestas/work/full/reel/s5.mp4'
+file '/home/user/OpenMontage/projects/imperio-apuestas/work/full/reel/s6.mp4'

@@ -1,0 +1,1332 @@
+{
+"images": [
+{
+"id": "i01",
+"block_src": "B1",
+"path": "/root/.claude/uploads/040ce27e-4ef5-5174-9cbc-16b1ee4e0878/9066d1a2-image.jpg",
+"size": [
+1376,
+768
+],
+"content": "estadio aéreo con humo, noche",
+"function": "gancho/escala",
+"dest": "B1",
+"note": "excelente; muy cinematográfico",
+"type": "flow_image",
+"identification": "ilustrativo"
+},
+{
+"id": "i02",
+"block_src": "B1",
+"path": "/root/.claude/uploads/040ce27e-4ef5-5174-9cbc-16b1ee4e0878/37f1f9a2-image.jpg",
+"size": [
+1376,
+768
+],
+"content": "familia mexicana festejando frente al TV",
+"function": "identificación cultural",
+"dest": "B1/B3",
+"note": "cervezas visibles; sin marca legible",
+"type": "flow_image",
+"identification": "ilustrativo"
+},
+{
+"id": "i03",
+"block_src": "B1",
+"path": "/root/.claude/uploads/040ce27e-4ef5-5174-9cbc-16b1ee4e0878/d7bd7ed9-image.jpg",
+"size": [
+1376,
+768
+],
+"content": "aficionados camisetas verde-blanco en calle junto a estadio",
+"function": "identificación cultural",
+"dest": "B1/cierre",
+"note": "rótulo genérico «ESTADIO NACIONAL»; sin patrocinios",
+"type": "flow_image",
+"identification": "ilustrativo"
+},
+{
+"id": "i04",
+"block_src": "B1",
+"path": "/root/.claude/uploads/040ce27e-4ef5-5174-9cbc-16b1ee4e0878/520af59d-image.jpg",
+"size": [
+1376,
+768
+],
+"content": "hombre con celular, TV con fútbol al fondo",
+"function": "transición TV→teléfono",
+"dest": "B1",
+"note": "pantalla del celular en negro: apta",
+"type": "flow_image",
+"identification": "ilustrativo"
+},
+{
+"id": "i05",
+"block_src": "B1",
+"path": "/root/.claude/uploads/040ce27e-4ef5-5174-9cbc-16b1ee4e0878/420a18be-image.jpg",
+"size": [
+1376,
+768
+],
+"content": "edificio de cristal con reflejo de estadio y flecha de gráfica",
+"function": "puente deporte→negocio",
+"dest": "B1",
+"note": "conceptual",
+"type": "flow_image",
+"identification": "ilustrativo"
+},
+{
+"id": "i06",
+"block_src": "B1",
+"path": "/root/.claude/uploads/040ce27e-4ef5-5174-9cbc-16b1ee4e0878/6ac106d1-image.jpg",
+"size": [
+1376,
+768
+],
+"content": "calle de ciudad en B/N años 40, tranvía",
+"function": "época 1947",
+"dest": "B1",
+"note": "RECREACIÓN, no archivo; rotular",
+"type": "flow_image",
+"identification": "ilustrativo"
+},
+{
+"id": "i07",
+"block_src": "B1",
+"path": "/root/.claude/uploads/040ce27e-4ef5-5174-9cbc-16b1ee4e0878/4205de35-image.jpg",
+"size": [
+1376,
+768
+],
+"content": "hombres en mostradores con relojes, color",
+"function": "establecimiento físico/época",
+"dest": "B1",
+"note": "RECREACIÓN; rotular",
+"type": "flow_image",
+"identification": "ilustrativo"
+},
+{
+"id": "i08",
+"block_src": "B1",
+"path": "/root/.claude/uploads/040ce27e-4ef5-5174-9cbc-16b1ee4e0878/1e13c196-image.jpg",
+"size": [
+1376,
+768
+],
+"content": "PC beige años 90 con MS-DOS",
+"function": "computadora/transición",
+"dest": "B1",
+"note": "ilustrativo",
+"type": "flow_image",
+"identification": "ilustrativo"
+},
+{
+"id": "i09",
+"block_src": "B2",
+"path": "/root/.claude/uploads/040ce27e-4ef5-5174-9cbc-16b1ee4e0878/e2d7d060-image.jpg",
+"size": [
+1376,
+768
+],
+"content": "calle peatonal con pantallas en blanco",
+"function": "distribución publicitaria (sin marcas)",
+"dest": "B2c",
+"note": "pantallas vacías: aptas",
+"type": "flow_image",
+"identification": "ilustrativo"
+},
+{
+"id": "i10",
+"block_src": "B2",
+"path": "/root/.claude/uploads/040ce27e-4ef5-5174-9cbc-16b1ee4e0878/257696e9-image.jpg",
+"size": [
+1376,
+768
+],
+"content": "calle peatonal con vitrinas/pantallas en blanco",
+"function": "captación de clientes",
+"dest": "B2c",
+"note": "apta",
+"type": "flow_image",
+"identification": "ilustrativo"
+},
+{
+"id": "i11",
+"block_src": "B2",
+"path": "/root/.claude/uploads/040ce27e-4ef5-5174-9cbc-16b1ee4e0878/0d4fe835-image.jpg",
+"size": [
+1376,
+768
+],
+"content": "escritorio: calculadora, recibos, monedas",
+"function": "costos/contabilidad",
+"dest": "B2c",
+"note": "dinero IA: no como evidencia",
+"type": "flow_image",
+"identification": "ilustrativo"
+},
+{
+"id": "i12",
+"block_src": "B2",
+"path": "/root/.claude/uploads/040ce27e-4ef5-5174-9cbc-16b1ee4e0878/44164baa-image.jpg",
+"size": [
+1376,
+768
+],
+"content": "escritorio: libros contables, billetes, calculadora",
+"function": "costos/contabilidad",
+"dest": "B2c",
+"note": "ídem",
+"type": "flow_image",
+"identification": "ilustrativo"
+},
+{
+"id": "i13",
+"block_src": "B2",
+"path": "/root/.claude/uploads/040ce27e-4ef5-5174-9cbc-16b1ee4e0878/cb178017-image.jpg",
+"size": [
+1376,
+768
+],
+"content": "oficina con monitores de mercado, caras difuminadas",
+"function": "operación/gestión de riesgo",
+"dest": "B2/B4",
+"note": "rostros borrosos",
+"type": "flow_image",
+"identification": "ilustrativo"
+},
+{
+"id": "i14",
+"block_src": "B2",
+"path": "/root/.claude/uploads/040ce27e-4ef5-5174-9cbc-16b1ee4e0878/db7417ab-image.jpg",
+"size": [
+1376,
+768
+],
+"content": "oficina con gráficas",
+"function": "operación",
+"dest": "B2/B4",
+"note": "apta",
+"type": "flow_image",
+"identification": "ilustrativo"
+},
+{
+"id": "i15",
+"block_src": "B2",
+"path": "/root/.claude/uploads/040ce27e-4ef5-5174-9cbc-16b1ee4e0878/a5125e62-image.jpg",
+"size": [
+1376,
+768
+],
+"content": "balanza antigua piedra vs moneda",
+"function": "desequilibrio/margen",
+"dest": "B2",
+"note": "apta",
+"type": "flow_image",
+"identification": "ilustrativo"
+},
+{
+"id": "i16",
+"block_src": "B2",
+"path": "/root/.claude/uploads/040ce27e-4ef5-5174-9cbc-16b1ee4e0878/4b4ae916-image.jpg",
+"size": [
+1376,
+768
+],
+"content": "balanza de latón con monedas",
+"function": "equilibrio/precio",
+"dest": "B2",
+"note": "apta",
+"type": "flow_image",
+"identification": "ilustrativo"
+},
+{
+"id": "i17",
+"block_src": "B2",
+"path": "/root/.claude/uploads/040ce27e-4ef5-5174-9cbc-16b1ee4e0878/6c613f43-image.jpg",
+"size": [
+1376,
+768
+],
+"content": "portería años 60, balón cruzando, lluvia",
+"function": "incertidumbre",
+"dest": "B2",
+"note": "apta; archivo-look recreado",
+"type": "flow_image",
+"identification": "ilustrativo"
+},
+{
+"id": "i18",
+"block_src": "B2",
+"path": "/root/.claude/uploads/040ce27e-4ef5-5174-9cbc-16b1ee4e0878/a522f143-image.jpg",
+"size": [
+1376,
+768
+],
+"content": "balón sucio junto al poste",
+"function": "incertidumbre",
+"dest": "B2",
+"note": "jugadores con camiseta granate; sin marca legible",
+"type": "flow_image",
+"identification": "ilustrativo"
+},
+{
+"id": "i19",
+"block_src": "B2",
+"path": "/root/.claude/uploads/040ce27e-4ef5-5174-9cbc-16b1ee4e0878/9465e98e-image.jpg",
+"size": [
+1376,
+768
+],
+"content": "moneda de 10 junto a pila de billetes",
+"function": "comparación de magnitudes",
+"dest": "B2",
+"note": "billete «ONE» USD; no evidencia",
+"type": "flow_image",
+"identification": "ilustrativo"
+},
+{
+"id": "i20",
+"block_src": "B2",
+"path": "/root/.claude/uploads/040ce27e-4ef5-5174-9cbc-16b1ee4e0878/e353e39d-image.jpg",
+"size": [
+1376,
+768
+],
+"content": "moneda y fajo de billetes atado",
+"function": "margen/10 pesos",
+"dest": "B2",
+"note": "apta",
+"type": "flow_image",
+"identification": "ilustrativo"
+},
+{
+"id": "i21",
+"block_src": "B2",
+"path": "/root/.claude/uploads/040ce27e-4ef5-5174-9cbc-16b1ee4e0878/88e091f4-image.jpg",
+"size": [
+1376,
+768
+],
+"content": "dos billetes en blanco sobre mesa",
+"function": "reserva para animación de apuesta",
+"dest": "B2",
+"note": "ideal como base de animación",
+"type": "flow_image",
+"identification": "ilustrativo"
+},
+{
+"id": "i22",
+"block_src": "B2",
+"path": "/root/.claude/uploads/040ce27e-4ef5-5174-9cbc-16b1ee4e0878/7b60500e-image.jpg",
+"size": [
+1376,
+768
+],
+"content": "dos billetes de 100 pesos sobre mesa",
+"function": "dos participantes",
+"dest": "B2",
+"note": "billetes IA: ilustrativo; cifras por animación",
+"type": "flow_image",
+"identification": "ilustrativo"
+},
+{
+"id": "i23",
+"block_src": "B2",
+"path": "/root/.claude/uploads/040ce27e-4ef5-5174-9cbc-16b1ee4e0878/f235ce83-image.jpg",
+"size": [
+1376,
+768
+],
+"content": "moneda girando de canto",
+"function": "anticipación",
+"dest": "B2",
+"note": "apta",
+"type": "flow_image",
+"identification": "ilustrativo"
+},
+{
+"id": "i24",
+"block_src": "B2",
+"path": "/root/.claude/uploads/040ce27e-4ef5-5174-9cbc-16b1ee4e0878/fccd7462-image.jpg",
+"size": [
+1376,
+768
+],
+"content": "moneda de pie en taller",
+"function": "anticipación",
+"dest": "B2",
+"note": "apta",
+"type": "flow_image",
+"identification": "ilustrativo"
+},
+{
+"id": "i25",
+"block_src": "B3",
+"path": "/root/.claude/uploads/040ce27e-4ef5-5174-9cbc-16b1ee4e0878/a25fd103-image.jpg",
+"size": [
+1376,
+768
+],
+"content": "teléfono bajo capas de vidrio y papel",
+"function": "tecnología/abstracto",
+"dest": "B3",
+"note": "conceptual",
+"type": "flow_image",
+"identification": "ilustrativo"
+},
+{
+"id": "i26",
+"block_src": "B3",
+"path": "/root/.claude/uploads/040ce27e-4ef5-5174-9cbc-16b1ee4e0878/4f596625-image.jpg",
+"size": [
+1376,
+768
+],
+"content": "teléfono sobre papel con huellas rojas",
+"function": "datos/rastros",
+"dest": "B3",
+"note": "conceptual",
+"type": "flow_image",
+"identification": "ilustrativo"
+},
+{
+"id": "i27",
+"block_src": "B3",
+"path": "/root/.claude/uploads/040ce27e-4ef5-5174-9cbc-16b1ee4e0878/5468b51b-image.jpg",
+"size": [
+1376,
+768
+],
+"content": "mano sobre vidrio esmerilado y teléfono",
+"function": "datos",
+"dest": "B3",
+"note": "conceptual",
+"type": "flow_image",
+"identification": "ilustrativo"
+},
+{
+"id": "i28",
+"block_src": "B3",
+"path": "/root/.claude/uploads/040ce27e-4ef5-5174-9cbc-16b1ee4e0878/f9211941-image.jpg",
+"size": [
+1376,
+768
+],
+"content": "familia viendo TV con tensión",
+"function": "incertidumbre",
+"dest": "B3",
+"note": "apta",
+"type": "flow_image",
+"identification": "ilustrativo"
+},
+{
+"id": "i29",
+"block_src": "B3",
+"path": "/root/.claude/uploads/040ce27e-4ef5-5174-9cbc-16b1ee4e0878/cfb3c9d1-image.jpg",
+"size": [
+1376,
+768
+],
+"content": "familia viendo TV, pantalla difuminada",
+"function": "incertidumbre",
+"dest": "B3",
+"note": "apta",
+"type": "flow_image",
+"identification": "ilustrativo"
+},
+{
+"id": "i30",
+"block_src": "B3",
+"path": "/root/.claude/uploads/040ce27e-4ef5-5174-9cbc-16b1ee4e0878/61a41f53-image.jpg",
+"size": [
+1376,
+768
+],
+"content": "familia ante TV con 'COMMERCIAL BREAK'",
+"function": "pausa publicitaria",
+"dest": "B3",
+"note": "texto en inglés en pantalla: evitar o recortar",
+"type": "flow_image",
+"identification": "ilustrativo"
+},
+{
+"id": "i31",
+"block_src": "B3",
+"path": "/root/.claude/uploads/040ce27e-4ef5-5174-9cbc-16b1ee4e0878/a76d8c65-image.jpg",
+"size": [
+1376,
+768
+],
+"content": "persona con recibos arrugados y teléfono",
+"function": "persecución de pérdidas",
+"dest": "B3",
+"note": "sobria; usar con respeto",
+"type": "flow_image",
+"identification": "ilustrativo"
+},
+{
+"id": "i32",
+"block_src": "B3",
+"path": "/root/.claude/uploads/040ce27e-4ef5-5174-9cbc-16b1ee4e0878/0991da56-image.jpg",
+"size": [
+1376,
+768
+],
+"content": "hombre manos entrelazadas, recibos",
+"function": "reflexión",
+"dest": "B3",
+"note": "apta",
+"type": "flow_image",
+"identification": "ilustrativo"
+},
+{
+"id": "i33",
+"block_src": "B3",
+"path": "/root/.claude/uploads/040ce27e-4ef5-5174-9cbc-16b1ee4e0878/0315bb6b-image.jpg",
+"size": [
+1376,
+768
+],
+"content": "hombre cabizbajo de espaldas",
+"function": "carga emocional",
+"dest": "B3",
+"note": "apta; no dramatizar",
+"type": "flow_image",
+"identification": "ilustrativo"
+},
+{
+"id": "i34",
+"block_src": "B3",
+"path": "/root/.claude/uploads/040ce27e-4ef5-5174-9cbc-16b1ee4e0878/d6f8eba9-image.jpg",
+"size": [
+1376,
+768
+],
+"content": "mano, teléfono, despertador, TV",
+"function": "disponibilidad/tiempo",
+"dest": "B3",
+"note": "excelente para tiempo+TV",
+"type": "flow_image",
+"identification": "ilustrativo"
+},
+{
+"id": "i35",
+"block_src": "B3",
+"path": "/root/.claude/uploads/040ce27e-4ef5-5174-9cbc-16b1ee4e0878/74308698-image.jpg",
+"size": [
+1376,
+768
+],
+"content": "mano con anillo, teléfono, reloj cuadrado",
+"function": "disponibilidad/tiempo",
+"dest": "B3",
+"note": "apta",
+"type": "flow_image",
+"identification": "ilustrativo"
+},
+{
+"id": "i36",
+"block_src": "B3",
+"path": "/root/.claude/uploads/040ce27e-4ef5-5174-9cbc-16b1ee4e0878/357f5e69-image.jpg",
+"size": [
+1376,
+768
+],
+"content": "mano sobre teléfono, reloj plateado, TV",
+"function": "disponibilidad/tiempo",
+"dest": "B3",
+"note": "apta",
+"type": "flow_image",
+"identification": "ilustrativo"
+},
+{
+"id": "i37",
+"block_src": "B3",
+"path": "/root/.claude/uploads/040ce27e-4ef5-5174-9cbc-16b1ee4e0878/99d938d7-image.jpg",
+"size": [
+1376,
+768
+],
+"content": "persona sentada, papeles arrugados",
+"function": "pérdida",
+"dest": "B3",
+"note": "apta",
+"type": "flow_image",
+"identification": "ilustrativo"
+},
+{
+"id": "i38",
+"block_src": "B3",
+"path": "/root/.claude/uploads/040ce27e-4ef5-5174-9cbc-16b1ee4e0878/fa0ebff5-image.jpg",
+"size": [
+1376,
+768
+],
+"content": "hombre mayor desenfocado, manos juntas",
+"function": "pérdida",
+"dest": "B3",
+"note": "apta",
+"type": "flow_image",
+"identification": "ilustrativo"
+},
+{
+"id": "i39",
+"block_src": "B3",
+"path": "/root/.claude/uploads/040ce27e-4ef5-5174-9cbc-16b1ee4e0878/5479597e-image.jpg",
+"size": [
+1376,
+768
+],
+"content": "aficionado anotando con TV de fútbol",
+"function": "ilusión de control",
+"dest": "B3",
+"note": "apta; no ridiculizar",
+"type": "flow_image",
+"identification": "ilustrativo"
+},
+{
+"id": "i40",
+"block_src": "B3",
+"path": "/root/.claude/uploads/040ce27e-4ef5-5174-9cbc-16b1ee4e0878/f2240a72-image.jpg",
+"size": [
+1376,
+768
+],
+"content": "aficionado con cuadernos y tablas",
+"function": "ilusión de control",
+"dest": "B3",
+"note": "apta",
+"type": "flow_image",
+"identification": "ilustrativo"
+},
+{
+"id": "i41",
+"block_src": "B3",
+"path": "/root/.claude/uploads/040ce27e-4ef5-5174-9cbc-16b1ee4e0878/05b78469-image.jpg",
+"size": [
+1376,
+768
+],
+"content": "aficionado con lupa sobre estadísticas",
+"function": "ilusión de control",
+"dest": "B3",
+"note": "apta",
+"type": "flow_image",
+"identification": "ilustrativo"
+},
+{
+"id": "i42",
+"block_src": "B3",
+"path": "/root/.claude/uploads/040ce27e-4ef5-5174-9cbc-16b1ee4e0878/c8d67bdb-image.jpg",
+"size": [
+1376,
+768
+],
+"content": "cerebro translúcido con chispas",
+"function": "dopamina",
+"dest": "B3",
+"note": "ILUSTRACIÓN conceptual",
+"type": "flow_image",
+"identification": "ilustrativo"
+},
+{
+"id": "i43",
+"block_src": "B3",
+"path": "/root/.claude/uploads/040ce27e-4ef5-5174-9cbc-16b1ee4e0878/85516ff1-image.jpg",
+"size": [
+1376,
+768
+],
+"content": "cerebro con núcleo ámbar",
+"function": "dopamina",
+"dest": "B3",
+"note": "ILUSTRACIÓN conceptual",
+"type": "flow_image",
+"identification": "ilustrativo"
+},
+{
+"id": "i44",
+"block_src": "B3",
+"path": "/root/.claude/uploads/040ce27e-4ef5-5174-9cbc-16b1ee4e0878/21d6da20-image.jpg",
+"size": [
+1376,
+768
+],
+"content": "cerebro luminoso flotante",
+"function": "dopamina",
+"dest": "B3",
+"note": "ILUSTRACIÓN conceptual",
+"type": "flow_image",
+"identification": "ilustrativo"
+},
+{
+"id": "i45",
+"block_src": "B3",
+"path": "/root/.claude/uploads/040ce27e-4ef5-5174-9cbc-16b1ee4e0878/32a48197-image.jpg",
+"size": [
+1376,
+768
+],
+"content": "familia celebrando gol",
+"function": "celebración",
+"dest": "B3",
+"note": "apta",
+"type": "flow_image",
+"identification": "ilustrativo"
+},
+{
+"id": "i46",
+"block_src": "B3",
+"path": "/root/.claude/uploads/040ce27e-4ef5-5174-9cbc-16b1ee4e0878/ee44b575-image.jpg",
+"size": [
+1376,
+768
+],
+"content": "abrazo de festejo, grupo",
+"function": "celebración",
+"dest": "B3",
+"note": "apta",
+"type": "flow_image",
+"identification": "ilustrativo"
+},
+{
+"id": "i47",
+"block_src": "B3",
+"path": "/root/.claude/uploads/040ce27e-4ef5-5174-9cbc-16b1ee4e0878/b1070ed7-image.jpg",
+"size": [
+1376,
+768
+],
+"content": "familia numerosa celebrando",
+"function": "celebración",
+"dest": "B3",
+"note": "apta",
+"type": "flow_image",
+"identification": "ilustrativo"
+},
+{
+"id": "i48",
+"block_src": "B3",
+"path": "/root/.claude/uploads/040ce27e-4ef5-5174-9cbc-16b1ee4e0878/ba66c570-image.jpg",
+"size": [
+1376,
+768
+],
+"content": "hombre frustrado, mano en cara, reflejo de TV",
+"function": "frustración",
+"dest": "B3",
+"note": "apta",
+"type": "flow_image",
+"identification": "ilustrativo"
+},
+{
+"id": "i49",
+"block_src": "B3",
+"path": "/root/.claude/uploads/040ce27e-4ef5-5174-9cbc-16b1ee4e0878/6b12d2b2-image.jpg",
+"size": [
+1376,
+768
+],
+"content": "hombre mayor con camiseta, frustración",
+"function": "frustración",
+"dest": "B3",
+"note": "apta",
+"type": "flow_image",
+"identification": "ilustrativo"
+},
+{
+"id": "i50",
+"block_src": "B3",
+"path": "/root/.claude/uploads/040ce27e-4ef5-5174-9cbc-16b1ee4e0878/bd264d61-image.jpg",
+"size": [
+1376,
+768
+],
+"content": "hombre tenso viendo TV",
+"function": "incertidumbre",
+"dest": "B3",
+"note": "apta",
+"type": "flow_image",
+"identification": "ilustrativo"
+},
+{
+"id": "i51",
+"block_src": "B4",
+"path": "/root/.claude/uploads/040ce27e-4ef5-5174-9cbc-16b1ee4e0878/6acd3787-image.jpg",
+"size": [
+1376,
+768
+],
+"content": "estadio vacío bajo lluvia, noche",
+"function": "cierre",
+"dest": "B4/cierre",
+"note": "excelente",
+"type": "flow_image",
+"identification": "ilustrativo"
+},
+{
+"id": "i52",
+"block_src": "B4",
+"path": "/root/.claude/uploads/040ce27e-4ef5-5174-9cbc-16b1ee4e0878/02830346-image.jpg",
+"size": [
+1376,
+768
+],
+"content": "estadio vacío con niebla y reflectores",
+"function": "cierre",
+"dest": "cierre",
+"note": "excelente",
+"type": "flow_image",
+"identification": "ilustrativo"
+},
+{
+"id": "i53",
+"block_src": "B4",
+"path": "/root/.claude/uploads/040ce27e-4ef5-5174-9cbc-16b1ee4e0878/0704dac7-image.jpg",
+"size": [
+1376,
+768
+],
+"content": "estadio vacío con reflectores",
+"function": "cierre",
+"dest": "cierre",
+"note": "excelente",
+"type": "flow_image",
+"identification": "ilustrativo"
+},
+{
+"id": "i54",
+"block_src": "B4",
+"path": "/root/.claude/uploads/040ce27e-4ef5-5174-9cbc-16b1ee4e0878/1bcc62c7-image.jpg",
+"size": [
+1376,
+768
+],
+"content": "jugadores y aficionados dejando el campo, serpentinas",
+"function": "despedida",
+"dest": "cierre",
+"note": "excelente",
+"type": "flow_image",
+"identification": "ilustrativo"
+},
+{
+"id": "i55",
+"block_src": "B4",
+"path": "/root/.claude/uploads/040ce27e-4ef5-5174-9cbc-16b1ee4e0878/2c21884d-image.jpg",
+"size": [
+1376,
+768
+],
+"content": "jugadores saliendo del campo al crepúsculo",
+"function": "despedida",
+"dest": "cierre",
+"note": "excelente",
+"type": "flow_image",
+"identification": "ilustrativo"
+},
+{
+"id": "i56",
+"block_src": "B4",
+"path": "/root/.claude/uploads/040ce27e-4ef5-5174-9cbc-16b1ee4e0878/81776e4b-image.jpg",
+"size": [
+1376,
+768
+],
+"content": "aficionados bajando por pista de atletismo",
+"function": "regreso a casa",
+"dest": "cierre",
+"note": "apta",
+"type": "flow_image",
+"identification": "ilustrativo"
+},
+{
+"id": "i57",
+"block_src": "B4",
+"path": "/root/.claude/uploads/040ce27e-4ef5-5174-9cbc-16b1ee4e0878/0de2a1df-image.jpg",
+"size": [
+1376,
+768
+],
+"content": "edificio gubernamental con bandera mexicana",
+"function": "regulación",
+"dest": "B4",
+"note": "GENÉRICO: no presentar como dependencia real",
+"type": "flow_image",
+"identification": "ilustrativo"
+},
+{
+"id": "i58",
+"block_src": "B4",
+"path": "/root/.claude/uploads/040ce27e-4ef5-5174-9cbc-16b1ee4e0878/68a58da5-image.jpg",
+"size": [
+1376,
+768
+],
+"content": "edificio brutalista con bandera",
+"function": "regulación",
+"dest": "B4",
+"note": "ídem",
+"type": "flow_image",
+"identification": "ilustrativo"
+},
+{
+"id": "i59",
+"block_src": "B4",
+"path": "/root/.claude/uploads/040ce27e-4ef5-5174-9cbc-16b1ee4e0878/046e36c2-image.jpg",
+"size": [
+1376,
+768
+],
+"content": "manos firmando documentos",
+"function": "trámite",
+"dest": "B4",
+"note": "apta",
+"type": "flow_image",
+"identification": "ilustrativo"
+},
+{
+"id": "i60",
+"block_src": "B4",
+"path": "/root/.claude/uploads/040ce27e-4ef5-5174-9cbc-16b1ee4e0878/9960f0a9-image.jpg",
+"size": [
+1376,
+768
+],
+"content": "edificio con bandera deshilachada",
+"function": "regulación",
+"dest": "B4",
+"note": "ídem",
+"type": "flow_image",
+"identification": "ilustrativo"
+},
+{
+"id": "i61",
+"block_src": "B4",
+"path": "/root/.claude/uploads/040ce27e-4ef5-5174-9cbc-16b1ee4e0878/3f4a9c69-image.jpg",
+"size": [
+1376,
+768
+],
+"content": "reunión con documentos",
+"function": "regulación/protección al consumidor",
+"dest": "B4",
+"note": "apta",
+"type": "flow_image",
+"identification": "ilustrativo"
+},
+{
+"id": "i62",
+"block_src": "B4",
+"path": "/root/.claude/uploads/040ce27e-4ef5-5174-9cbc-16b1ee4e0878/365a3d8b-image.jpg",
+"size": [
+1376,
+768
+],
+"content": "manos entrelazadas sobre mesa",
+"function": "empatía/protección",
+"dest": "B4",
+"note": "apta",
+"type": "flow_image",
+"identification": "ilustrativo"
+},
+{
+"id": "i63",
+"block_src": "B4",
+"path": "/root/.claude/uploads/040ce27e-4ef5-5174-9cbc-16b1ee4e0878/340dec09-image.jpg",
+"size": [
+1376,
+768
+],
+"content": "cubo de cristal con cables y manos en sombra",
+"function": "sistema de datos",
+"dest": "B4",
+"note": "conceptual",
+"type": "flow_image",
+"identification": "ilustrativo"
+},
+{
+"id": "i64",
+"block_src": "B4",
+"path": "/root/.claude/uploads/040ce27e-4ef5-5174-9cbc-16b1ee4e0878/bd20c923-image.jpg",
+"size": [
+1376,
+768
+],
+"content": "cerebro de cristal con fibras rojas",
+"function": "datos/emoción",
+"dest": "B4",
+"note": "conceptual",
+"type": "flow_image",
+"identification": "ilustrativo"
+},
+{
+"id": "i65",
+"block_src": "B4",
+"path": "/root/.claude/uploads/040ce27e-4ef5-5174-9cbc-16b1ee4e0878/67bd250e-image.jpg",
+"size": [
+1376,
+768
+],
+"content": "sala de servidores azul",
+"function": "infraestructura",
+"dest": "B4",
+"note": "apta",
+"type": "flow_image",
+"identification": "ilustrativo"
+},
+{
+"id": "i66",
+"block_src": "B4",
+"path": "/root/.claude/uploads/040ce27e-4ef5-5174-9cbc-16b1ee4e0878/f7f1e8ab-image.jpg",
+"size": [
+1376,
+768
+],
+"content": "cubo de alambre con filamentos",
+"function": "modelo/sistema",
+"dest": "B4",
+"note": "conceptual",
+"type": "flow_image",
+"identification": "ilustrativo"
+},
+{
+"id": "i67",
+"block_src": "B4",
+"path": "/root/.claude/uploads/040ce27e-4ef5-5174-9cbc-16b1ee4e0878/9af1fc96-image.jpg",
+"size": [
+1376,
+768
+],
+"content": "nave de servidores azulada",
+"function": "infraestructura",
+"dest": "B4",
+"note": "apta",
+"type": "flow_image",
+"identification": "ilustrativo"
+},
+{
+"id": "i68",
+"block_src": "B4",
+"path": "/root/.claude/uploads/040ce27e-4ef5-5174-9cbc-16b1ee4e0878/58375232-image.jpg",
+"size": [
+1376,
+768
+],
+"content": "pasillo de servidores con dos técnicos",
+"function": "infraestructura",
+"dest": "B4",
+"note": "apta",
+"type": "flow_image",
+"identification": "ilustrativo"
+},
+{
+"id": "i69",
+"block_src": "B4",
+"path": "/root/.claude/uploads/040ce27e-4ef5-5174-9cbc-16b1ee4e0878/c0724bad-image.jpg",
+"size": [
+1376,
+768
+],
+"content": "tarjetas grises en mesa, mano retirando cinco con luz roja",
+"function": "cuentas restringidas",
+"dest": "B4",
+"note": "¡clave! metáfora de cuentas",
+"type": "flow_image",
+"identification": "ilustrativo"
+},
+{
+"id": "i70",
+"block_src": "B4",
+"path": "/root/.claude/uploads/040ce27e-4ef5-5174-9cbc-16b1ee4e0878/d01ab340-image.jpg",
+"size": [
+1376,
+768
+],
+"content": "rejilla de tarjetas, abanico en soporte de cristal",
+"function": "cuentas restringidas",
+"dest": "B4",
+"note": "¡clave!",
+"type": "flow_image",
+"identification": "ilustrativo"
+},
+{
+"id": "i71",
+"block_src": "B4",
+"path": "/root/.claude/uploads/040ce27e-4ef5-5174-9cbc-16b1ee4e0878/f4d43974-image.jpg",
+"size": [
+1376,
+768
+],
+"content": "mesa larga con tarjetas, abanico con luz roja",
+"function": "cuentas restringidas",
+"dest": "B4",
+"note": "¡clave!",
+"type": "flow_image",
+"identification": "ilustrativo"
+},
+{
+"id": "i72",
+"block_src": "B4",
+"path": "/root/.claude/uploads/040ce27e-4ef5-5174-9cbc-16b1ee4e0878/a61751f7-image.jpg",
+"size": [
+1376,
+768
+],
+"content": "manos hojeando informes con gráficas",
+"function": "investigación",
+"dest": "B4",
+"note": "apta",
+"type": "flow_image",
+"identification": "ilustrativo"
+},
+{
+"id": "i73",
+"block_src": "B4",
+"path": "/root/.claude/uploads/040ce27e-4ef5-5174-9cbc-16b1ee4e0878/0b827872-image.jpg",
+"size": [
+1376,
+768
+],
+"content": "manos con informes junto a ventana lluviosa",
+"function": "investigación",
+"dest": "B4",
+"note": "apta",
+"type": "flow_image",
+"identification": "ilustrativo"
+},
+{
+"id": "i74",
+"block_src": "B4",
+"path": "/root/.claude/uploads/040ce27e-4ef5-5174-9cbc-16b1ee4e0878/35f90b50-image.jpg",
+"size": [
+1376,
+768
+],
+"content": "lupa sobre documento, lámpara",
+"function": "investigación",
+"dest": "B4",
+"note": "apta",
+"type": "flow_image",
+"identification": "ilustrativo"
+}
+],
+"videos": [
+{
+"id": "v01",
+"path": "/root/.claude/uploads/040ce27e-4ef5-5174-9cbc-16b1ee4e0878/2d3eb935-212802604_1796702221030016.mp4",
+"size": [
+1280,
+720
+],
+"fps": 24,
+"dur": 8.0,
+"content": "manos sobre libro contable, calculadora, pluma",
+"function": "contabilidad/costos",
+"dest": "B2c",
+"note": "apto; ganadores secuencia contable",
+"type": "flow_video",
+"identification": "recreacion/ilustrativo",
+"audio_lufs": -21.4,
+"audio_speech": ""
+},
+{
+"id": "v02",
+"path": "/root/.claude/uploads/040ce27e-4ef5-5174-9cbc-16b1ee4e0878/26880c56-910384373_1796702222094087.mp4",
+"size": [
+1280,
+720
+],
+"fps": 24,
+"dur": 8.0,
+"content": "pateador, portero estirado, balón rodando",
+"function": "gancho/gol/incertidumbre",
+"dest": "B1 cold open / B2",
+"note": "APTO; el pateador podría parecerse a un futbolista real: tomar recortes sin cara",
+"type": "flow_video",
+"identification": "recreacion/ilustrativo",
+"audio_lufs": -19.8,
+"audio_speech": "¡Suscríbete!"
+},
+{
+"id": "v03",
+"path": "/root/.claude/uploads/040ce27e-4ef5-5174-9cbc-16b1ee4e0878/0a438ab8-746749900_1796702222892525.mp4",
+"size": [
+1280,
+720
+],
+"fps": 24,
+"dur": 8.0,
+"content": "manos sobre cuaderno con laptop de gráficas",
+"function": "análisis/investigación",
+"dest": "B2/B4",
+"note": "apto",
+"type": "flow_video",
+"identification": "recreacion/ilustrativo",
+"audio_lufs": -16.5,
+"audio_speech": ""
+},
+{
+"id": "v04",
+"path": "/root/.claude/uploads/040ce27e-4ef5-5174-9cbc-16b1ee4e0878/9ba3ec80-939269263_1796702223437491.mp4",
+"size": [
+1280,
+720
+],
+"fps": 24,
+"dur": 8.0,
+"content": "familia mexicana viendo fútbol",
+"function": "domingo mexicano/TV",
+"dest": "B1",
+"note": "¡ATENCIÓN! a ~4 s la TV muestra publicidad de Coca-Cola: usar 0–2.5 s o enmascarar",
+"type": "flow_video",
+"identification": "recreacion/ilustrativo",
+"audio_lufs": -22.0,
+"audio_speech": "Y él lo tiró. ¡Qué gole! | ¿Habas visto ese trato? | Pájame el salsa, por favor."
+},
+{
+"id": "v05",
+"path": "/root/.claude/uploads/040ce27e-4ef5-5174-9cbc-16b1ee4e0878/aa2b7edb-346229384_1796702224061927.mp4",
+"size": [
+1280,
+720
+],
+"fps": 24,
+"dur": 8.0,
+"content": "estadio al anochecer, luces se apagan",
+"function": "cierre",
+"dest": "cierre",
+"note": "excelente",
+"type": "flow_video",
+"identification": "recreacion/ilustrativo",
+"audio_lufs": -28.0,
+"audio_speech": ""
+},
+{
+"id": "v06",
+"path": "/root/.claude/uploads/040ce27e-4ef5-5174-9cbc-16b1ee4e0878/da87237b-63081589_1796702224651128.mp4",
+"size": [
+1280,
+720
+],
+"fps": 24,
+"dur": 8.0,
+"content": "hombre escribiendo en libro, sepia, años 40",
+"function": "1947 / registros en papel",
+"dest": "B1",
+"note": "RECREACIÓN; rotular",
+"type": "flow_video",
+"identification": "recreacion/ilustrativo",
+"audio_lufs": -34.1,
+"audio_speech": ""
+},
+{
+"id": "v07",
+"path": "/root/.claude/uploads/040ce27e-4ef5-5174-9cbc-16b1ee4e0878/5eb12d88-899858692_1796702225183993.mp4",
+"size": [
+1280,
+720
+],
+"fps": 24,
+"dur": 8.0,
+"content": "cerebro → neuronas → macro",
+"function": "dopamina",
+"dest": "B3",
+"note": "ILUSTRACIÓN conceptual",
+"type": "flow_video",
+"identification": "recreacion/ilustrativo",
+"audio_lufs": -18.0,
+"audio_speech": ""
+},
+{
+"id": "v08",
+"path": "/root/.claude/uploads/040ce27e-4ef5-5174-9cbc-16b1ee4e0878/45fe94b8-107769167_1796702225802362.mp4",
+"size": [
+1280,
+720
+],
+"fps": 24,
+"dur": 8.0,
+"content": "pasillo de centro de datos, dolly",
+"function": "infraestructura",
+"dest": "B4",
+"note": "apto",
+"type": "flow_video",
+"identification": "recreacion/ilustrativo",
+"audio_lufs": -19.1,
+"audio_speech": ""
+},
+{
+"id": "v09",
+"path": "/root/.claude/uploads/040ce27e-4ef5-5174-9cbc-16b1ee4e0878/97ebd589-205894337_1796702226860514.mp4",
+"size": [
+1280,
+720
+],
+"fps": 24,
+"dur": 8.0,
+"content": "familia reacciona a gol y se abraza",
+"function": "transformación emocional",
+"dest": "B3",
+"note": "apto",
+"type": "flow_video",
+"identification": "recreacion/ilustrativo",
+"audio_lufs": -15.5,
+"audio_speech": "El partido está muy cerrado. Se mete al área... | ¡Gol! | ¡Gol! | ¡Esto es! ¡Vamos México! | ¡Qué gran gol!"
+},
+{
+"id": "v10",
+"path": "/root/.claude/uploads/040ce27e-4ef5-5174-9cbc-16b1ee4e0878/638d1999-349283420_1796702227315142.mp4",
+"size": [
+1280,
+720
+],
+"fps": 24,
+"dur": 8.0,
+"content": "moneda girando y cayendo",
+"function": "anticipación/moneda",
+"dest": "B1→B2 transición / B2",
+"note": "apto; el diseño de la moneda es ficticio",
+"type": "flow_video",
+"identification": "recreacion/ilustrativo",
+"audio_lufs": -28.0,
+"audio_speech": ""
+},
+{
+"id": "v11",
+"path": "/root/.claude/uploads/040ce27e-4ef5-5174-9cbc-16b1ee4e0878/ae847536-1060188834_1796702227976089.mp4",
+"size": [
+1280,
+720
+],
+"fps": 24,
+"dur": 8.0,
+"content": "rostro del aficionado → teléfono → rostro",
+"function": "expectativa/teléfono",
+"dest": "B3",
+"note": "apto; pantalla genérica sin marca",
+"type": "flow_video",
+"identification": "recreacion/ilustrativo",
+"audio_lufs": -25.5,
+"audio_speech": ""
+},
+{
+"id": "v12",
+"path": "/root/.claude/uploads/040ce27e-4ef5-5174-9cbc-16b1ee4e0878/7ab4e2e2-267046481_1796702228668312.mp4",
+"size": [
+1280,
+720
+],
+"fps": 24,
+"dur": 8.0,
+"content": "estadio lleno, multitud, jugada",
+"function": "gancho/escala",
+"dest": "B1 cold open",
+"note": "camisetas azulgrana y vallas al final: usar 0–5 s, evitar plano con jugadores nítidos",
+"type": "flow_video",
+"identification": "recreacion/ilustrativo",
+"audio_lufs": -15.9,
+"audio_speech": ""
+}
+]
+}
