@@ -2,6 +2,8 @@
 
 Somos un estudio de contenido, no un proyecto de software. Mandan la calidad percibida por el espectador y la velocidad. Estos requisitos son **predeterminados**: el usuario no debe volver a pedirlos (factor WOW, entretenimiento, creatividad, variedad audiovisual, calidad cinematográfica, optimización, aprovechar herramientas).
 
+> **Studio 3.0** (`studio3.md`, contrato íntegro en `contrato-studio3.md`) amplía este estándar con psicología del espectador, retención, gancho, CTR y mejora continua; lo de aquí sigue vigente.
+
 ## Factor WOW (definición)
 Es sorprender, entretener y despertar curiosidad hasta que el espectador quiera seguir descubriendo. **No** es un efecto, una transición espectacular ni una nota. Toda producción contiene: gancho inicial poderoso · descubrimientos visuales · acciones significativas · transformaciones · revelaciones · cambios de perspectiva · momentos memorables · un cierre que recompensa la atención.
 
@@ -11,6 +13,9 @@ Es sorprender, entretener y despertar curiosidad hasta que el espectador quiera 
 ## Prohibiciones permanentes
 PowerPoint · collages de fotos · foto con zoom como solución por defecto · abuso de 2.5D · abuso de isométrico · escenarios repetitivos · estética infantil/videojuego básico donde no corresponda · mapas repetidos sin evolución narrativa · fondos negros con texto innecesario · animaciones geométricas simplistas · stock genérico que contradiga el contexto · cortes aleatorios · efectos sin propósito narrativo · sustituir en silencio una escena de acción por una foto con zoom.
 **Mejorar no es reemplazar:** conserva lo aprobado y corrige solo lo que lo necesita; no cambies una buena animación porque exista una foto real.
+
+## Compuerta creativa y pipelines (obligatoria)
+Preflight de versión, flujo doctor→beats→selector→assemble sin pipelines alternativos, lint creativo y QA técnico separado del creativo: [`creative-gate.md`](creative-gate.md). Short y documental comparten el mismo nivel de elaboración. Nunca se degrada en silencio para entregar un MP4.
 
 ## Identidad visual y sonora
 Misterio, curiosidad, elegancia, profundidad. Manrope + Inter, jerarquía clara, textos breves y significativos, cero contornos negros gruesos, cero textos empalmados o cortados, materiales/sombras/luz cuidados, composición adaptada al contenido.
